@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Contracts\Payments\GatewayClientInterface;
+use App\Contracts\Payments\WebhookGatewayInterface;
 use App\Models\User;
+use App\Services\Payments\Gateways\AbacatePay\AbacatePayClient;
+use App\Services\Payments\Gateways\AbacatePay\AbacatePayWebhookHandler;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Support\Facades\Date;
@@ -22,7 +26,8 @@ final class AppServiceProvider extends ServiceProvider
     #[Override]
     public function register(): void
     {
-        //
+        $this->app->bind(GatewayClientInterface::class, AbacatePayClient::class);
+        $this->app->bind(WebhookGatewayInterface::class, AbacatePayWebhookHandler::class);
     }
 
     /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\CoupleSites;
 
 use App\Models\CoupleSite;
-use App\Services\QrCode\GenerateQrCodeService;
+use chillerlan\QRCode\QRCode;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Title;
@@ -19,14 +19,16 @@ final class ShareCoupleSite extends Component
 
     public string $qrCode = '';
 
-    public function mount(CoupleSite $site, GenerateQrCodeService $qrCodeService): void
+    public function mount(CoupleSite $site): void
     {
         throw_if($site->user_id !== Auth::id(), NotFoundHttpException::class);
 
         $this->site = $site->load(['theme', 'photos', 'coverPhoto']);
-        $this->qrCode = $this->site->isPubliclyVisible()
-            ? $qrCodeService->dataUri($this->site->publicLink())
-            : '';
+
+        if ($this->site->isPubliclyVisible()) {
+            $rendered = (new QRCode)->render($this->site->publicLink());
+            $this->qrCode = is_string($rendered) ? $rendered : '';
+        }
     }
 
     public function render(): View

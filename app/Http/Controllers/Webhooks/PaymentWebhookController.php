@@ -22,7 +22,7 @@ final class PaymentWebhookController extends Controller
         $payload = $request->all();
 
         try {
-            $service->handle($request, $payload, $headers);
+            $service->handle($payload, $headers);
         } catch (InvalidArgumentException $invalidArgumentException) {
             return response()->json(['message' => $invalidArgumentException->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
         }

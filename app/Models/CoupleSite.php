@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\CoupleSiteStatus;
 use App\Enums\CoupleSiteType;
+use App\Models\Concerns\HasEncryptedRouteKey;
 use Database\Factories\CoupleSiteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -59,7 +60,7 @@ use Override;
 final class CoupleSite extends Model
 {
     /** @use HasFactory<CoupleSiteFactory> */
-    use HasFactory;
+    use HasEncryptedRouteKey, HasFactory;
 
     /**
      * @return BelongsTo<User, $this>

@@ -6,21 +6,16 @@ use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Webhooks\PaymentWebhookController;
 use App\Models\CoupleSite;
 use App\Models\Plan;
-use App\Services\Payments\Webhooks\PaymentWebhookService;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'pages.landing')->name('home');
 Route::view('/p/{slug}', 'pages.public-site')->name('public-sites.show');
 
-Route::post('/webhooks/abacatepay', function (Request $request, PaymentWebhookService $service) {
-    $request->headers->set('Accept', 'application/json');
-    $request->headers->set('Content-Type', 'application/json');
-
-    return app(PaymentWebhookController::class)($request, $service);
-})->name('webhooks.abacatepay');
+Route::post('/webhooks/abacatepay', PaymentWebhookController::class)
+    ->middleware('webhook.abacatepay')
+    ->name('webhooks.abacatepay');
 
 Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->middleware('guest')->name('auth.google.redirect');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('guest')->name('auth.google.callback');

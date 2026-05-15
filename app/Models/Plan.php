@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\PlanType;
+use App\Models\Concerns\HasEncryptedRouteKey;
 use Database\Factories\PlanFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -29,7 +30,7 @@ use Override;
 final class Plan extends Model
 {
     /** @use HasFactory<PlanFactory> */
-    use HasFactory;
+    use HasEncryptedRouteKey, HasFactory;
 
     /**
      * @return HasMany<CoupleSite, $this>
