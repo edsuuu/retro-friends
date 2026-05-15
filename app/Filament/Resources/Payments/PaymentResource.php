@@ -97,7 +97,8 @@ final class PaymentResource extends Resource
         $options = [];
 
         foreach ($cases as $case) {
-            $options[(string) $case->value] = $case->label();
+            $label = method_exists($case, 'label') ? $case->label() : (string) $case->value;
+            $options[(string) $case->value] = is_string($label) ? $label : (string) $case->value;
         }
 
         return $options;

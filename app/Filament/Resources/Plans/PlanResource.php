@@ -48,8 +48,8 @@ final class PlanResource extends Resource
                 ->prefix('R$')
                 ->numeric()
                 ->required()
-                ->formatStateUsing(fn ($state) => $state ? number_format($state / 100, 2, '.', '') : null)
-                ->dehydrateStateUsing(fn ($state) => (int) round((float) $state * 100)),
+                ->formatStateUsing(fn (mixed $state): ?string => is_numeric($state) ? number_format((int) $state / 100, 2, '.', '') : null)
+                ->dehydrateStateUsing(fn (mixed $state): int => is_numeric($state) ? (int) round((float) (string) $state * 100) : 0),
             TextInput::make('duration_days')->label('Duração em dias')->numeric()->nullable()->minValue(1),
             TextInput::make('photo_limit')->label('Limite de fotos')->numeric()->nullable()->minValue(1),
             KeyValue::make('features')->label('Benefícios')->keyLabel('Item')->valueLabel('Descrição'),
@@ -95,7 +95,8 @@ final class PlanResource extends Resource
         $options = [];
 
         foreach ($cases as $case) {
-            $options[(string) $case->value] = $case->label();
+            $label = method_exists($case, 'label') ? $case->label() : (string) $case->value;
+            $options[(string) $case->value] = is_string($label) ? $label : (string) $case->value;
         }
 
         return $options;

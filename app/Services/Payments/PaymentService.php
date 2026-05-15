@@ -54,11 +54,7 @@ final readonly class PaymentService
         $token = config('services.abacatepay.token');
 
         if (! is_string($token) || blank($token)) {
-            if (! (bool) config('services.abacatepay.fake_without_token', true)) {
-                throw new RuntimeException('Configure ABACATEPAY_API_KEY para criar cobranças reais.');
-            }
-
-            return $this->fakeAbacateCheckout($data);
+            throw new RuntimeException('Configure ABACATEPAY_API_KEY para criar cobranças reais.');
         }
 
         $productId = config("services.abacatepay.products.{$data->plan->type->value}");
@@ -94,7 +90,7 @@ final readonly class PaymentService
 
         if ($method === 'CARD') {
             $payload['card'] = [
-                'maxInstallments' => (int) config('services.abacatepay.max_installments', 6),
+                'maxInstallments' => $this->intValue(config('services.abacatepay.max_installments'), 6),
             ];
         }
 
@@ -105,7 +101,11 @@ final readonly class PaymentService
             ->post('/checkouts/create', $payload);
 
         if ($response->failed()) {
-            throw new RuntimeException($this->abacateErrorMessage($response->json(), 'Não foi possível criar o checkout na Abacate Pay.'));
+            $responseBody = $response->json();
+            /** @var array<string, mixed>|null $responseBody */
+            $responseBody = is_array($responseBody) ? $responseBody : null;
+
+            throw new RuntimeException($this->abacateErrorMessage($responseBody, 'Não foi possível criar o checkout na Abacate Pay.'));
         }
 
         /** @var array<string, mixed> $body */
@@ -138,29 +138,6 @@ final readonly class PaymentService
         );
     }
 
-    private function fakeAbacateCheckout(CreatePaymentData $data): PaymentResponseData
-    {
-        $externalId = 'abacate_fake_'.Str::uuid()->toString();
-        $method = $this->methodForAbacatePay($data->paymentMethod);
-
-        return new PaymentResponseData(
-            gateway: PaymentGateway::AbacatePay,
-            status: PaymentStatus::Pending,
-            externalPaymentId: $externalId,
-            amountInCents: $data->plan->price_cents,
-            checkoutUrl: route('client.payments'),
-            paymentMethod: $method,
-            pixCode: $method === 'PIX' ? '00020101021226870014BR.GOV.BCB.PIX2565pix.abacatepay.local/'.$externalId.'5204000053039865802BR5908Eternize6009SAO PAULO62070503***6304ABCD' : null,
-            pixQrCodeBase64: null,
-            raw: [
-                'id' => $externalId,
-                'status' => 'PENDING',
-                'amount' => $data->plan->price_cents,
-                'methods' => [$method],
-                'devMode' => true,
-            ],
-        );
-    }
 
     private function methodForAbacatePay(string $method): string
     {
