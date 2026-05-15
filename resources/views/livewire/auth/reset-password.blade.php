@@ -1,47 +1,34 @@
 <div class="flex flex-col gap-6">
     <div class="flex w-full flex-col text-center">
-        <flux:heading size="xl">{{ __('Reset password') }}</flux:heading>
-        <flux:subheading>{{ __('Enter your new password below') }}</flux:subheading>
+        <h2 class="mb-2 font-headline-md text-headline-md text-primary">{{ __('Redefinir senha') }}</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant">{{ __('Digite sua nova senha abaixo.') }}</p>
     </div>
 
-    <form wire:submit="resetPassword" class="flex flex-col gap-6">
+    <form wire:submit="resetPassword" class="flex flex-col gap-4">
         <!-- Email Address -->
-        <flux:input
-            wire:model="email"
-            :label="__('Email address')"
-            type="email"
-            required
-            readonly
-            autocomplete="email"
-        />
+        <div>
+            <label class="eternize-label">{{ __('E-mail') }}</label>
+            <input wire:model="email" type="email" required readonly autocomplete="email" class="eternize-input opacity-50 cursor-not-allowed">
+            @error('email') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
+        </div>
 
         <!-- Password -->
-        <flux:input
-            wire:model="password"
-            :label="__('Password')"
-            type="password"
-            required
-            autofocus
-            autocomplete="new-password"
-            :placeholder="__('Password')"
-            viewable
-        />
+        <div>
+            <label class="eternize-label">{{ __('Senha') }}</label>
+            <input wire:model="password" type="password" required autofocus autocomplete="new-password" placeholder="{{ __('Nova senha') }}" class="eternize-input">
+            @error('password') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
+        </div>
 
         <!-- Confirm Password -->
-        <flux:input
-            wire:model="password_confirmation"
-            :label="__('Confirm password')"
-            type="password"
-            required
-            autocomplete="new-password"
-            :placeholder="__('Confirm password')"
-            viewable
-        />
+        <div>
+            <label class="eternize-label">{{ __('Confirmar senha') }}</label>
+            <input wire:model="password_confirmation" type="password" required autocomplete="new-password" placeholder="{{ __('Confirmar nova senha') }}" class="eternize-input">
+        </div>
 
-        <div class="flex items-center justify-end">
-            <flux:button variant="primary" type="submit" class="w-full">
-                {{ __('Reset password') }}
-            </flux:button>
+        <div class="flex items-center justify-end pt-2">
+            <x-ui.button type="submit" class="w-full">
+                {{ __('Redefinir senha') }}
+            </x-ui.button>
         </div>
     </form>
 </div>

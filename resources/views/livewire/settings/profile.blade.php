@@ -1,57 +1,72 @@
-<section class="w-full">
-    <div class="relative mb-6 w-full">
-    <flux:heading size="xl" level="1">{{ __('Settings') }}</flux:heading>
-    <flux:subheading size="lg" class="mb-6">{{ __('Manage your profile and account settings') }}</flux:subheading>
-    <flux:separator variant="subtle" />
-</div>
+<main class="min-h-screen p-margin-mobile md:p-margin-desktop">
+    <header class="mb-12">
+        <h1 class="mb-2 font-display-lg text-display-lg-mobile text-primary md:text-display-lg">{{ __('Configurações') }}</h1>
+        <p class="max-w-xl font-body-lg text-body-lg text-on-surface-variant">{{ __('Gerencie suas informações de perfil e conta.') }}</p>
+    </header>
 
-    <flux:heading class="sr-only">{{ __('Profile settings') }}</flux:heading>
+    <div class="flex items-start max-md:flex-col gap-10">
+        <aside class="w-full md:w-[240px]">
+            <nav class="space-y-2">
+                <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('profile.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
+                    <span class="material-symbols-outlined">person</span>
+                    {{ __('Perfil') }}
+                </a>
+                <a href="{{ route('security.edit') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('security.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
+                    <span class="material-symbols-outlined">lock</span>
+                    {{ __('Segurança') }}
+                </a>
+                <a href="{{ route('appearance.edit') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('appearance.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
+                    <span class="material-symbols-outlined">palette</span>
+                    {{ __('Aparência') }}
+                </a>
+            </nav>
+        </aside>
 
-    <div class="flex items-start max-md:flex-col">
-        <div class="me-10 w-full pb-4 md:w-[220px]">
-            <flux:navlist aria-label="{{ __('Settings') }}">
-                <flux:navlist.item :href="route('profile.edit')" wire:navigate>{{ __('Profile') }}</flux:navlist.item>
-                <flux:navlist.item :href="route('security.edit')" wire:navigate>{{ __('Security') }}</flux:navlist.item>
-                <flux:navlist.item :href="route('appearance.edit')" wire:navigate>{{ __('Appearance') }}</flux:navlist.item>
-            </flux:navlist>
-        </div>
+        <section class="flex-1 max-w-2xl">
+            <div class="keepsake-card rounded-2xl p-8">
+                <h2 class="mb-2 font-headline-sm text-headline-sm text-primary">{{ __('Informações do Perfil') }}</h2>
+                <p class="mb-8 font-body-md text-body-md text-on-surface-variant">{{ __('Atualize seu nome e endereço de e-mail.') }}</p>
+                
+                <form wire:submit="updateProfileInformation" class="space-y-6">
+                    <div class="space-y-2">
+                        <label class="eternize-label">{{ __('Nome') }}</label>
+                        <input wire:model="name" type="text" class="eternize-input" required autofocus autocomplete="name" />
+                        <x-ui.input-error for="name" />
+                    </div>
 
-        <flux:separator class="md:hidden" />
-
-        <div class="flex-1 self-stretch max-md:pt-6">
-            <flux:heading>{{ __('Profile') }}</flux:heading>
-            <flux:subheading>{{ __('Update your name and email address') }}</flux:subheading>
-
-            <div class="mt-5 w-full max-w-lg">
-                <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
-                    <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
-
-                    <div>
-                        <flux:input wire:model="email" :label="__('Email')" type="email" required autocomplete="email" />
+                    <div class="space-y-2">
+                        <label class="eternize-label">{{ __('Email') }}</label>
+                        <input wire:model="email" type="email" class="eternize-input" required autocomplete="email" />
+                        <x-ui.input-error for="email" />
 
                         @if ($this->hasUnverifiedEmail)
-                            <div>
-                                <flux:text class="mt-4">
-                                    {{ __('Your email address is unverified.') }}
+                            <div class="mt-4">
+                                <p class="text-sm text-on-surface-variant">
+                                    {{ __('Seu endereço de e-mail não foi verificado.') }}
 
-                                    <flux:link class="text-sm cursor-pointer" wire:click.prevent="resendVerificationNotification">
-                                        {{ __('Click here to re-send the verification email.') }}
-                                    </flux:link>
-                                </flux:text>
-
+                                    <button type="button" class="text-primary hover:underline" wire:click.prevent="resendVerificationNotification">
+                                        {{ __('Clique aqui para reenviar o e-mail de verificação.') }}
+                                    </button>
+                                </p>
                             </div>
                         @endif
                     </div>
 
-                    <div class="flex items-center gap-4">
-                        <flux:button variant="primary" type="submit">{{ __('Save') }}</flux:button>
+                    <div class="flex items-center gap-4 pt-4">
+                        <x-ui.button type="submit">{{ __('Salvar alterações') }}</x-ui.button>
+                        
+                        <x-ui.action-message on="profile-updated">
+                            {{ __('Salvo com sucesso.') }}
+                        </x-ui.action-message>
                     </div>
                 </form>
-
-                @if ($this->showDeleteUser)
-                    <livewire:settings.delete-user-form />
-                @endif
             </div>
-        </div>
+
+            @if ($this->showDeleteUser)
+                <div class="mt-12">
+                    <livewire:settings.delete-user-form />
+                </div>
+            @endif
+        </section>
     </div>
-</section>
+</main>

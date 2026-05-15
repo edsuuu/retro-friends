@@ -37,4 +37,25 @@ return [
         ],
     ],
 
+    'abacatepay' => [
+        'base_url' => env('ABACATEPAY_BASE_URL', 'https://api.abacatepay.com/v2'),
+        'token' => env('ABACATEPAY_API_KEY'),
+        'webhook_secret' => env('ABACATEPAY_WEBHOOK_SECRET'),
+        'webhook_public_key' => env('ABACATEPAY_WEBHOOK_PUBLIC_KEY'),
+        'fake_without_token' => env('ABACATEPAY_FAKE_WITHOUT_TOKEN', true),
+        'expires_in' => (int) env('ABACATEPAY_EXPIRES_IN', 3600),
+        'max_installments' => (int) env('ABACATEPAY_MAX_INSTALLMENTS', 6),
+        'products' => [
+            'essential' => env('ABACATEPAY_PRODUCT_ESSENTIAL'),
+            'premium' => env('ABACATEPAY_PRODUCT_PREMIUM'),
+            'legacy' => env('ABACATEPAY_PRODUCT_LEGACY'),
+        ],
+    ],
+
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
 ];

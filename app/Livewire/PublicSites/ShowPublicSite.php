@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Livewire\PublicSites;
+
+use App\Enums\CoupleSiteStatus;
+use App\Models\CoupleSite;
+use Illuminate\View\View;
+use Livewire\Component;
+
+final class ShowPublicSite extends Component
+{
+    public CoupleSite $site;
+
+    public function mount(string $slug): void
+    {
+        $this->site = CoupleSite::query()
+            ->with(['theme', 'photos', 'coverPhoto'])
+            ->where('slug', $slug)
+            ->where('status', CoupleSiteStatus::Active->value)
+            ->where(fn ($query) => $query
+                ->whereNull('expires_at')
+                ->orWhere('expires_at', '>', now()))
+            ->firstOrFail();
+    }
+
+    public function render(): View
+    {
+        return view('livewire.public-sites.show-public-site');
+    }
+}

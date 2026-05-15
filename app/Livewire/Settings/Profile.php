@@ -7,7 +7,6 @@ namespace App\Livewire\Settings;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
 use Flux\Flux;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -62,38 +61,19 @@ final class Profile extends Component
      */
     public function resendVerificationNotification(): void
     {
-        /** @var User $user */
-        $user = Auth::user();
-
-        if ($user->hasVerifiedEmail()) {
-            $this->redirectIntended(default: route('dashboard', absolute: false));
-
-            return;
-        }
-
-        $user->sendEmailVerificationNotification();
-
-        Flux::toast(text: __('A new verification link has been sent to your email address.'));
+        $this->redirectIntended(default: route('dashboard', absolute: false));
     }
 
     #[Computed]
     public function hasUnverifiedEmail(): bool
     {
-        $user = Auth::user();
-
-        return $user instanceof MustVerifyEmail && ! $user->hasVerifiedEmail();
+        return false;
     }
 
     #[Computed]
     public function showDeleteUser(): bool
     {
-        $user = Auth::user();
-
-        if (! $user instanceof MustVerifyEmail) {
-            return true;
-        }
-
-        return $user->hasVerifiedEmail();
+        return true;
     }
 
     /**

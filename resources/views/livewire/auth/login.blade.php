@@ -1,61 +1,55 @@
 <div class="flex flex-col gap-6">
     <div class="flex w-full flex-col text-center">
-        <flux:heading size="xl">{{ __('Log in to your account') }}</flux:heading>
-        <flux:subheading>{{ __('Enter your email and password below to log in') }}</flux:subheading>
+        <h2 class="mb-2 font-headline-md text-headline-md text-primary">{{ __('Entrar na sua conta') }}</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant">{{ __('Acesse seu painel para criar, editar e compartilhar páginas.') }}</p>
     </div>
 
-    <!-- Session Status -->
     @if (session('status'))
-        <div class="text-center font-medium text-sm text-green-600">
+        <div class="rounded-lg bg-emerald-50 p-3 text-center text-sm font-medium text-emerald-700">
             {{ session('status') }}
         </div>
     @endif
 
-    <form wire:submit="login" class="flex flex-col gap-6">
-        <!-- Email Address -->
-        <flux:input
-            wire:model="email"
-            :label="__('Email address')"
-            type="email"
-            required
-            autofocus
-            autocomplete="email"
-            placeholder="email@example.com"
-        />
+    <a href="{{ route('auth.google.redirect') }}" class="flex w-full items-center justify-center gap-3 rounded-lg border border-outline-variant/40 bg-surface-container-lowest px-5 py-3 font-label-md text-label-md text-on-surface transition hover:border-primary-container hover:bg-primary-container/10">
+        <span class="material-symbols-outlined text-[20px]">account_circle</span>
+        Entrar com Google
+    </a>
 
-        <!-- Password -->
-        <div class="relative">
-            <flux:input
-                wire:model="password"
-                :label="__('Password')"
-                type="password"
-                required
-                autocomplete="current-password"
-                :placeholder="__('Password')"
-                viewable
-            />
+    <div class="flex items-center gap-4">
+        <div class="h-px flex-1 bg-outline-variant/30"></div>
+        <span class="font-caption text-caption text-on-surface-variant">ou</span>
+        <div class="h-px flex-1 bg-outline-variant/30"></div>
+    </div>
+
+    <form wire:submit="login" class="flex flex-col gap-4">
+        <div>
+            <label class="eternize-label">{{ __('E-mail') }}</label>
+            <input wire:model="email" type="email" required autofocus autocomplete="email" placeholder="email@example.com" class="eternize-input">
+            @error('email') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
+        </div>
+
+        <div>
+            <label class="eternize-label">{{ __('Senha') }}</label>
+            <input wire:model="password" type="password" required autocomplete="current-password" placeholder="{{ __('Senha') }}" class="eternize-input">
+            @error('password') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
 
             @if (Route::has('password.request'))
-                <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
-                    {{ __('Forgot your password?') }}
-                </flux:link>
+                <a class="mt-2 inline-flex text-sm text-primary hover:underline" href="{{ route('password.request') }}" wire:navigate>{{ __('Esqueceu sua senha?') }}</a>
             @endif
         </div>
 
-        <!-- Remember Me -->
-        <flux:checkbox wire:model="remember" :label="__('Remember me')" />
+        <label class="flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+            <input wire:model="remember" type="checkbox" class="rounded border-outline-variant text-primary focus:ring-primary-container">
+            {{ __('Lembrar de mim') }}
+        </label>
 
-        <div class="flex items-center justify-end">
-            <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">
-                {{ __('Log in') }}
-            </flux:button>
-        </div>
+        <x-ui.button type="submit" class="w-full" data-test="login-button">{{ __('Entrar') }}</x-ui.button>
     </form>
 
     @if (Route::has('register'))
-        <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Don\'t have an account?') }}</span>
-            <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
+        <div class="space-x-1 text-center text-sm text-on-surface-variant rtl:space-x-reverse">
+            <span>{{ __('Ainda não tem conta?') }}</span>
+            <a href="{{ route('register') }}" class="text-primary hover:underline" wire:navigate>{{ __('Criar conta') }}</a>
         </div>
     @endif
 </div>

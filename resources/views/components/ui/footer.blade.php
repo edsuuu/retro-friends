@@ -1,0 +1,14 @@
+<footer class="mt-auto border-t border-outline-variant/20 bg-surface-container-highest">
+    <div class="eternize-container flex flex-col items-center justify-between gap-5 py-8 text-center sm:flex-row sm:text-left">
+        <div>
+            <div class="font-headline-sm text-headline-sm text-secondary">Eternize</div>
+            <p class="font-caption text-caption text-secondary">© {{ now()->year }} Eternize. Memórias especiais, páginas únicas.</p>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-5 sm:justify-end">
+            <a href="#" class="font-caption text-caption text-secondary hover:text-primary">Privacidade</a>
+            <a href="#" class="font-caption text-caption text-secondary hover:text-primary">Termos</a>
+            <a href="#" class="font-caption text-caption text-secondary hover:text-primary">Contato</a>
+        </div>
+    </div>
+</footer>
