@@ -29,8 +29,10 @@ use Override;
 #[Fillable(['name', 'type', 'price_cents', 'duration_days', 'photo_limit', 'features', 'is_active'])]
 final class Plan extends Model
 {
+    use HasEncryptedRouteKey;
+
     /** @use HasFactory<PlanFactory> */
-    use HasEncryptedRouteKey, HasFactory;
+    use HasFactory;
 
     /**
      * @return HasMany<CoupleSite, $this>

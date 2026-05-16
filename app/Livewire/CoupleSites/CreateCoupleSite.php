@@ -87,12 +87,12 @@ final class CreateCoupleSite extends Component
         return [
             'type' => ['required', 'in:couple,friendship,retrospective,birthday,other'],
             'title' => ['required', 'string', 'max:120'],
-            'people_names' => ['nullable', 'string', 'max:255'],
-            'main_date' => ['nullable', 'date'],
-            'message' => ['nullable', 'string', 'max:5000'],
-            'theme_id' => ['nullable', 'exists:themes,id'],
-            'music_url' => ['nullable', 'url', 'max:255'],
-            'slug' => ['nullable', 'alpha_dash', 'max:120'],
+            'people_names' => ['required', 'string', 'max:255'],
+            'main_date' => ['required', 'date'],
+            'message' => ['required', 'string', 'max:5000'],
+            'theme_id' => ['required', 'exists:themes,id'],
+            'music_url' => ['required', 'url', 'max:255'],
+            'slug' => ['required', 'alpha_dash', 'max:120'],
             'photos' => ['array', 'max:20'],
             'photos.*' => ['image', 'max:5120'],
         ];

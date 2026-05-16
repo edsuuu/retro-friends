@@ -8,40 +8,47 @@ use App\Contracts\Payments\GatewayClientInterface;
 use App\DTOs\Payments\CreatePaymentData;
 use App\DTOs\Payments\PaymentResponseData;
 use App\Enums\PaymentGateway;
+use App\Enums\PaymentStatus;
 use App\Services\Payments\Gateways\AbacatePay\Exceptions\AbacatePayException;
 use App\Services\Payments\PaymentStatusService;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+
+use function blank;
+use function config;
+use function is_string;
 
 final readonly class AbacatePayClient implements GatewayClientInterface
 {
     public function __construct(
         private PaymentStatusService $statusService,
-    ) {
-        Http::macro('abacatepay', function (string $token): PendingRequest {
-            /** @var string $baseUrl */
-            $baseUrl = config('services.abacatepay.base_url', 'https://api.abacatepay.com/v2');
+    ) {}
 
-            return Http::baseUrl($baseUrl)
-                ->acceptJson()
-                ->asJson()
-                ->withToken($token);
-        });
-    }
-
+    /**
+     * @throws ConnectionException
+     */
     public function createCheckout(CreatePaymentData $data): PaymentResponseData
     {
-        $token = config('services.abacatepay.token');
-
-        if (! is_string($token) || blank($token)) {
-            throw AbacatePayException::missingConfig('ABACATEPAY_API_KEY');
+        if (config('services.abacatepay.fake_without_token')) {
+            return new PaymentResponseData(
+                gateway: PaymentGateway::AbacatePay,
+                status: PaymentStatus::Pending,
+                externalPaymentId: 'fake-'.Str::uuid(),
+                amountInCents: $data->plan->price_cents,
+                checkoutUrl: null,
+                paymentMethod: $this->methodForAbacatePay($data->paymentMethod),
+                pixCode: null,
+                pixQrCodeBase64: null,
+                raw: [],
+            );
         }
 
-        $productId = config("services.abacatepay.products.{$data->plan->type->value}");
+        $productId = config('services.abacatepay.products.'.$data->plan->type->value);
 
         if (! $productId) {
-            throw AbacatePayException::missingConfig("products.{$data->plan->type->value}");
+            throw AbacatePayException::missingConfig('products.'.$data->plan->type->value);
         }
 
         $method = $this->methodForAbacatePay($data->paymentMethod);
@@ -75,9 +82,7 @@ final readonly class AbacatePayClient implements GatewayClientInterface
             ];
         }
 
-        // @phpstan-ignore-next-line
-        $client = Http::abacatepay($token); /** @var PendingRequest $client */
-        $response = $client->post('/checkouts/create', $payload);
+        $response = $this->client()->post('/checkouts/create', $payload);
 
         if ($response->failed()) {
             /** @var array<string, mixed>|null $responseBody */
@@ -100,6 +105,31 @@ final readonly class AbacatePayClient implements GatewayClientInterface
 
         /** @var array<string, mixed> $charge */
         return $this->buildResponseData($charge);
+    }
+
+    private function client(): PendingRequest
+    {
+        $this->validateEmptyKeys();
+
+        /** @var string $baseUrl */
+        $baseUrl = config('services.abacatepay.base_url');
+
+        /** @var string $token */
+        $token = config('services.abacatepay.token');
+
+        return Http::baseUrl($baseUrl)
+            ->acceptJson()
+            ->asJson()
+            ->withToken($token);
+    }
+
+    private function validateEmptyKeys(): void
+    {
+        $token = config('services.abacatepay.token');
+
+        if (! is_string($token) || blank($token)) {
+            throw AbacatePayException::missingConfig('ABACATEPAY_API_KEY');
+        }
     }
 
     /**

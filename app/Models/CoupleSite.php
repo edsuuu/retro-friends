@@ -59,8 +59,10 @@ use Override;
 ])]
 final class CoupleSite extends Model
 {
+    use HasEncryptedRouteKey;
+
     /** @use HasFactory<CoupleSiteFactory> */
-    use HasEncryptedRouteKey, HasFactory;
+    use HasFactory;
 
     /**
      * @return BelongsTo<User, $this>

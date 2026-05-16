@@ -17,8 +17,8 @@ Route::post('/webhooks/abacatepay', PaymentWebhookController::class)
     ->middleware('webhook.abacatepay')
     ->name('webhooks.abacatepay');
 
-Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->middleware('guest')->name('auth.google.redirect');
-Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('guest')->name('auth.google.callback');
+Route::get('/oauth2/google', [GoogleAuthController::class, 'redirect'])->middleware('guest')->name('auth.google.redirect');
+Route::get('/oauth2/google/callback', [GoogleAuthController::class, 'callback'])->middleware('guest')->name('auth.google.callback');
 
 Route::middleware(['auth'])->group(function (): void {
     Route::view('dashboard', 'client.dashboard')->name('dashboard');

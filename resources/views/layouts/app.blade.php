@@ -37,7 +37,7 @@
             <x-ui.navbar :context="$layout" />
         @endif
 
-        <div class="min-w-0 flex-1 {{ in_array($layout, ['client', 'sidebar'], true) ? 'md:ml-64' : '' }}">
+        <div class="min-w-0 flex-1 {{ in_array($layout, ['client', 'sidebar'], true) ? 'md:ml-64' : '' }} {{ $layout === 'client' ? 'pt-14 md:pt-0' : '' }}">
             {{ $slot }}
         </div>
 

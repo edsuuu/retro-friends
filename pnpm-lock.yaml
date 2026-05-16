@@ -17,6 +17,9 @@ importers:
       concurrently:
         specifier: ^9.0.1
         version: 9.2.1
+      flatpickr:
+        specifier: ^4.6.13
+        version: 4.6.13
       laravel-vite-plugin:
         specifier: ^3.1
         version: 3.1.0(vite@8.0.11(jiti@2.7.0))
@@ -348,6 +351,9 @@ packages:
     peerDependenciesMeta:
       picomatch:
         optional: true
+
+  flatpickr@4.6.13:
+    resolution: {integrity: sha512-97PMG/aywoYpB4IvbvUJi0RQi8vearvU0oov1WW3k0WZPBMrTQVqekSX5CjSG/M4Q3i6A/0FKXC7RyAoAUUSPw==}
 
   fraction.js@5.3.4:
     resolution: {integrity: sha512-1X1NTtiJphryn/uLQz3whtY6jK3fTqoE3ohKs0tT+Ujr1W59oopxmoEh7Lu5p6vBaPbgoM0bzveAW4Qi5RyWDQ==}
@@ -854,6 +860,8 @@ snapshots:
   fdir@6.5.0(picomatch@4.0.4):
     optionalDependencies:
       picomatch: 4.0.4
+
+  flatpickr@4.6.13: {}
 
   fraction.js@5.3.4: {}
 

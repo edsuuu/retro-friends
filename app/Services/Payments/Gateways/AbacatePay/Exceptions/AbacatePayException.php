@@ -21,7 +21,7 @@ final class AbacatePayException extends RuntimeException
      */
     public static function invalidResponse(string $context): self
     {
-        return new self("AbacatePay retornou uma resposta inválida: {$context}");
+        return new self('AbacatePay retornou uma resposta inválida: '.$context);
     }
 
     /**
@@ -29,6 +29,6 @@ final class AbacatePayException extends RuntimeException
      */
     public static function missingConfig(string $key): self
     {
-        return new self("Configuração ausente para AbacatePay: {$key}");
+        return new self('Configuração ausente para AbacatePay: '.$key);
     }
 }

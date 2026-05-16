@@ -30,9 +30,7 @@ final class ValidateAbacatePayWebhook
             return;
         }
 
-        if ($request->query('webhookSecret') !== $secret) {
-            abort(401, 'Webhook secret inválido.');
-        }
+        abort_if($request->query('webhookSecret') !== $secret, 401, 'Webhook secret inválido.');
     }
 
     private function validateSignature(Request $request): void
@@ -49,8 +47,6 @@ final class ValidateAbacatePayWebhook
             hash_hmac('sha256', $request->getContent(), $publicKey, true)
         );
 
-        if (! hash_equals($expected, $signature)) {
-            abort(401, 'Assinatura do webhook inválida.');
-        }
+        abort_unless(hash_equals($expected, $signature), 401, 'Assinatura do webhook inválida.');
     }
 }
