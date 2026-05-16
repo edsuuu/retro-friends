@@ -71,6 +71,8 @@ test('webhook logs invalid payload before returning error', function (): void {
 
     $this->postJson(route('webhooks.abacatepay'), [
         'event' => 'transparent.completed',
+    ], [
+        'Authorization' => 'Bearer '.config('app.internal_api_token'),
     ])->assertUnprocessable();
 
     expect(PaymentWebhookLog::query()->count())->toBe(1);
@@ -95,6 +97,8 @@ test('approved webhook activates couple site', function (): void {
                 'status' => 'PAID',
             ],
         ],
+    ], [
+        'Authorization' => 'Bearer '.config('app.internal_api_token'),
     ])->assertOk();
 
     expect($payment->refresh()->status)->toBe(PaymentStatus::Approved)
@@ -122,6 +126,8 @@ test('checkout completed webhook activates couple site', function (): void {
                 'methods' => ['CARD'],
             ],
         ],
+    ], [
+        'Authorization' => 'Bearer '.config('app.internal_api_token'),
     ])->assertOk();
 
     expect($payment->refresh()->status)->toBe(PaymentStatus::Approved)

@@ -6,6 +6,7 @@ use App\Http\Middleware\Payments\ValidateAbacatePayWebhook;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -23,5 +24,24 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->renderable(function (Throwable $e, Request $request) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                $status = (method_exists($e, 'getStatusCode') ? $e->getStatusCode() : 500);
+                if (! is_int($status)) {
+                    $status = 500;
+                }
+
+                $response = [
+                    'success' => false,
+                    'message' => $e->getMessage() ?: 'Internal Server Error',
+                ];
+
+                if (config('app.debug')) {
+                    $response['exception'] = get_class($e);
+                    $response['trace'] = $e->getTrace();
+                }
+
+                return response()->json($response, $status);
+            }
+        });
     })->create();
