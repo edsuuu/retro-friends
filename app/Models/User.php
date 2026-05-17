@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -19,7 +21,7 @@ use Override;
 use OwenIt\Auditing\Contracts\Auditable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'email_verified_at', 'google_id', 'avatar_url'])]
+#[Fillable(['name', 'email', 'password', 'email_verified_at', 'google_id', 'avatar_url', 'password_set_manually'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 final class User extends Authenticatable implements Auditable, FilamentUser
 {
@@ -28,6 +30,7 @@ final class User extends Authenticatable implements Auditable, FilamentUser
 
     use HasRoles;
     use Notifiable;
+    use SoftDeletes;
     use \OwenIt\Auditing\Auditable;
     use TwoFactorAuthenticatable;
 
@@ -59,6 +62,14 @@ final class User extends Authenticatable implements Auditable, FilamentUser
         return $this->hasMany(Payment::class);
     }
 
+    /**
+     * @return MorphMany<File, $this>
+     */
+    public function files(): MorphMany
+    {
+        return $this->morphMany(File::class, 'fileable');
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->hasRole('Administrador');
@@ -75,6 +86,7 @@ final class User extends Authenticatable implements Auditable, FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'password_set_manually' => 'boolean',
         ];
     }
 }

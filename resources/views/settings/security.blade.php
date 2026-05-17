@@ -1,3 +1,3 @@
-<x-layout :title="__('Security settings')" layout="client">
+<x-layout :title="__('Configurações de Segurança')" layout="client">
     <livewire:settings.security />
 </x-layout>

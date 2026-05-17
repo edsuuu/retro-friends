@@ -33,8 +33,10 @@
             <x-sidebar />
         @elseif($layout === 'client')
             <x-client.sidebar />
-        @elseif(in_array($layout, ['navbar', 'public', 'checkout', 'auth'], true))
+        @elseif(in_array($layout, ['navbar', 'checkout', 'auth'], true))
             <x-ui.navbar :context="$layout" />
+        @elseif($layout === 'public')
+            {{-- No navbar for public share page --}}
         @endif
 
         <div class="min-w-0 flex-1 {{ in_array($layout, ['client', 'sidebar'], true) ? 'md:ml-64' : '' }} {{ $layout === 'client' ? 'pt-14 md:pt-0' : '' }}">

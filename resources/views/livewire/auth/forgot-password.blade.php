@@ -12,12 +12,15 @@
     @endif
 
     <form wire:submit="sendPasswordResetLink" class="flex flex-col gap-4">
-        <!-- Email Address -->
-        <div>
-            <label class="eternize-label">{{ __('E-mail') }}</label>
-            <input wire:model="email" type="email" required autofocus autocomplete="email" placeholder="email@exemplo.com" class="eternize-input">
-            @error('email') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
-        </div>
+        <x-form.input
+            id="email"
+            label="{{ __('E-mail') }}"
+            wire="email"
+            type="email"
+            required
+            autofocus
+            placeholder="email@exemplo.com"
+        />
 
         <div class="flex items-center justify-end pt-2">
             <x-ui.button type="submit" class="w-full">

@@ -28,23 +28,35 @@
                 <p class="mb-8 font-body-md text-body-md text-on-surface-variant">{{ __('Certifique-se de que sua conta está usando uma senha longa e aleatória para se manter segura.') }}</p>
                 
                 <form method="POST" wire:submit="updatePassword" class="space-y-6">
-                    <div class="space-y-2">
-                        <label class="eternize-label">{{ __('Senha atual') }}</label>
-                        <input wire:model="current_password" type="password" class="eternize-input" required autocomplete="current-password" />
-                        <x-ui.input-error for="current_password" />
-                    </div>
+                    @if ($this->hasOwnPassword)
+                        <x-form.input
+                            id="current_password"
+                            label="{{ __('Senha atual') }}"
+                            wire="current_password"
+                            type="password"
+                            required
+                        />
+                    @else
+                        <p class="text-sm text-on-surface-variant">
+                            {{ __('Você ainda não possui uma senha. Defina uma abaixo para proteger sua conta.') }}
+                        </p>
+                    @endif
 
-                    <div class="space-y-2">
-                        <label class="eternize-label">{{ __('Nova senha') }}</label>
-                        <input wire:model="password" type="password" class="eternize-input" required autocomplete="new-password" />
-                        <x-ui.input-error for="password" />
-                    </div>
+                    <x-form.input
+                        id="password"
+                        label="{{ __('Nova senha') }}"
+                        wire="password"
+                        type="password"
+                        required
+                    />
 
-                    <div class="space-y-2">
-                        <label class="eternize-label">{{ __('Confirmar nova senha') }}</label>
-                        <input wire:model="password_confirmation" type="password" class="eternize-input" required autocomplete="new-password" />
-                        <x-ui.input-error for="password_confirmation" />
-                    </div>
+                    <x-form.input
+                        id="password_confirmation"
+                        label="{{ __('Confirmar nova senha') }}"
+                        wire="password_confirmation"
+                        type="password"
+                        required
+                    />
 
                     <div class="flex items-center gap-4 pt-4">
                         <x-ui.button type="submit">{{ __('Salvar senha') }}</x-ui.button>

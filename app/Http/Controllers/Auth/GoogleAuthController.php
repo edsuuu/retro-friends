@@ -33,6 +33,7 @@ final class GoogleAuthController extends Controller
         $user = $service->findOrCreate($googleUser);
 
         Auth::login($user, remember: true);
+        session()->put('auth_method', 'google');
 
         return redirect()->intended(route('dashboard'));
     }

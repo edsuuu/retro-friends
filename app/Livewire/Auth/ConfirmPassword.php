@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Auth;
 
+use App\Concerns\AuthenticationMethod;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -11,10 +12,18 @@ use Illuminate\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Title('Confirm password')]
+#[Title('Confirmar senha')]
 final class ConfirmPassword extends Component
 {
     public string $password = '';
+
+    public function mount(): void
+    {
+        if (AuthenticationMethod::isGoogle()) {
+            session()->put('auth.password_confirmed_at', time());
+            $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+        }
+    }
 
     /**
      * Confirm the user's password.

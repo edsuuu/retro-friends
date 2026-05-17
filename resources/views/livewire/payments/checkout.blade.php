@@ -43,16 +43,18 @@
                     <h2 class="font-headline-sm text-headline-sm">Dados do comprador</h2>
                 </div>
                 <div class="grid gap-gutter md:grid-cols-2">
-                    <div>
-                        <label class="eternize-label">Nome completo</label>
-                        <input wire:model="buyer_name" class="eternize-input">
-                        @error('buyer_name') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="eternize-label">E-mail</label>
-                        <input wire:model="buyer_email" type="email" class="eternize-input">
-                        @error('buyer_email') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
-                    </div>
+                    <x-form.input
+                        id="buyer_name"
+                        label="Nome completo"
+                        wire="buyer_name"
+                        type="text"
+                    />
+                    <x-form.input
+                        id="buyer_email"
+                        label="E-mail"
+                        wire="buyer_email"
+                        type="email"
+                    />
                 </div>
             </section>
 

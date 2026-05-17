@@ -29,7 +29,8 @@ final class DeleteUserForm extends Component
         /** @var User $user */
         $user = Auth::user();
 
-        tap($user, $logout(...))->delete();
+        $user->delete();
+        $logout();
 
         $this->redirect('/', navigate: true);
     }

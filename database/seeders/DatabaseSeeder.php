@@ -18,6 +18,7 @@ final class DatabaseSeeder extends Seeder
             Seeder001Roles::class,
             Seeder002AdminUser::class,
             Seeder003PlansAndThemes::class,
+            Seeder004DemoPages::class,
         ]);
     }
 }

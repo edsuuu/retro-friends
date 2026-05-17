@@ -28,23 +28,31 @@
                 <p class="mb-8 font-body-md text-body-md text-on-surface-variant">{{ __('Atualize seu nome e endereço de e-mail.') }}</p>
                 
                 <form wire:submit="updateProfileInformation" class="space-y-6">
-                    <div class="space-y-2">
-                        <label class="eternize-label">{{ __('Nome') }}</label>
-                        <input wire:model="name" type="text" class="eternize-input" required autofocus autocomplete="name" />
-                        <x-ui.input-error for="name" />
-                    </div>
+                    <x-form.input
+                        id="name"
+                        label="{{ __('Nome') }}"
+                        wire="name"
+                        type="text"
+                        required
+                        autofocus
+                    />
 
-                    <div class="space-y-2">
-                        <label class="eternize-label">{{ __('Email') }}</label>
-                        <input wire:model="email" type="email" class="eternize-input" required autocomplete="email" />
-                        <x-ui.input-error for="email" />
+                    <div>
+                        <x-form.input
+                            id="email"
+                            label="{{ __('Email') }}"
+                            wire="email"
+                            type="email"
+                            required
+                            readonly
+                        />
 
                         @if ($this->hasUnverifiedEmail)
                             <div class="mt-4">
                                 <p class="text-sm text-on-surface-variant">
                                     {{ __('Seu endereço de e-mail não foi verificado.') }}
 
-                                    <button type="button" class="text-primary hover:underline" wire:click.prevent="resendVerificationNotification">
+                                    <button type="button" class="cursor-pointer text-primary hover:underline" wire:click.prevent="resendVerificationNotification">
                                         {{ __('Clique aqui para reenviar o e-mail de verificação.') }}
                                     </button>
                                 </p>

@@ -22,28 +22,42 @@
     </div>
 
     <form wire:submit="register" class="flex flex-col gap-4">
-        <div>
-            <label class="eternize-label">{{ __('Nome') }}</label>
-            <input wire:model="name" type="text" required autofocus autocomplete="name" placeholder="{{ __('Nome completo') }}" class="eternize-input">
-            @error('name') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
-        </div>
+        <x-form.input
+            id="name"
+            label="{{ __('Nome') }}"
+            wire="name"
+            type="text"
+            required
+            autofocus
+            placeholder="{{ __('Nome completo') }}"
+        />
 
-        <div>
-            <label class="eternize-label">{{ __('E-mail') }}</label>
-            <input wire:model="email" type="email" required autocomplete="email" placeholder="email@example.com" class="eternize-input">
-            @error('email') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
-        </div>
+        <x-form.input
+            id="email"
+            label="{{ __('E-mail') }}"
+            wire="email"
+            type="email"
+            required
+            placeholder="email@example.com"
+        />
 
-        <div>
-            <label class="eternize-label">{{ __('Senha') }}</label>
-            <input wire:model="password" type="password" required autocomplete="new-password" placeholder="{{ __('Senha') }}" class="eternize-input">
-            @error('password') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
-        </div>
+        <x-form.input
+            id="password"
+            label="{{ __('Senha') }}"
+            wire="password"
+            type="password"
+            required
+            placeholder="{{ __('Senha') }}"
+        />
 
-        <div>
-            <label class="eternize-label">{{ __('Confirmar senha') }}</label>
-            <input wire:model="password_confirmation" type="password" required autocomplete="new-password" placeholder="{{ __('Confirmar senha') }}" class="eternize-input">
-        </div>
+        <x-form.input
+            id="password_confirmation"
+            label="{{ __('Confirmar senha') }}"
+            wire="password_confirmation"
+            type="password"
+            required
+            placeholder="{{ __('Confirmar senha') }}"
+        />
 
         <x-ui.button type="submit" class="w-full">{{ __('Criar conta') }}</x-ui.button>
     </form>

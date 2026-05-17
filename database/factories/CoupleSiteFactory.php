@@ -23,9 +23,12 @@ final class CoupleSiteFactory extends Factory
     {
         $title = fake()->sentence(3);
 
+        $existingTheme = Theme::query()->where('is_active', true)->inRandomOrder()->first();
+        $themeId = $existingTheme?->id;
+
         return [
             'user_id' => User::factory(),
-            'theme_id' => Theme::factory(),
+            'theme_id' => $themeId,
             'type' => fake()->randomElement(CoupleSiteType::cases()),
             'title' => $title,
             'people_names' => [fake()->firstName(), fake()->firstName()],

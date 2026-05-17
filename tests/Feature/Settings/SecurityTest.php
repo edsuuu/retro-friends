@@ -75,6 +75,7 @@ test('two factor authentication disabled when confirmation abandoned between req
 test('password can be updated', function (): void {
     $user = User::factory()->create([
         'password' => Hash::make('password'),
+        'password_set_manually' => true,
     ]);
 
     $this->actingAs($user);
@@ -88,11 +89,13 @@ test('password can be updated', function (): void {
     $response->assertHasNoErrors();
 
     expect(Hash::check('new-password', $user->refresh()->password))->toBeTrue();
+    expect($user->password_set_manually)->toBeTrue();
 });
 
 test('correct password must be provided to update password', function (): void {
     $user = User::factory()->create([
         'password' => Hash::make('password'),
+        'password_set_manually' => true,
     ]);
 
     $this->actingAs($user);
@@ -104,4 +107,22 @@ test('correct password must be provided to update password', function (): void {
         ->call('updatePassword');
 
     $response->assertHasErrors(['current_password']);
+});
+
+test('user without password can set initial password', function (): void {
+    $user = User::factory()->create([
+        'password_set_manually' => false,
+    ]);
+
+    $this->actingAs($user);
+
+    $response = Livewire::test(Security::class)
+        ->set('password', 'new-password')
+        ->set('password_confirmation', 'new-password')
+        ->call('updatePassword');
+
+    $response->assertHasNoErrors();
+
+    expect(Hash::check('new-password', $user->refresh()->password))->toBeTrue();
+    expect($user->password_set_manually)->toBeTrue();
 });

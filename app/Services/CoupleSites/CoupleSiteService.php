@@ -22,7 +22,7 @@ final class CoupleSiteService
             'title' => $data->title,
             'people_names' => $this->cleanPeopleNames($data->peopleNames),
             'main_date' => $data->mainDate,
-            'message' => $data->message,
+            'message' => $this->cleanMessage($data->message),
             'slug' => $this->uniqueSlug($data->slug ?: $data->title),
             'status' => CoupleSiteStatus::Draft,
             'music_url' => $data->musicUrl,
@@ -37,7 +37,7 @@ final class CoupleSiteService
             'type' => $data->type,
             'title' => $data->title,
             'main_date' => $data->mainDate,
-            'message' => $data->message,
+            'message' => $this->cleanMessage($data->message),
             'theme_id' => $data->themeId,
             'music_url' => $data->musicUrl,
         ] as $key => $value) {
@@ -89,5 +89,10 @@ final class CoupleSiteService
             mb_trim(...),
             $names,
         )));
+    }
+
+    private function cleanMessage(?string $message): ?string
+    {
+        return $message === null ? null : mb_trim($message);
     }
 }

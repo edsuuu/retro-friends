@@ -10,7 +10,6 @@ enum CoupleSiteType: string
     case Friendship = 'friendship';
     case Retrospective = 'retrospective';
     case Birthday = 'birthday';
-    case Other = 'other';
 
     public function label(): string
     {
@@ -19,7 +18,11 @@ enum CoupleSiteType: string
             self::Friendship => 'Amizade',
             self::Retrospective => 'Retrospectiva',
             self::Birthday => 'Aniversário',
-            self::Other => 'Outro',
         };
+    }
+
+    public function publicTemplate(): string
+    {
+        return 'components.public.templates.'.$this->value;
     }
 }

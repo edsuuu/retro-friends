@@ -11,12 +11,15 @@
     @endif
 
     <form wire:submit="confirmPassword" class="flex flex-col gap-4">
-        <!-- Password -->
-        <div>
-            <label class="eternize-label">{{ __('Senha') }}</label>
-            <input wire:model="password" type="password" required autofocus autocomplete="current-password" placeholder="{{ __('Senha') }}" class="eternize-input">
-            @error('password') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
-        </div>
+        <x-form.input
+            id="password"
+            label="{{ __('Senha') }}"
+            wire="password"
+            type="password"
+            required
+            autofocus
+            placeholder="{{ __('Senha') }}"
+        />
 
         <div class="flex justify-end pt-2">
             <x-ui.button type="submit" class="w-full">

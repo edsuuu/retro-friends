@@ -1,4 +1,4 @@
-<x-layout title="Eternize" layout="public">
+<x-layout title="Eternize" layout="navbar">
     <main>
         <section class="eternize-container flex flex-col items-center py-section-gap text-center">
             <span class="mb-6 block font-label-md text-label-md uppercase tracking-wider text-primary">Páginas personalizadas para histórias reais</span>
@@ -67,17 +67,12 @@
                 </div>
             </div>
             <div class="grid auto-rows-[280px] grid-cols-1 gap-gutter md:grid-cols-12">
-                @foreach([
-                    ['Casal', 'Nossa história de amor', 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80', 'md:col-span-8'],
-                    ['Amizade', 'Viagem de 10 anos', 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80', 'md:col-span-4 md:row-span-2'],
-                    ['Aniversário', 'Meus 30 anos', 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1200&q=80', 'md:col-span-4'],
-                    ['Retrospectiva', 'Retrospectiva 2026', 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80', 'md:col-span-4'],
-                ] as [$tag, $title, $image, $span])
-                    <article class="{{ $span }} group relative overflow-hidden rounded-xl">
-                        <img src="{{ $image }}" alt="{{ $title }}" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                @foreach($examples as $example)
+                    <article class="{{ $example['span'] }} group relative overflow-hidden rounded-xl">
+                        <img src="{{ $example['image'] }}" alt="{{ $example['title'] }}" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
                         <div class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/65 to-transparent p-8">
-                            <span class="mb-2 font-label-md text-label-md uppercase tracking-wider text-primary-container">{{ $tag }}</span>
-                            <h3 class="font-headline-sm text-headline-sm text-white">{{ $title }}</h3>
+                            <span class="mb-2 font-label-md text-label-md uppercase tracking-wider text-primary-container">{{ $example['tag'] }}</span>
+                            <h3 class="font-headline-sm text-headline-sm text-white">{{ $example['title'] }}</h3>
                         </div>
                     </article>
                 @endforeach

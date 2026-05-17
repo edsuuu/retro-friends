@@ -19,7 +19,6 @@ test('profile information can be updated', function (): void {
 
     $response = Livewire::test(Profile::class)
         ->set('name', 'Test User')
-        ->set('email', 'test@example.com')
         ->call('updateProfileInformation');
 
     $response->assertHasNoErrors();
@@ -27,23 +26,21 @@ test('profile information can be updated', function (): void {
     $user->refresh();
 
     expect($user->name)->toEqual('Test User');
-    expect($user->email)->toEqual('test@example.com');
-    expect($user->email_verified_at)->toBeNull();
 });
 
-test('email verification status is unchanged when email address is unchanged', function (): void {
-    $user = User::factory()->create();
+test('email cannot be updated', function (): void {
+    $user = User::factory()->create(['email' => 'original@example.com']);
 
     $this->actingAs($user);
 
     $response = Livewire::test(Profile::class)
         ->set('name', 'Test User')
-        ->set('email', $user->email)
+        ->set('email', 'newemail@example.com')
         ->call('updateProfileInformation');
 
     $response->assertHasNoErrors();
 
-    expect($user->refresh()->email_verified_at)->not->toBeNull();
+    expect($user->refresh()->email)->toEqual('original@example.com');
 });
 
 test('user can delete their account', function (): void {
@@ -59,7 +56,7 @@ test('user can delete their account', function (): void {
         ->assertHasNoErrors()
         ->assertRedirect('/');
 
-    expect($user->fresh())->toBeNull();
+    expect($user->fresh()->trashed())->toBeTrue();
     expect(auth()->check())->toBeFalse();
 });
 

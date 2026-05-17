@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Override;
@@ -112,6 +113,14 @@ final class CoupleSite extends Model
         return $this->hasMany(Payment::class);
     }
 
+    /**
+     * @return MorphMany<File, $this>
+     */
+    public function files(): MorphMany
+    {
+        return $this->morphMany(File::class, 'fileable');
+    }
+
     public function publicLink(): string
     {
         return $this->public_url ?: url('/p/'.$this->slug);
@@ -125,10 +134,23 @@ final class CoupleSite extends Model
 
     public function coverImageUrl(): string
     {
+        // Procurar em CoupleSitePhoto (tabela legada)
         $cover = $this->coverPhoto ?: $this->photos->first();
-
         if ($cover instanceof CoupleSitePhoto) {
-            return Storage::disk($cover->disk)->url($cover->path);
+            return Storage::disk($cover->disk)->temporaryUrl(
+                $cover->path,
+                now()->addHours(24)
+            );
+        }
+
+        // Procurar em File (tabela nova polymorphic)
+        $backgroundFile = $this->files()
+            ->where('file_path', 'like', '%couple-sites/background%')
+            ->latest()
+            ->first();
+
+        if ($backgroundFile instanceof File) {
+            return $backgroundFile->url();
         }
 
         return 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=80';

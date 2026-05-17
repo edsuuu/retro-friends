@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Livewire\Settings;
 
-use App\Concerns\ProfileValidationRules;
 use App\Models\User;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
@@ -13,10 +12,9 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Title('Profile settings')]
+#[Title('Configurações de Perfil')]
 final class Profile extends Component
 {
-    use ProfileValidationRules;
 
     public string $name = '';
 
@@ -42,15 +40,11 @@ final class Profile extends Component
         /** @var User $user */
         $user = Auth::user();
 
-        /** @var array<string, mixed> $validated */
-        $validated = $this->validate($this->profileRules($user->id));
+        $this->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
 
-        $user->fill($validated);
-
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
-
+        $user->name = $this->name;
         $user->save();
 
         Flux::toast(variant: 'success', text: __('Profile updated.'));

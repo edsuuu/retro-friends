@@ -22,16 +22,25 @@
     </div>
 
     <form wire:submit="login" class="flex flex-col gap-4">
-        <div>
-            <label class="eternize-label">{{ __('E-mail') }}</label>
-            <input wire:model="email" type="email" required autofocus autocomplete="email" placeholder="email@example.com" class="eternize-input">
-            @error('email') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
-        </div>
+        <x-form.input
+            id="email"
+            label="{{ __('E-mail') }}"
+            wire="email"
+            type="email"
+            required
+            autofocus
+            placeholder="email@example.com"
+        />
 
         <div>
-            <label class="eternize-label">{{ __('Senha') }}</label>
-            <input wire:model="password" type="password" required autocomplete="current-password" placeholder="{{ __('Senha') }}" class="eternize-input">
-            @error('password') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
+            <x-form.input
+                id="password"
+                label="{{ __('Senha') }}"
+                wire="password"
+                type="password"
+                required
+                placeholder="{{ __('Senha') }}"
+            />
 
             @if (Route::has('password.request'))
                 <a class="mt-2 inline-flex text-sm text-primary hover:underline" href="{{ route('password.request') }}" wire:navigate>{{ __('Esqueceu sua senha?') }}</a>

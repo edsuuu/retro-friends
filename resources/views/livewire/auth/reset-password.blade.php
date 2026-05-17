@@ -5,25 +5,34 @@
     </div>
 
     <form wire:submit="resetPassword" class="flex flex-col gap-4">
-        <!-- Email Address -->
-        <div>
-            <label class="eternize-label">{{ __('E-mail') }}</label>
-            <input wire:model="email" type="email" required readonly autocomplete="email" class="eternize-input opacity-50 cursor-not-allowed">
-            @error('email') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
-        </div>
+        <x-form.input
+            id="email"
+            label="{{ __('E-mail') }}"
+            wire="email"
+            type="email"
+            required
+            readonly
+            class="opacity-50 cursor-not-allowed"
+        />
 
-        <!-- Password -->
-        <div>
-            <label class="eternize-label">{{ __('Senha') }}</label>
-            <input wire:model="password" type="password" required autofocus autocomplete="new-password" placeholder="{{ __('Nova senha') }}" class="eternize-input">
-            @error('password') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
-        </div>
+        <x-form.input
+            id="password"
+            label="{{ __('Senha') }}"
+            wire="password"
+            type="password"
+            required
+            autofocus
+            placeholder="{{ __('Nova senha') }}"
+        />
 
-        <!-- Confirm Password -->
-        <div>
-            <label class="eternize-label">{{ __('Confirmar senha') }}</label>
-            <input wire:model="password_confirmation" type="password" required autocomplete="new-password" placeholder="{{ __('Confirmar nova senha') }}" class="eternize-input">
-        </div>
+        <x-form.input
+            id="password_confirmation"
+            label="{{ __('Confirmar senha') }}"
+            wire="password_confirmation"
+            type="password"
+            required
+            placeholder="{{ __('Confirmar nova senha') }}"
+        />
 
         <div class="flex items-center justify-end pt-2">
             <x-ui.button type="submit" class="w-full">

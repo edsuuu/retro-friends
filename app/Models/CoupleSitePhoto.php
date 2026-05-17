@@ -38,7 +38,10 @@ final class CoupleSitePhoto extends Model
 
     public function url(): string
     {
-        return Storage::disk($this->disk)->url($this->path);
+        return Storage::disk($this->disk)->temporaryUrl(
+            $this->path,
+            now()->addHours(24)
+        );
     }
 
     /**

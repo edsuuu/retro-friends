@@ -1,6 +1,6 @@
 @props(['site'])
 
-<article class="keepsake-card overflow-hidden rounded-xl transition-all duration-300 hover:-translate-y-1">
+<article class="keepsake-card rounded-xl transition-all duration-300 hover:-translate-y-1">
     <div class="relative aspect-[4/3] overflow-hidden">
         <img src="{{ $site->coverImageUrl() }}" alt="{{ $site->title }}" class="h-full w-full object-cover transition-transform duration-700 hover:scale-105">
         <div class="absolute right-4 top-4">
@@ -9,7 +9,42 @@
     </div>
 
     <div class="p-6">
-        <p class="mb-2 font-caption text-caption uppercase tracking-wider text-primary">{{ $site->type->label() }}</p>
+        <div class="mb-3 flex items-start justify-between gap-3">
+            <div>
+                <p class="font-caption text-caption uppercase tracking-wider text-primary">{{ $site->type->label() }}</p>
+            </div>
+            @if($site->plan)
+                <div x-data="{ open: false }" class="relative">
+                    <button
+                        @click="open = !open"
+                        class="cursor-pointer inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap"
+                        :class="open ? 'bg-primary text-on-primary' : 'bg-primary-container/30 text-primary hover:bg-primary-container/50'"
+                        title="{{ $site->plan->name }}"
+                        type="button"
+                    >
+                        <span class="material-symbols-outlined text-sm">info</span>
+                        <span>{{ $site->plan->name }}</span>
+                    </button>
+
+                    <div
+                        x-show="open"
+                        @click.away="open = false"
+                        x-cloak
+                        class="absolute right-0 top-full z-50 mt-2 w-64 rounded-lg border border-outline-variant/30 bg-surface-container-high p-4 shadow-lg"
+                    >
+                        <h4 class="mb-2 font-label-md text-label-md text-primary">{{ $site->plan->name }}</h4>
+                        <ul class="space-y-1">
+                            @foreach($site->plan->features as $feature)
+                                <li class="flex items-start gap-2 text-sm text-on-surface-variant">
+                                    <span class="material-symbols-outlined text-xs text-primary mt-0.5">check_circle</span>
+                                    <span>{{ $feature }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+            @endif
+        </div>
         <h3 class="mb-5 font-headline-sm text-headline-sm text-on-surface">{{ $site->title }}</h3>
 
         <div class="flex items-center justify-between border-t border-outline-variant/20 pt-5">

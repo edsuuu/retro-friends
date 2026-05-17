@@ -22,7 +22,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
-#[Title('Security settings')]
+#[Title('Configurações de Segurança')]
 final class Security extends Component
 {
     use PasswordValidationRules;
@@ -80,12 +80,17 @@ final class Security extends Component
      */
     public function updatePassword(): void
     {
+        $rules = [
+            'password' => $this->passwordRules(),
+        ];
+
+        if ($this->hasOwnPassword) {
+            $rules['current_password'] = $this->currentPasswordRules();
+        }
+
         try {
             /** @var array<string, mixed> $validated */
-            $validated = $this->validate([
-                'current_password' => $this->currentPasswordRules(),
-                'password' => $this->passwordRules(),
-            ]);
+            $validated = $this->validate($rules);
         } catch (ValidationException $validationException) {
             $this->reset('current_password', 'password', 'password_confirmation');
 
@@ -97,11 +102,12 @@ final class Security extends Component
 
         $user->update([
             'password' => $validated['password'],
+            'password_set_manually' => true,
         ]);
 
         $this->reset('current_password', 'password', 'password_confirmation');
 
-        Flux::toast(variant: 'success', text: __('Password updated.'));
+        Flux::toast(variant: 'success', text: __('Senha atualizada.'));
     }
 
     /**
@@ -200,6 +206,18 @@ final class Security extends Component
 
             $this->twoFactorEnabled = $user->hasEnabledTwoFactorAuthentication();
         }
+    }
+
+    /**
+     * Check if the user has set a password manually.
+     */
+    #[Computed]
+    public function hasOwnPassword(): bool
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        return (bool) $user->password_set_manually;
     }
 
     /**
