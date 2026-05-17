@@ -21,7 +21,7 @@ final class PreviewCoupleSite extends Component
     {
         throw_if($site->user_id !== Auth::id(), NotFoundHttpException::class);
 
-        $this->site = $site->load(['theme', 'photos', 'coverPhoto']);
+        $this->site = $site->load(['photos', 'coverPhoto']);
     }
 
     public function render(): View

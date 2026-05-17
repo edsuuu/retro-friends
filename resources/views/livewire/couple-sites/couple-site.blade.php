@@ -91,25 +91,6 @@
                         />
                     @endif
 
-                    <div>
-                        <label class="eternize-label">Tema visual <span class="text-error">*</span></label>
-                        <div class="grid gap-4 md:grid-cols-3">
-                            @foreach($themes as $theme)
-                                <label class="cursor-pointer overflow-hidden rounded-xl border transition-colors {{ (int) $theme_id === $theme->id ? 'border-primary bg-primary-container/10' : 'border-outline-variant/30 hover:border-primary-container' }}">
-                                    <input type="radio" value="{{ $theme->id }}" wire:model.live="theme_id" class="sr-only">
-                                    <div class="h-32 bg-surface-container">
-                                        <img src="{{ $theme->preview_image ?: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80' }}" alt="{{ $theme->name }}" class="h-full w-full object-cover">
-                                    </div>
-                                    <div class="p-4">
-                                        <p class="font-label-md text-label-md text-primary">{{ $theme->name }}</p>
-                                        <p class="font-caption text-caption text-secondary">{{ $theme->category->label() }}</p>
-                                    </div>
-                                </label>
-                            @endforeach
-                        </div>
-                        @error('theme_id') <p class="mt-2 text-sm text-error">{{ $message }}</p> @enderror
-                    </div>
-
                     <div class="grid gap-gutter md:grid-cols-2">
                         <x-form.input
                             id="music_url"

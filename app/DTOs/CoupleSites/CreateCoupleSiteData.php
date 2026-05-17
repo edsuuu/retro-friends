@@ -18,7 +18,6 @@ final readonly class CreateCoupleSiteData
         public array $peopleNames = [],
         public ?CarbonInterface $mainDate = null,
         public ?string $message = null,
-        public ?int $themeId = null,
         public ?string $musicUrl = null,
         public ?string $slug = null,
     ) {}

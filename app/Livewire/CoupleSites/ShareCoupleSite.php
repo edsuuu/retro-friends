@@ -23,7 +23,7 @@ final class ShareCoupleSite extends Component
     {
         throw_if($site->user_id !== Auth::id(), NotFoundHttpException::class);
 
-        $this->site = $site->load(['theme', 'photos', 'coverPhoto']);
+        $this->site = $site->load(['photos', 'coverPhoto']);
 
         if ($this->site->isPubliclyVisible()) {
             $rendered = (new QRCode)->render($this->site->publicLink());

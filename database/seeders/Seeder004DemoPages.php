@@ -7,11 +7,10 @@ namespace Database\Seeders;
 use App\Enums\CoupleSiteStatus;
 use App\Enums\CoupleSiteType;
 use App\Models\CoupleSite;
-use App\Services\Media\CoupleSitePhotoService;
-use App\Models\Theme;
 use App\Models\User;
-use Illuminate\Http\UploadedFile;
+use App\Services\Media\CoupleSitePhotoService;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 
 final class Seeder004DemoPages extends Seeder
@@ -27,8 +26,6 @@ final class Seeder004DemoPages extends Seeder
 
         $demo->assignRole('Cliente');
 
-        $themes = Theme::query()->where('is_active', true)->get()->keyBy('layout_key');
-
         $pages = [
             [
                 'slug' => 'ana-gabriel',
@@ -37,7 +34,6 @@ final class Seeder004DemoPages extends Seeder
                 'people_names' => ['Ana', 'Gabriel'],
                 'main_date' => '2023-02-14',
                 'message' => 'Uma história construída com cuidado, presença e muitos detalhes pequenos.',
-                'theme_id' => $themes->get('classic-photo')?->id,
                 'music_url' => 'https://example.com/musica-casal',
             ],
             [
@@ -47,7 +43,6 @@ final class Seeder004DemoPages extends Seeder
                 'people_names' => ['João', 'Maria', 'Pedro'],
                 'main_date' => '2014-07-20',
                 'message' => 'Risos, viagens e anos de amizade que continuam rendendo histórias.',
-                'theme_id' => $themes->get('refined-photo')?->id,
                 'music_url' => 'https://example.com/musica-amizade',
             ],
             [
@@ -57,7 +52,6 @@ final class Seeder004DemoPages extends Seeder
                 'people_names' => ['Julia'],
                 'main_date' => '2024-11-03',
                 'message' => 'Trinta anos para celebrar, registrar e guardar em um lugar bonito.',
-                'theme_id' => $themes->get('clean')?->id,
                 'music_url' => 'https://example.com/musica-aniversario',
             ],
             [
@@ -67,7 +61,6 @@ final class Seeder004DemoPages extends Seeder
                 'people_names' => ['Equipe', 'Amigos'],
                 'main_date' => '2026-01-01',
                 'message' => 'Os capítulos mais marcantes do ano organizados em uma linha do tempo.',
-                'theme_id' => $themes->get('clean')?->id,
                 'music_url' => 'https://example.com/musica-retrospectiva',
             ],
         ];
@@ -77,7 +70,6 @@ final class Seeder004DemoPages extends Seeder
                 ['slug' => $page['slug']],
                 [
                     'user_id' => $demo->id,
-                    'theme_id' => $page['theme_id'],
                     'type' => $page['type'],
                     'title' => $page['title'],
                     'people_names' => $page['people_names'],
@@ -96,25 +88,8 @@ final class Seeder004DemoPages extends Seeder
 
     private function seedPhotos(CoupleSitePhotoService $photoService, CoupleSite $site, string $slug): void
     {
-        $photoService->store(
-            $site,
-            UploadedFile::fake()->image($slug.'-cover.jpg', 1400, 900),
-            0,
-            true
-        );
-
-        $photoService->store(
-            $site,
-            UploadedFile::fake()->image($slug.'-01.jpg', 1200, 800),
-            1,
-            false
-        );
-
-        $photoService->store(
-            $site,
-            UploadedFile::fake()->image($slug.'-02.jpg', 1200, 800),
-            2,
-            false
-        );
+        $photoService->store($site, UploadedFile::fake()->image($slug.'-cover.jpg', 1400, 900), 0, true);
+        $photoService->store($site, UploadedFile::fake()->image($slug.'-01.jpg', 1200, 800), 1, false);
+        $photoService->store($site, UploadedFile::fake()->image($slug.'-02.jpg', 1200, 800), 2, false);
     }
 }

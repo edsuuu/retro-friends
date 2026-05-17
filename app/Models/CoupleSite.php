@@ -24,7 +24,6 @@ use Override;
  * @property int $id
  * @property int $user_id
  * @property int|null $plan_id
- * @property int|null $theme_id
  * @property CoupleSiteType $type
  * @property string $title
  * @property array<int, string>|null $people_names
@@ -38,14 +37,12 @@ use Override;
  * @property Carbon|null $expires_at
  * @property-read User $user
  * @property-read Plan|null $plan
- * @property-read Theme|null $theme
  * @property-read Collection<int, CoupleSitePhoto> $photos
  * @property-read CoupleSitePhoto|null $coverPhoto
  */
 #[Fillable([
     'user_id',
     'plan_id',
-    'theme_id',
     'type',
     'title',
     'people_names',
@@ -79,14 +76,6 @@ final class CoupleSite extends Model
     public function plan(): BelongsTo
     {
         return $this->belongsTo(Plan::class);
-    }
-
-    /**
-     * @return BelongsTo<Theme, $this>
-     */
-    public function theme(): BelongsTo
-    {
-        return $this->belongsTo(Theme::class);
     }
 
     /**

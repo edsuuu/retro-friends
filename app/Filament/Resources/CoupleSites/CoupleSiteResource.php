@@ -43,7 +43,6 @@ final class CoupleSiteResource extends Resource
         return $schema->components([
             Select::make('user_id')->label('Dono')->relationship('user', 'email')->required()->searchable(),
             Select::make('plan_id')->label('Plano')->relationship('plan', 'name')->searchable(),
-            Select::make('theme_id')->label('Tema')->relationship('theme', 'name')->searchable(),
             Select::make('type')->label('Tipo')->options(self::enumOptions(CoupleSiteType::cases()))->required(),
             Select::make('status')->label('Status')->options(self::enumOptions(CoupleSiteStatus::cases()))->required(),
             TextInput::make('title')->label('Título')->required()->maxLength(120),

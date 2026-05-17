@@ -45,7 +45,7 @@ final class Checkout extends Component
         $user = Auth::user();
         throw_unless($user instanceof User, NotFoundHttpException::class);
 
-        $site->load(['theme', 'photos', 'coverPhoto']);
+        $site->load(['photos', 'coverPhoto']);
         $this->site = $site;
 
         $this->plan = $plan;

@@ -23,7 +23,7 @@ final class Dashboard extends Component
         $user = Auth::user();
         /** @var Collection<int, CoupleSite> $sites */
         $sites = $user->coupleSites()
-            ->with(['theme', 'coverPhoto', 'photos'])
+            ->with(['coverPhoto', 'photos'])
             ->latest()
             ->get();
 

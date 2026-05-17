@@ -17,7 +17,6 @@ final class CoupleSiteService
     {
         return CoupleSite::query()->create([
             'user_id' => $user->id,
-            'theme_id' => $data->themeId,
             'type' => $data->type,
             'title' => $data->title,
             'people_names' => $this->cleanPeopleNames($data->peopleNames),
@@ -38,7 +37,6 @@ final class CoupleSiteService
             'title' => $data->title,
             'main_date' => $data->mainDate,
             'message' => $this->cleanMessage($data->message),
-            'theme_id' => $data->themeId,
             'music_url' => $data->musicUrl,
         ] as $key => $value) {
             if ($value !== null) {

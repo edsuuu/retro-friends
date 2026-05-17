@@ -16,7 +16,7 @@ final class ShowPublicSite extends Component
     public function mount(string $slug): void
     {
         $this->site = CoupleSite::query()
-            ->with(['theme', 'photos', 'coverPhoto'])
+            ->with(['photos', 'coverPhoto'])
             ->where('slug', $slug)
             ->where('status', CoupleSiteStatus::Active->value)
             ->where(fn ($query) => $query
