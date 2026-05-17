@@ -1,5 +1,5 @@
 <x-layout :title="__('Criar conta')" layout="auth">
-    <div class="grid min-h-[calc(100dvh-72px)] w-full grid-cols-1 overflow-hidden md:h-[calc(100dvh-72px)] md:grid-cols-2 md:items-stretch">
+    <div class="grid h-screen w-full grid-cols-1 overflow-hidden md:grid-cols-2 md:items-stretch">
         <section class="relative hidden overflow-hidden bg-surface-container-highest md:block md:h-full">
             <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80" alt="Amizades e momentos" class="absolute inset-0 h-full w-full object-cover brightness-75">
             <div class="absolute inset-0 bg-gradient-to-t from-black/65 to-transparent"></div>
@@ -9,7 +9,7 @@
             </div>
         </section>
 
-        <section class="flex items-center justify-center px-margin-mobile py-5 md:px-margin-desktop md:py-0">
+        <section class="flex items-center justify-center bg-background px-margin-mobile py-5 md:px-margin-desktop md:py-0">
             <div class="w-full max-w-lg">
                 <livewire:auth.register />
             </div>

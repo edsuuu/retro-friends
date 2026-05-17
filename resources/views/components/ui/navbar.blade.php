@@ -3,9 +3,10 @@
 @php
     $isCheckout = $context === 'checkout';
     $isAuth = $context === 'auth';
+    $authBackground = 'md:bg-[linear-gradient(90deg,#ffffff_0_50%,var(--color-background)_50%_100%)]';
 @endphp
 
-<header class="sticky top-0 z-50 border-b border-outline-variant/20 bg-background/85 backdrop-blur-md">
+<header class="{{ $isAuth ? 'absolute inset-x-0 top-0 z-50 bg-background '.$authBackground : 'sticky top-0 z-50 border-b border-outline-variant/20 bg-background/85 backdrop-blur-md' }}">
     <nav class="eternize-container flex items-center justify-between py-base">
         <a href="{{ route('home') }}" class="font-headline-md text-headline-md text-primary" wire:navigate>
             Eternize

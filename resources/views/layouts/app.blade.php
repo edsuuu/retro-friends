@@ -28,20 +28,27 @@
 
         @livewireStyles
     </head>
-    <body class="flex min-h-screen flex-col bg-background text-on-background" data-theme="light">
+    <body class="flex min-h-screen flex-col bg-background text-on-background {{ $layout === 'auth' ? 'overflow-hidden' : '' }}" data-theme="light">
         @if($layout === 'sidebar')
             <x-sidebar />
         @elseif($layout === 'client')
             <x-client.sidebar />
-        @elseif(in_array($layout, ['navbar', 'checkout', 'auth'], true))
+        @elseif(in_array($layout, ['navbar', 'checkout'], true))
             <x-ui.navbar :context="$layout" />
         @elseif($layout === 'public')
             {{-- No navbar for public share page --}}
         @endif
 
-        <div class="min-w-0 flex-1 {{ in_array($layout, ['client', 'sidebar'], true) ? 'md:ml-64' : '' }} {{ $layout === 'client' ? 'pt-14 md:pt-0' : '' }}">
-            {{ $slot }}
-        </div>
+        @if($layout === 'auth')
+            <div class="relative h-dvh w-full overflow-hidden">
+                <x-ui.navbar :context="$layout" />
+                {{ $slot }}
+            </div>
+        @else
+            <div class="min-w-0 flex-1 {{ in_array($layout, ['client', 'sidebar'], true) ? 'md:ml-64' : '' }} {{ $layout === 'client' ? 'pt-14 md:pt-0' : '' }}">
+                {{ $slot }}
+            </div>
+        @endif
 
         @livewireScripts
         <script>
