@@ -65,9 +65,7 @@ final readonly class AbacatePayWebhookHandler implements WebhookGatewayInterface
             return PaymentStatus::Cancelled;
         }
 
-        $status = data_get($payload, 'status')
-                |> (static fn ($x) => data_get($payload, 'data.transparent.status', $x))
-                |> (static fn ($x) => data_get($payload, 'data.checkout.status', $x));
+        $status = data_get($payload, 'data.transparent.status', data_get($payload, 'data.checkout.status', data_get($payload, 'status')));
 
         return $this->statusService->normalize(
             $this->stringValue($status, $eventType)
