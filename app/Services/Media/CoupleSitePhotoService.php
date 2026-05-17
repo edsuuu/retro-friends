@@ -8,9 +8,13 @@ use App\Models\CoupleSite;
 use App\Models\CoupleSitePhoto;
 use Illuminate\Http\UploadedFile;
 use RuntimeException;
+use Throwable;
 
 final class CoupleSitePhotoService
 {
+    /**
+     * @throws Throwable
+     */
     public function store(CoupleSite $site, UploadedFile $file, int $sortOrder = 0, bool $isCover = false): CoupleSitePhoto
     {
         if ($isCover) {

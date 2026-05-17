@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\CoupleSites;
 
+use App\Enums\CoupleSiteType;
+use Carbon\CarbonInterface;
 use App\DTOs\CoupleSites\CreateCoupleSiteData;
 use App\DTOs\CoupleSites\UpdateCoupleSiteData;
 use App\Enums\CoupleSiteStatus;
@@ -30,19 +32,14 @@ final class CoupleSiteService
 
     public function update(CoupleSite $site, UpdateCoupleSiteData $data): CoupleSite
     {
-        $attributes = [];
 
-        foreach ([
+        $attributes = array_filter([
             'type' => $data->type,
             'title' => $data->title,
             'main_date' => $data->mainDate,
             'message' => $this->cleanMessage($data->message),
             'music_url' => $data->musicUrl,
-        ] as $key => $value) {
-            if ($value !== null) {
-                $attributes[$key] = $value;
-            }
-        }
+        ], static fn(CoupleSiteType|CarbonInterface|string|null $value) => $value !== null);
 
         if ($data->peopleNames !== null) {
             $attributes['people_names'] = $this->cleanPeopleNames($data->peopleNames);

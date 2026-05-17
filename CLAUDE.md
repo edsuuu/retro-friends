@@ -100,7 +100,6 @@ Default locale is `pt_BR`. Use Laravel's translation helpers (`__()`, `trans()`)
 ABACATEPAY_API_KEY=
 ABACATEPAY_WEBHOOK_SECRET=
 ABACATEPAY_WEBHOOK_PUBLIC_KEY=
-ABACATEPAY_FAKE_WITHOUT_TOKEN=true   # enables dev mode without real API calls
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 ```

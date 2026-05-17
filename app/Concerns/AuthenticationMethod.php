@@ -13,11 +13,13 @@ final class AuthenticationMethod
 
     public static function isPassword(): bool
     {
-        return !self::isGoogle();
+        return ! self::isGoogle();
     }
 
     public static function get(): ?string
     {
-        return session()->get('auth_method');
+        $value = session()->get('auth_method');
+
+        return is_string($value) ? $value : null;
     }
 }

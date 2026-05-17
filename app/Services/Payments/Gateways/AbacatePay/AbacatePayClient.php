@@ -8,7 +8,6 @@ use App\Contracts\Payments\GatewayClientInterface;
 use App\DTOs\Payments\CreatePaymentData;
 use App\DTOs\Payments\PaymentResponseData;
 use App\Enums\PaymentGateway;
-use App\Enums\PaymentStatus;
 use App\Services\Payments\Gateways\AbacatePay\Exceptions\AbacatePayException;
 use App\Services\Payments\PaymentStatusService;
 use Illuminate\Http\Client\ConnectionException;
@@ -31,20 +30,6 @@ final readonly class AbacatePayClient implements GatewayClientInterface
      */
     public function createCheckout(CreatePaymentData $data): PaymentResponseData
     {
-        if (config('services.abacatepay.fake_without_token')) {
-            return new PaymentResponseData(
-                gateway: PaymentGateway::AbacatePay,
-                status: PaymentStatus::Pending,
-                externalPaymentId: 'fake-'.Str::uuid(),
-                amountInCents: $data->plan->price_cents,
-                checkoutUrl: null,
-                paymentMethod: $this->methodForAbacatePay($data->paymentMethod),
-                pixCode: null,
-                pixQrCodeBase64: null,
-                raw: [],
-            );
-        }
-
         $productId = config('services.abacatepay.products.'.$data->plan->type->value);
 
         if (! $productId) {

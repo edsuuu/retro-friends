@@ -15,7 +15,6 @@ use Livewire\Component;
 #[Title('Configurações de Perfil')]
 final class Profile extends Component
 {
-
     public string $name = '';
 
     public string $email = '';
@@ -30,6 +29,18 @@ final class Profile extends Component
 
         $this->name = $user->name;
         $this->email = $user->email;
+    }
+
+    #[Computed]
+    public function hasUnverifiedEmail(): bool
+    {
+        return false;
+    }
+
+    #[Computed]
+    public function showDeleteUser(): bool
+    {
+        return true;
     }
 
     /**
@@ -56,18 +67,6 @@ final class Profile extends Component
     public function resendVerificationNotification(): void
     {
         $this->redirectIntended(default: route('dashboard', absolute: false));
-    }
-
-    #[Computed]
-    public function hasUnverifiedEmail(): bool
-    {
-        return false;
-    }
-
-    #[Computed]
-    public function showDeleteUser(): bool
-    {
-        return true;
     }
 
     /**

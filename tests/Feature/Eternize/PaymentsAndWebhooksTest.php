@@ -11,13 +11,29 @@ use App\Models\Payment;
 use App\Models\PaymentWebhookLog;
 use App\Models\Plan;
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 
 test('checkout creates a pending payment through livewire', function (): void {
     config([
-        'services.abacatepay.token' => null,
-        'services.abacatepay.fake_without_token' => true,
+        'services.abacatepay.token' => 'test-token',
     ]);
+
+    Http::fake(function ($request) {
+        $method = data_get($request->data(), 'methods.0');
+
+        return Http::response([
+            'data' => [
+                'id' => 'abacate_test_checkout_123',
+                'status' => 'PENDING',
+                'amount' => 9700,
+                'url' => null,
+                'methods' => [$method],
+                'brCode' => null,
+                'brCodeBase64' => null,
+            ],
+        ]);
+    });
 
     $user = User::factory()->create();
     $site = CoupleSite::factory()->for($user)->create();
@@ -42,9 +58,24 @@ test('checkout creates a pending payment through livewire', function (): void {
 
 test('checkout can create a card payment preference', function (): void {
     config([
-        'services.abacatepay.token' => null,
-        'services.abacatepay.fake_without_token' => true,
+        'services.abacatepay.token' => 'test-token',
     ]);
+
+    Http::fake(function ($request) {
+        $method = data_get($request->data(), 'methods.0');
+
+        return Http::response([
+            'data' => [
+                'id' => 'abacate_test_checkout_456',
+                'status' => 'PENDING',
+                'amount' => 9700,
+                'url' => null,
+                'methods' => [$method],
+                'brCode' => null,
+                'brCodeBase64' => null,
+            ],
+        ]);
+    });
 
     $user = User::factory()->create();
     $site = CoupleSite::factory()->for($user)->create();

@@ -42,7 +42,6 @@ return [
         'token' => env('ABACATEPAY_API_KEY'),
         'webhook_secret' => env('ABACATEPAY_WEBHOOK_SECRET'),
         'webhook_public_key' => env('ABACATEPAY_WEBHOOK_PUBLIC_KEY'),
-        'fake_without_token' => env('ABACATEPAY_FAKE_WITHOUT_TOKEN', true),
         'expires_in' => (int) env('ABACATEPAY_EXPIRES_IN', 3600),
         'max_installments' => (int) env('ABACATEPAY_MAX_INSTALLMENTS', 6),
         'products' => [

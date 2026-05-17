@@ -9,7 +9,7 @@ use Livewire\Livewire;
 test('profile page is displayed', function (): void {
     $this->actingAs($user = User::factory()->create());
 
-    $this->get('/settings/profile')->assertOk();
+    $this->get('/configuracoes/perfil')->assertOk();
 });
 
 test('profile information can be updated', function (): void {

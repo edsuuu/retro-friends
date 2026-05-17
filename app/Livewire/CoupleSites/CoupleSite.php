@@ -8,6 +8,7 @@ use App\DTOs\CoupleSites\CreateCoupleSiteData;
 use App\DTOs\CoupleSites\UpdateCoupleSiteData;
 use App\Enums\CoupleSiteType;
 use App\Models\CoupleSite as CoupleSiteModel;
+use App\Models\CoupleSitePhoto;
 use App\Models\User;
 use App\Services\CoupleSites\CoupleSiteService;
 use App\Services\FileService;
@@ -24,8 +25,10 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\WithFileUploads;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use function dd;
 
+/**
+ * @property-read bool $isEditing
+ */
 #[Title('Página')]
 final class CoupleSite extends Component
 {
@@ -50,9 +53,26 @@ final class CoupleSite extends Component
     /** @var array<int, mixed> */
     public array $photos = [];
 
-    /** @var mixed */
     public mixed $background_image = null;
 
+    public function mount(?CoupleSiteModel $site = null): void
+    {
+        if ($site instanceof CoupleSiteModel) {
+            throw_if($site->user_id !== Auth::id(), NotFoundHttpException::class);
+            $site->load(['photos']);
+            $this->site = $site;
+
+            $this->type = $site->type->value;
+            $this->title = $site->title;
+            $this->people_names = implode(', ', $site->people_names ?? []);
+            $this->main_date = $site->main_date?->format('Y-m-d');
+            $this->message = (string) $site->message;
+            $this->music_url = $site->music_url;
+            $this->slug = $site->slug;
+        }
+    }
+
+    /** @return array<string, string> */
     #[Computed]
     public function placeholders(): array
     {
@@ -93,30 +113,13 @@ final class CoupleSite extends Component
     #[Computed]
     public function isEditing(): bool
     {
-        return $this->site !== null;
+        return $this->site instanceof CoupleSiteModel;
     }
 
     #[Computed]
     public function mode(): string
     {
         return $this->isEditing ? 'edit' : 'create';
-    }
-
-    public function mount(?CoupleSiteModel $site = null): void
-    {
-        if ($site !== null) {
-            throw_if($site->user_id !== Auth::id(), NotFoundHttpException::class);
-            $site->load(['photos']);
-            $this->site = $site;
-
-            $this->type = $site->type->value;
-            $this->title = $site->title;
-            $this->people_names = implode(', ', $site->people_names ?? []);
-            $this->main_date = $site->main_date?->format('Y-m-d');
-            $this->message = (string) $site->message;
-            $this->music_url = $site->music_url;
-            $this->slug = $site->slug;
-        }
     }
 
     public function save(CoupleSiteService $siteService, CoupleSitePhotoService $photoService, FileService $fileService): void
@@ -152,24 +155,31 @@ final class CoupleSite extends Component
             });
 
             $this->redirectRoute('pages.preview', $site, navigate: true);
-        } catch (Exception $e) {
+        } catch (Exception $exception) {
             Log::error('Erro ao criar página', [
-                'exception' => $e,
+                'exception' => $exception,
                 'user_id' => $user->id ?? null,
-                'trace' => $e->getTraceAsString(),
+                'trace' => $exception->getTraceAsString(),
             ]);
-            $this->addError('save', 'Erro ao criar página: '.$e->getMessage());
+            $this->addError('save', 'Erro ao criar página: '.$exception->getMessage());
         }
     }
 
-    private function update(CoupleSiteService $siteService, CoupleSitePhotoService $photoService, FileService $fileService): void
+    public function update(CoupleSiteService $siteService, CoupleSitePhotoService $photoService, FileService $fileService): void
     {
+        assert($this->site instanceof CoupleSiteModel);
+
+        $user = Auth::user();
+        abort_unless($user instanceof User, 403);
+
         /** @var array{type: string, title: string, people_names?: string|null, main_date?: string|null, message?: string|null, music_url?: string|null, slug?: string|null} $validated */
         $validated = $this->validate($this->rules());
 
+        $currentSite = $this->site;
+
         try {
-            DB::transaction(function () use ($siteService, $photoService, $fileService, $validated) {
-                $site = $siteService->update($this->site, new UpdateCoupleSiteData(
+            DB::transaction(function () use ($siteService, $photoService, $fileService, $validated, $user, $currentSite): void {
+                $site = $siteService->update($currentSite, new UpdateCoupleSiteData(
                     type: CoupleSiteType::from((string) $validated['type']),
                     title: (string) $validated['title'],
                     peopleNames: $this->splitNames($validated['people_names'] ?? ''),
@@ -179,28 +189,102 @@ final class CoupleSite extends Component
                     slug: filled($validated['slug'] ?? null) ? (string) $validated['slug'] : null,
                 ));
 
-                $this->processBackgroundImage($fileService, Auth::user(), $site);
+                $this->processBackgroundImage($fileService, $user, $site);
                 $this->processGalleryPhotos($photoService, $site);
             });
 
             session()->flash('status', 'Página atualizada com sucesso.');
             $this->redirectRoute('pages.preview', $this->site, navigate: true);
-        } catch (Exception $e) {
+        } catch (Exception $exception) {
             Log::error('Erro ao atualizar página', [
-                'exception' => $e,
+                'exception' => $exception,
                 'site_id' => $this->site->id,
                 'user_id' => Auth::id(),
-                'trace' => $e->getTraceAsString(),
+                'trace' => $exception->getTraceAsString(),
             ]);
-            $this->addError('save', 'Erro ao salvar página: '.$e->getMessage());
-            dd($e);
-
+            $this->addError('save', 'Erro ao salvar página: '.$exception->getMessage());
         }
+    }
+
+    public function uploadPhotosAutomatically(CoupleSitePhotoService $photoService): void
+    {
+        if (! $this->isEditing || $this->photos === []) {
+            return;
+        }
+
+        assert($this->site instanceof CoupleSiteModel);
+
+        try {
+            $successCount = 0;
+
+            foreach ($this->photos as $index => $photo) {
+                if (! ($photo instanceof UploadedFile)) {
+                    continue;
+                }
+
+                $photoService->store(
+                    $this->site,
+                    $photo,
+                    $this->site->photos()->count() + $index,
+                    $this->site->photos()->doesntExist() && $index === 0
+                );
+
+                $successCount++;
+            }
+
+            if ($successCount > 0) {
+                $this->site->refresh();
+                $this->photos = [];
+                $plural = $successCount > 1 ? 's' : '';
+                session()->flash('status', sprintf('Foto%s adicionada%s com sucesso.', $plural, $plural));
+            }
+        } catch (Exception $exception) {
+            Log::error('Erro ao fazer upload automático de fotos', [
+                'exception' => $exception,
+                'site_id' => $this->site->id,
+                'user_id' => Auth::id(),
+                'trace' => $exception->getTraceAsString(),
+            ]);
+            $this->addError('photos', 'Erro ao fazer upload: '.$exception->getMessage());
+        }
+    }
+
+    public function deletePhoto(int|string $photoId): void
+    {
+        abort_unless($this->isEditing, 403);
+
+        assert($this->site instanceof CoupleSiteModel);
+
+        abort_if($this->site->user_id !== Auth::id(), 403);
+
+        try {
+            /** @var CoupleSitePhoto $photo */
+            $photo = $this->site->photos()->findOrFail($photoId);
+            $photo->delete();
+            $this->site->refresh();
+            session()->flash('status', 'Foto removida com sucesso.');
+        } catch (Exception $exception) {
+            Log::error('Erro ao remover foto', [
+                'exception' => $exception,
+                'photo_id' => $photoId,
+                'site_id' => $this->site->id,
+                'user_id' => Auth::id(),
+                'trace' => $exception->getTraceAsString(),
+            ]);
+            $this->addError('delete', 'Erro ao remover foto: '.$exception->getMessage());
+        }
+    }
+
+    public function render(): View
+    {
+        return view('livewire.couple-sites.couple-site', [
+            'types' => CoupleSiteType::cases(),
+        ]);
     }
 
     private function processBackgroundImage(FileService $fileService, User $user, CoupleSiteModel $site): void
     {
-        if (!($this->background_image instanceof UploadedFile)) {
+        if (! ($this->background_image instanceof UploadedFile)) {
             return;
         }
 
@@ -210,7 +294,7 @@ final class CoupleSite extends Component
     private function processGalleryPhotos(CoupleSitePhotoService $photoService, CoupleSiteModel $site): void
     {
         foreach ($this->photos as $index => $photo) {
-            if (!($photo instanceof UploadedFile)) {
+            if (! ($photo instanceof UploadedFile)) {
                 continue;
             }
 
@@ -243,76 +327,5 @@ final class CoupleSite extends Component
     private function splitNames(string $names): array
     {
         return array_values(array_filter(array_map(trim(...), preg_split('/[,;&]+/', $names) ?: [])));
-    }
-
-    public function uploadPhotosAutomatically(CoupleSitePhotoService $photoService): void
-    {
-        if (!$this->isEditing || empty($this->photos)) {
-            return;
-        }
-
-        try {
-            $successCount = 0;
-
-            foreach ($this->photos as $index => $photo) {
-                if (!($photo instanceof UploadedFile)) {
-                    continue;
-                }
-
-                $photoService->store(
-                    $this->site,
-                    $photo,
-                    $this->site->photos()->count() + $index,
-                    $this->site->photos()->doesntExist() && $index === 0
-                );
-
-                $successCount++;
-            }
-
-            if ($successCount > 0) {
-                $this->site->refresh();
-                $this->photos = [];
-                $plural = $successCount > 1 ? 's' : '';
-                session()->flash('status', "Foto{$plural} adicionada{$plural} com sucesso.");
-            }
-        } catch (Exception $e) {
-            Log::error('Erro ao fazer upload automático de fotos', [
-                'exception' => $e,
-                'site_id' => $this->site->id,
-                'user_id' => Auth::id(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-            $this->addError('photos', 'Erro ao fazer upload: '.$e->getMessage());
-        }
-    }
-
-    public function deletePhoto($photoId): void
-    {
-        if (!$this->isEditing || $this->site->user_id !== Auth::id()) {
-            abort(403);
-        }
-
-        try {
-            $photo = $this->site->photos()->findOrFail($photoId);
-            $photo->delete();
-            $this->site->refresh();
-            session()->flash('status', 'Foto removida com sucesso.');
-        } catch (Exception $e) {
-            Log::error('Erro ao remover foto', [
-                'exception' => $e,
-                'photo_id' => $photoId,
-                'site_id' => $this->site->id,
-                'user_id' => Auth::id(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-            $this->addError('delete', 'Erro ao remover foto: '.$e->getMessage());
-        }
-    }
-
-    public function render(): View
-    {
-        return view('livewire.couple-sites.couple-site', [
-            'types' => CoupleSiteType::cases(),
-        ]);
     }
 }

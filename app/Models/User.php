@@ -30,8 +30,8 @@ final class User extends Authenticatable implements Auditable, FilamentUser
 
     use HasRoles;
     use Notifiable;
-    use SoftDeletes;
     use \OwenIt\Auditing\Auditable;
+    use SoftDeletes;
     use TwoFactorAuthenticatable;
 
     /**

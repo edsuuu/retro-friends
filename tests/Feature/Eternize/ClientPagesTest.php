@@ -6,7 +6,6 @@ use App\Enums\CoupleSiteStatus;
 use App\Enums\CoupleSiteType;
 use App\Livewire\CoupleSites\CoupleSite;
 use App\Models\CoupleSite as CoupleSiteModel;
-use App\Models\Theme;
 use App\Models\User;
 use Livewire\Livewire;
 
@@ -21,8 +20,6 @@ test('user cannot edit another users page', function (): void {
 });
 
 test('create page livewire validates required fields', function (): void {
-    Theme::factory()->create();
-
     $this->actingAs(User::factory()->create());
 
     Livewire::test(CoupleSite::class)
@@ -31,7 +28,6 @@ test('create page livewire validates required fields', function (): void {
 });
 
 test('create page trims message before saving', function (): void {
-    $theme = Theme::factory()->create();
     $user = User::factory()->create();
 
     $this->actingAs($user);
@@ -42,14 +38,12 @@ test('create page trims message before saving', function (): void {
         ->set('people_names', 'Ana, Gabriel')
         ->set('main_date', '2026-05-17')
         ->set('message', '   Mensagem com espaços   ')
-        ->set('theme_id', $theme->id)
         ->set('music_url', 'https://example.com/music')
         ->set('slug', 'nossa-historia')
         ->call('save');
 
     $this->assertDatabaseHas('couple_sites', [
         'user_id' => $user->id,
-        'theme_id' => $theme->id,
         'message' => 'Mensagem com espaços',
     ]);
 });

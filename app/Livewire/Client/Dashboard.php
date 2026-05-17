@@ -11,27 +11,59 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
+/**
+ * @property-read Collection<int, CoupleSite> $sites
+ * @property-read int $total
+ * @property-read int $active
+ * @property-read int $pending
+ */
 #[Title('Dashboard')]
 final class Dashboard extends Component
 {
-    public function render(): View
+    /**
+     * @return Collection<int, CoupleSite>
+     */
+    #[Computed]
+    public function sites(): Collection
     {
         /** @var Authenticatable&User $user */
         $user = Auth::user();
-        /** @var Collection<int, CoupleSite> $sites */
-        $sites = $user->coupleSites()
+
+        return $user->coupleSites()
             ->with(['coverPhoto', 'photos'])
             ->latest()
             ->get();
+    }
 
+    #[Computed]
+    public function total(): int
+    {
+        return $this->sites->count();
+    }
+
+    #[Computed]
+    public function active(): int
+    {
+        return $this->countStatus($this->sites, CoupleSiteStatus::Active);
+    }
+
+    #[Computed]
+    public function pending(): int
+    {
+        return $this->countStatus($this->sites, CoupleSiteStatus::PendingPayment);
+    }
+
+    public function render(): View
+    {
         return view('livewire.client.dashboard', [
-            'sites' => $sites,
-            'total' => $sites->count(),
-            'active' => $this->countStatus($sites, CoupleSiteStatus::Active),
-            'pending' => $this->countStatus($sites, CoupleSiteStatus::PendingPayment),
+            'sites' => $this->sites,
+            'total' => $this->total,
+            'active' => $this->active,
+            'pending' => $this->pending,
         ]);
     }
 

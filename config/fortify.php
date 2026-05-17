@@ -103,32 +103,32 @@ return [
     */
 
     'paths' => [
-        'login'    => '/entrar',
-        'logout'   => '/sair',
+        'login' => '/entrar',
+        'logout' => '/sair',
         'register' => '/cadastro',
 
         'password' => [
-            'request'      => '/esqueci-minha-senha',
-            'email'        => '/esqueci-minha-senha',
-            'reset'        => '/redefinir-senha/{token}',
-            'update'       => '/redefinir-senha',
-            'confirm'      => '/usuario/confirmar-senha',
+            'request' => '/esqueci-minha-senha',
+            'email' => '/esqueci-minha-senha',
+            'reset' => '/redefinir-senha/{token}',
+            'update' => '/redefinir-senha',
+            'confirm' => '/usuario/confirmar-senha',
             'confirmation' => '/usuario/status-confirmacao',
         ],
 
         'verification' => [
             'notice' => '/email/verificar',
             'verify' => '/email/verificar/{id}/{hash}',
-            'send'   => '/email/verificar/reenviar',
+            'send' => '/email/verificar/reenviar',
         ],
 
         'two-factor' => [
-            'login'          => '/autenticacao-dois-fatores',
-            'enable'         => '/usuario/dois-fatores',
-            'confirm'        => '/usuario/dois-fatores/confirmar',
-            'disable'        => '/usuario/dois-fatores',
-            'qr-code'        => '/usuario/dois-fatores/qr-code',
-            'secret-key'     => '/usuario/dois-fatores/chave-secreta',
+            'login' => '/autenticacao-dois-fatores',
+            'enable' => '/usuario/dois-fatores',
+            'confirm' => '/usuario/dois-fatores/confirmar',
+            'disable' => '/usuario/dois-fatores',
+            'qr-code' => '/usuario/dois-fatores/qr-code',
+            'secret-key' => '/usuario/dois-fatores/chave-secreta',
             'recovery-codes' => '/usuario/dois-fatores/codigos-recuperacao',
         ],
     ],

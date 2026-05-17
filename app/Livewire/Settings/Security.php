@@ -22,6 +22,9 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
+/**
+ * @property-read bool $hasOwnPassword
+ */
 #[Title('Configurações de Segurança')]
 final class Security extends Component
 {
@@ -73,6 +76,49 @@ final class Security extends Component
             $this->twoFactorEnabled = $user->hasEnabledTwoFactorAuthentication();
             $this->requiresConfirmation = Features::optionEnabled(Features::twoFactorAuthentication(), 'confirm');
         }
+    }
+
+    /**
+     * Check if the user has set a password manually.
+     */
+    #[Computed]
+    public function hasOwnPassword(): bool
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        return (bool) $user->password_set_manually;
+    }
+
+    /**
+     * Get the current modal configuration state.
+     *
+     * @return array{title: string, description: string, buttonText: string}
+     */
+    #[Computed]
+    public function modalConfig(): array
+    {
+        if ($this->twoFactorEnabled) {
+            return [
+                'title' => __('Two-factor authentication enabled'),
+                'description' => __('Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.'),
+                'buttonText' => __('Close'),
+            ];
+        }
+
+        if ($this->showVerificationStep) {
+            return [
+                'title' => __('Verify authentication code'),
+                'description' => __('Enter the 6-digit code from your authenticator app.'),
+                'buttonText' => __('Continue'),
+            ];
+        }
+
+        return [
+            'title' => __('Enable two-factor authentication'),
+            'description' => __('To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app.'),
+            'buttonText' => __('Continue'),
+        ];
     }
 
     /**
@@ -206,49 +252,6 @@ final class Security extends Component
 
             $this->twoFactorEnabled = $user->hasEnabledTwoFactorAuthentication();
         }
-    }
-
-    /**
-     * Check if the user has set a password manually.
-     */
-    #[Computed]
-    public function hasOwnPassword(): bool
-    {
-        /** @var User $user */
-        $user = Auth::user();
-
-        return (bool) $user->password_set_manually;
-    }
-
-    /**
-     * Get the current modal configuration state.
-     *
-     * @return array{title: string, description: string, buttonText: string}
-     */
-    #[Computed]
-    public function modalConfig(): array
-    {
-        if ($this->twoFactorEnabled) {
-            return [
-                'title' => __('Two-factor authentication enabled'),
-                'description' => __('Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.'),
-                'buttonText' => __('Close'),
-            ];
-        }
-
-        if ($this->showVerificationStep) {
-            return [
-                'title' => __('Verify authentication code'),
-                'description' => __('Enter the 6-digit code from your authenticator app.'),
-                'buttonText' => __('Continue'),
-            ];
-        }
-
-        return [
-            'title' => __('Enable two-factor authentication'),
-            'description' => __('To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app.'),
-            'buttonText' => __('Continue'),
-        ];
     }
 
     /**

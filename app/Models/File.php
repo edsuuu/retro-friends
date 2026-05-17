@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Database\Factories\FileFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -27,12 +29,18 @@ use Illuminate\Support\Facades\Storage;
 #[Fillable(['user_id', 'file_name', 'file_path', 'mime_type', 'file_size', 'disk', 'fileable_type', 'fileable_id'])]
 final class File extends Model
 {
+    /** @use HasFactory<FileFactory> */
+    use HasFactory;
+
     use SoftDeletes;
+
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return MorphTo<Model, $this> */
     public function fileable(): MorphTo
     {
         return $this->morphTo();
