@@ -17,6 +17,9 @@ use Livewire\Livewire;
 test('checkout creates a pending payment through livewire', function (): void {
     config([
         'services.abacatepay.token' => 'test-token',
+        'services.abacatepay.products.essential' => 'prod_essential',
+        'services.abacatepay.products.premium' => 'prod_premium',
+        'services.abacatepay.products.legacy' => 'prod_legacy',
     ]);
 
     Http::fake(function ($request) {
@@ -59,6 +62,9 @@ test('checkout creates a pending payment through livewire', function (): void {
 test('checkout can create a card payment preference', function (): void {
     config([
         'services.abacatepay.token' => 'test-token',
+        'services.abacatepay.products.essential' => 'prod_essential',
+        'services.abacatepay.products.premium' => 'prod_premium',
+        'services.abacatepay.products.legacy' => 'prod_legacy',
     ]);
 
     Http::fake(function ($request) {
