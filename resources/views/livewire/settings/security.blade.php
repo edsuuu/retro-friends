@@ -7,15 +7,15 @@
     <div class="flex items-start max-md:flex-col gap-10">
         <aside class="w-full md:w-[240px]">
             <nav class="space-y-2">
-                <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('profile.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
+                <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('profile.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
                     <span class="material-symbols-outlined">person</span>
                     {{ __('Perfil') }}
                 </a>
-                <a href="{{ route('security.edit') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('security.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
+                <a href="{{ route('security.edit') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('security.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
                     <span class="material-symbols-outlined">lock</span>
                     {{ __('Segurança') }}
                 </a>
-                <a href="{{ route('appearance.edit') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('appearance.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
+                <a href="{{ route('appearance.edit') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('appearance.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
                     <span class="material-symbols-outlined">palette</span>
                     {{ __('Aparência') }}
                 </a>
@@ -171,7 +171,7 @@
                             <div class="space-y-4">
                                 <div class="relative flex items-center justify-center w-full">
                                     <div class="absolute inset-0 w-full h-px top-1/2 bg-outline-variant/20"></div>
-                                    <span class="relative px-2 text-xs bg-white text-on-surface-variant uppercase tracking-wider">
+                                    <span class="relative px-2 text-xs bg-background text-on-surface-variant uppercase tracking-wider">
                                         {{ __('ou insira o código manualmente') }}
                                     </span>
                                 </div>

@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', LandingController::class)->name('home');
 Route::view('/p/{slug}', 'pages.public-site')->name('public-sites.show');
 
+Route::get('/conta-bloqueada', fn (): Factory|View => view('pages.account-blocked', [
+    'reason' => session('blocked_reason'),
+]))->name('account.blocked');
+
 Route::post('/webhooks/abacatepay', PaymentWebhookController::class)
     ->middleware('webhook.abacatepay')
     ->name('webhooks.abacatepay');

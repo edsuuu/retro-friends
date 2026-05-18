@@ -5,8 +5,19 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
         <script>
-            document.documentElement.classList.remove('dark');
-            localStorage.setItem('flux.appearance', 'light');
+            (function () {
+                try {
+                    var stored = localStorage.getItem('theme');
+                    var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    var useDark = stored === 'dark' || (stored === 'system' && systemDark);
+                    document.documentElement.classList.toggle('dark', useDark);
+                    document.documentElement.dataset.theme = useDark ? 'dark' : 'light';
+                    localStorage.setItem('flux.appearance', useDark ? 'dark' : 'light');
+                } catch (e) {
+                    document.documentElement.classList.remove('dark');
+                    document.documentElement.dataset.theme = 'light';
+                }
+            })();
         </script>
 
         <title>
@@ -28,7 +39,7 @@
 
         @livewireStyles
     </head>
-    <body class="flex min-h-screen flex-col bg-background text-on-background {{ $layout === 'auth' ? 'overflow-hidden' : '' }}" data-theme="light">
+    <body class="flex min-h-screen flex-col bg-background text-on-background {{ $layout === 'auth' ? 'overflow-hidden' : '' }}">
         @if($layout === 'sidebar')
             <x-sidebar />
         @elseif($layout === 'client')
@@ -51,9 +62,6 @@
         @endif
 
         @livewireScripts
-        <script>
-            document.documentElement.classList.remove('dark');
-        </script>
         @fluxScripts
     </body>
 </html>

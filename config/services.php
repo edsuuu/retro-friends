@@ -44,11 +44,6 @@ return [
         'webhook_public_key' => env('ABACATEPAY_WEBHOOK_PUBLIC_KEY'),
         'expires_in' => (int) env('ABACATEPAY_EXPIRES_IN', 3600),
         'max_installments' => (int) env('ABACATEPAY_MAX_INSTALLMENTS', 6),
-        'products' => [
-            'essential' => env('ABACATEPAY_PRODUCT_ESSENTIAL'),
-            'premium' => env('ABACATEPAY_PRODUCT_PREMIUM'),
-            'legacy' => env('ABACATEPAY_PRODUCT_LEGACY'),
-        ],
     ],
 
     'google' => [

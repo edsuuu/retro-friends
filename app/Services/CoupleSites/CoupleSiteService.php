@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services\CoupleSites;
 
-use App\Enums\CoupleSiteType;
-use Carbon\CarbonInterface;
 use App\DTOs\CoupleSites\CreateCoupleSiteData;
 use App\DTOs\CoupleSites\UpdateCoupleSiteData;
 use App\Enums\CoupleSiteStatus;
+use App\Enums\CoupleSiteType;
 use App\Models\CoupleSite;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
 
 final class CoupleSiteService
@@ -39,7 +39,7 @@ final class CoupleSiteService
             'main_date' => $data->mainDate,
             'message' => $this->cleanMessage($data->message),
             'music_url' => $data->musicUrl,
-        ], static fn(CoupleSiteType|CarbonInterface|string|null $value) => $value !== null);
+        ], static fn (CoupleSiteType|CarbonInterface|string|null $value): bool => $value !== null);
 
         if ($data->peopleNames !== null) {
             $attributes['people_names'] = $this->cleanPeopleNames($data->peopleNames);

@@ -3,7 +3,7 @@
 @php
     $isCheckout = $context === 'checkout';
     $isAuth = $context === 'auth';
-    $authBackground = 'md:bg-[linear-gradient(90deg,#ffffff_0_50%,var(--color-background)_50%_100%)]';
+    $authBackground = 'md:bg-[linear-gradient(90deg,var(--color-surface-container-lowest)_0_50%,var(--color-background)_50%_100%)]';
 @endphp
 
 <header class="{{ $isAuth ? 'absolute inset-x-0 top-0 z-50 bg-background '.$authBackground : 'sticky top-0 z-50 border-b border-outline-variant/20 bg-background/85 backdrop-blur-md' }}">
@@ -16,15 +16,18 @@
             <div class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
                 <span class="material-symbols-outlined">lock</span>
                 Checkout seguro
+                <x-theme-toggle class="ml-2" />
             </div>
         @else
             <div class="hidden items-center gap-gutter md:flex">
-                <a href="{{ url('/#exemplos') }}" class="font-label-md text-label-md text-on-surface-variant hover:text-primary">Exemplos</a>
-                <a href="{{ url('/#planos') }}" class="font-label-md text-label-md text-on-surface-variant hover:text-primary">Planos</a>
-                <a href="{{ url('/#faq') }}" class="font-label-md text-label-md text-on-surface-variant hover:text-primary">FAQ</a>
+                <a href="{{ url('/#exemplos') }}" class="font-label-md text-label-md text-on-surface-variant hover:text-primary" wire:navigate>Exemplos</a>
+                <a href="{{ url('/#planos') }}" class="font-label-md text-label-md text-on-surface-variant hover:text-primary" wire:navigate>Planos</a>
+                <a href="{{ url('/#faq') }}" class="font-label-md text-label-md text-on-surface-variant hover:text-primary" wire:navigate>FAQ</a>
             </div>
 
             <div class="flex items-center gap-3">
+                <x-theme-toggle />
+
                 @auth
                     <a href="{{ route('dashboard') }}" class="hidden font-label-md text-label-md text-primary hover:text-on-primary-container sm:inline-flex" wire:navigate>Painel</a>
                     @unless($isAuth)

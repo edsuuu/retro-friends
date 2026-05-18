@@ -30,10 +30,12 @@ final readonly class AbacatePayClient implements GatewayClientInterface
      */
     public function createCheckout(CreatePaymentData $data): PaymentResponseData
     {
-        $productId = config('services.abacatepay.products.'.$data->plan->type->value);
+        $productId = $data->plan->external_product_id;
 
-        if (! $productId) {
-            throw AbacatePayException::missingConfig('products.'.$data->plan->type->value);
+        if (! is_string($productId) || $productId === '') {
+            throw AbacatePayException::missingConfig(
+                'Plano "'.$data->plan->name.'" não está sincronizado com a AbacatePay. Sincronize no painel admin.'
+            );
         }
 
         $method = $this->methodForAbacatePay($data->paymentMethod);

@@ -60,18 +60,19 @@
             <div class="min-w-0 flex-1">
                 <p class="truncate font-label-md text-label-md text-primary">{{ $displayName }}</p>
             </div>
+            <x-theme-toggle class="h-9 w-9" />
         </div>
 
         <nav class="flex-1 space-y-2">
-            <a @click="open = false" href="{{ route('dashboard') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('dashboard') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
+            <a @click="open = false" href="{{ route('dashboard') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('dashboard') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
                 <span class="material-symbols-outlined">dashboard</span>
                 Dashboard
             </a>
-            <a @click="open = false" href="{{ route('client.payments') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('client.payments') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
+            <a @click="open = false" href="{{ route('client.payments') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('client.payments') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
                 <span class="material-symbols-outlined">payments</span>
                 Pagamentos
             </a>
-            <a @click="open = false" href="{{ route('profile.edit') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md text-on-secondary-fixed-variant hover:bg-surface-container-highest" wire:navigate>
+            <a @click="open = false" href="{{ route('profile.edit') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('profile.edit', 'security.edit', 'appearance.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
                 <span class="material-symbols-outlined">settings</span>
                 Conta
             </a>
@@ -105,15 +106,15 @@
         </div>
 
         <nav class="flex-1 space-y-2">
-            <a href="{{ route('dashboard') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('dashboard') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
+            <a href="{{ route('dashboard') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('dashboard') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
                 <span class="material-symbols-outlined">dashboard</span>
                 Dashboard
             </a>
-            <a href="{{ route('client.payments') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('client.payments') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
+            <a href="{{ route('client.payments') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('client.payments') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
                 <span class="material-symbols-outlined">payments</span>
                 Pagamentos
             </a>
-            <a href="{{ route('profile.edit') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md text-on-secondary-fixed-variant hover:bg-surface-container-highest" wire:navigate>
+            <a href="{{ route('profile.edit') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('profile.edit', 'security.edit', 'appearance.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
                 <span class="material-symbols-outlined">settings</span>
                 Conta
             </a>

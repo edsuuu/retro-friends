@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Enums\PlanType;
 use App\Models\Concerns\HasEncryptedRouteKey;
+use App\Observers\PlanObserver;
 use Database\Factories\PlanFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,22 +18,43 @@ use Override;
 /**
  * @property int $id
  * @property string $name
- * @property PlanType $type
  * @property int $price_cents
+ * @property string|null $external_product_id
+ * @property string $sync_status
+ * @property string|null $sync_error
  * @property int|null $duration_days
  * @property int|null $photo_limit
  * @property array<int, string>|array<string, mixed>|null $features
  * @property bool $is_active
+ * @property bool $highlight
  * @property-read Collection<int, CoupleSite> $coupleSites
  * @property-read Collection<int, Payment> $payments
  */
-#[Fillable(['name', 'type', 'price_cents', 'duration_days', 'photo_limit', 'features', 'is_active'])]
+#[Fillable([
+    'name',
+    'price_cents',
+    'external_product_id',
+    'sync_status',
+    'sync_error',
+    'duration_days',
+    'photo_limit',
+    'features',
+    'is_active',
+    'highlight',
+])]
+#[ObservedBy([PlanObserver::class])]
 final class Plan extends Model
 {
     use HasEncryptedRouteKey;
 
     /** @use HasFactory<PlanFactory> */
     use HasFactory;
+
+    public const string SYNC_STATUS_PENDING = 'pending';
+
+    public const string SYNC_STATUS_SYNCED = 'synced';
+
+    public const string SYNC_STATUS_FAILED = 'failed';
 
     /**
      * @return HasMany<CoupleSite, $this>
@@ -57,11 +79,13 @@ final class Plan extends Model
 
     public function photoLimit(): int
     {
-        return match ($this->type) {
-            PlanType::Essential => 5,
-            PlanType::Premium => 10,
-            PlanType::Legacy => 20,
-        };
+        return $this->photo_limit ?? 5;
+    }
+
+    public function isSynced(): bool
+    {
+        return $this->sync_status === self::SYNC_STATUS_SYNCED
+            && $this->external_product_id !== null;
     }
 
     /**
@@ -91,9 +115,9 @@ final class Plan extends Model
     protected function casts(): array
     {
         return [
-            'type' => PlanType::class,
             'features' => 'array',
             'is_active' => 'boolean',
+            'highlight' => 'boolean',
         ];
     }
 }

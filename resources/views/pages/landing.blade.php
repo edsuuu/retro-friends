@@ -13,7 +13,7 @@
                 <x-ui.button variant="secondary" href="#exemplos">Ver exemplos</x-ui.button>
             </div>
 
-            <div class="mt-section-gap w-full overflow-hidden rounded-xl border border-primary/10 bg-white p-4 shadow-[0px_28px_80px_rgba(45,45,45,0.10)] md:p-8">
+            <div class="mt-section-gap w-full overflow-hidden rounded-xl border border-primary/10 bg-surface-container-lowest p-4 shadow-[0px_28px_80px_rgba(45,45,45,0.10)] dark:shadow-[0px_28px_80px_rgba(0,0,0,0.45)] md:p-8">
                 <div class="grid overflow-hidden rounded-lg border border-outline-variant/20 bg-background md:grid-cols-2">
                     <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=80" alt="Exemplo de página pronta" class="h-full min-h-[360px] w-full object-cover">
                     <div class="flex flex-col justify-center p-8 text-left md:p-12">
@@ -86,8 +86,8 @@
                     <p class="font-body-md text-body-md text-on-surface-variant">Escolha a duração e o limite de fotos ideal para sua história.</p>
                 </div>
                 <div class="grid gap-8 md:grid-cols-3">
-                    @foreach(\App\Models\Plan::query()->where('is_active', true)->orderBy('price_cents')->get() as $plan)
-                        <x-ui.price-card :plan="$plan" :highlight="$plan->type === \App\Enums\PlanType::Premium" />
+                    @foreach(\App\Models\Plan::query()->where('is_active', true)->orderBy('price_cents')->limit(3)->get() as $plan)
+                        <x-ui.price-card :plan="$plan" :highlight="$plan->highlight" />
                     @endforeach
                 </div>
             </div>

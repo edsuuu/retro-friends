@@ -112,7 +112,11 @@ test('webhook logs invalid payload before returning error', function (): void {
         'Authorization' => 'Bearer '.config('app.internal_api_token'),
     ])->assertUnprocessable();
 
-    expect(PaymentWebhookLog::query()->count())->toBe(1);
+    $log = PaymentWebhookLog::query()->sole();
+
+    expect($log->status)->toBe(PaymentStatus::Approved)
+        ->and($log->processed)->toBeFalse()
+        ->and($log->error_message)->toBe('Webhook sem ID externo de pagamento.');
 });
 
 test('approved webhook activates couple site', function (): void {

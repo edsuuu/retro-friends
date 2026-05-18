@@ -10,9 +10,6 @@ use App\Filament\Resources\PaymentWebhookLogs\Pages\ManagePaymentWebhookLogs;
 use App\Models\PaymentWebhookLog;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -49,13 +46,13 @@ final class PaymentWebhookLogResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('gateway')->label('Gateway')->formatStateUsing(fn (PaymentGateway $state): string => $state->label()),
-                TextColumn::make('event_type')->label('Evento')->searchable(),
-                TextColumn::make('status')->label('Status recebido')->formatStateUsing(fn (?PaymentStatus $state): string => $state?->label() ?? '-')->badge(),
-                TextColumn::make('external_payment_id')->label('ID externo')->searchable()->copyable(),
-                IconColumn::make('processed')->label('Processado')->boolean(),
-                TextColumn::make('error_message')->label('Erro')->limit(40)->toggleable(),
-                TextColumn::make('received_at')->label('Recebido em')->dateTime('d/m/Y H:i:s')->sortable(),
+                TextColumn::make('gateway')->label('Gateway')->formatStateUsing(fn (PaymentGateway $state): string => $state->label())->wrap()->extraCellAttributes(self::cellAttributes()),
+                TextColumn::make('event_type')->label('Evento')->searchable()->wrap()->extraCellAttributes(self::wideCellAttributes()),
+                TextColumn::make('status')->label('Status recebido')->formatStateUsing(fn (?PaymentStatus $state): string => $state?->label() ?? 'Não informado')->placeholder('Não informado')->badge()->wrap()->extraCellAttributes(self::cellAttributes()),
+                TextColumn::make('external_payment_id')->label('ID externo')->searchable()->copyable()->wrap()->extraCellAttributes(self::wideCellAttributes()),
+                IconColumn::make('processed')->label('Processado')->boolean()->extraCellAttributes(self::cellAttributes()),
+                TextColumn::make('error_message')->label('Erro')->toggleable()->wrap()->extraCellAttributes(self::wideCellAttributes()),
+                TextColumn::make('received_at')->label('Recebido em')->dateTime('d/m/Y H:i:s')->sortable()->wrap()->extraCellAttributes(self::cellAttributes()),
             ])
             ->filters([
                 SelectFilter::make('gateway')->label('Gateway')->options(self::enumOptions(PaymentGateway::cases())),
@@ -66,13 +63,9 @@ final class PaymentWebhookLogResource extends Resource
                     ->label('Ver payload')
                     ->icon(Heroicon::OutlinedCodeBracket)
                     ->modalHeading('Payload JSON')
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Fechar')
                     ->modalContent(fn (PaymentWebhookLog $record): Factory|View => view('filament.webhook-payload', ['record' => $record])),
-                DeleteAction::make(),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
             ]);
     }
 
@@ -97,5 +90,25 @@ final class PaymentWebhookLogResource extends Resource
         }
 
         return $options;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function cellAttributes(): array
+    {
+        return [
+            'class' => 'min-w-[200px] px-4 py-3 align-top',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function wideCellAttributes(): array
+    {
+        return [
+            'class' => 'min-w-[260px] px-4 py-3 align-top',
+        ];
     }
 }

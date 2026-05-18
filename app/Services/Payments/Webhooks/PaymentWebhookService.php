@@ -56,6 +56,12 @@ final readonly class PaymentWebhookService
         ]);
 
         try {
+            $status = $this->handler->resolveStatus($payload, $eventType);
+
+            $log->update([
+                'status' => $status,
+            ]);
+
             throw_if($externalId === '', InvalidArgumentException::class, 'Webhook sem ID externo de pagamento.');
 
             $payment = Payment::query()
@@ -65,7 +71,6 @@ final readonly class PaymentWebhookService
 
             throw_unless($payment instanceof Payment, InvalidArgumentException::class, 'Pagamento não localizado para o ID externo informado.');
 
-            $status = $this->handler->resolveStatus($payload, $eventType);
             $payment = $this->paymentService->updateStatus($payment, $status);
 
             if ($status === PaymentStatus::Approved) {

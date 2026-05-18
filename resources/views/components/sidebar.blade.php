@@ -13,6 +13,11 @@
 
     <flux:spacer />
 
+    <div class="flex items-center justify-between gap-2 px-2 pb-2">
+        <span class="text-sm text-zinc-500 dark:text-zinc-400">Tema</span>
+        <x-theme-toggle />
+    </div>
+
     @auth
         <flux:dropdown position="bottom" align="start">
             <flux:sidebar.profile

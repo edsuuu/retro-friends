@@ -21,7 +21,7 @@ use Override;
 use OwenIt\Auditing\Contracts\Auditable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'email_verified_at', 'google_id', 'avatar_url', 'password_set_manually'])]
+#[Fillable(['name', 'email', 'password', 'email_verified_at', 'google_id', 'avatar_url', 'password_set_manually', 'blocked_at', 'blocked_reason'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 final class User extends Authenticatable implements Auditable, FilamentUser
 {
@@ -70,9 +70,22 @@ final class User extends Authenticatable implements Auditable, FilamentUser
         return $this->morphMany(File::class, 'fileable');
     }
 
+    /**
+     * @return HasMany<UserIpLog, $this>
+     */
+    public function ipLogs(): HasMany
+    {
+        return $this->hasMany(UserIpLog::class);
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->hasRole('Administrador');
+    }
+
+    public function isBlocked(): bool
+    {
+        return $this->blocked_at !== null;
     }
 
     /**
@@ -87,6 +100,7 @@ final class User extends Authenticatable implements Auditable, FilamentUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'password_set_manually' => 'boolean',
+            'blocked_at' => 'datetime',
         ];
     }
 }

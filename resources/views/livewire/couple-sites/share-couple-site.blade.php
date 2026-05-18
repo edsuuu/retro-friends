@@ -51,7 +51,7 @@
                         x-cloak
                         class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
                     >
-                        <div class="relative bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+                        <div class="relative bg-surface-container-lowest rounded-2xl p-8 max-w-md w-full mx-4">
                             <button
                                 @click="qrOpen = false"
                                 class="cursor-pointer absolute right-4 top-4 text-on-surface-variant hover:text-on-surface"
