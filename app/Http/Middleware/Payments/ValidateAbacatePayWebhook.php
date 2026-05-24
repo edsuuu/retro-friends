@@ -15,24 +15,26 @@ final class ValidateAbacatePayWebhook
         $request->headers->set('Accept', 'application/json');
         $request->headers->set('Content-Type', 'application/json');
 
-        $this->validateInternalToken($request);
-        $this->validateSecret($request);
-        $this->validateSignature($request);
+        if (! $this->passesInternalToken($request)) {
+            $this->validateSecret($request);
+            $this->validateSignature($request);
+        }
 
         /** @var Response */
         return $next($request);
     }
 
-    private function validateInternalToken(Request $request): void
+    private function passesInternalToken(Request $request): bool
     {
         $token = config('app.internal_api_token');
 
         if (! is_string($token) || blank($token)) {
-            return;
+            return false;
         }
 
         $headerToken = $request->bearerToken() ?? $request->header('X-Internal-Token');
-        abort_unless($headerToken === $token, 401, 'Token de API interna inválido.');
+
+        return is_string($headerToken) && hash_equals($token, $headerToken);
     }
 
     private function validateSecret(Request $request): void

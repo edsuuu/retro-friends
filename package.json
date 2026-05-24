@@ -4,7 +4,17 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "e2e": "playwright test --config=e2e/playwright.config.js",
+        "e2e:ui": "playwright test --config=e2e/playwright.config.js --ui",
+        "e2e:ui:app": "playwright test --config=e2e/playwright.config.js --ui",
+        "e2e:ui:browser": "playwright test --config=e2e/playwright.config.js --ui --ui-host=127.0.0.1 --ui-port=9323",
+        "e2e:headed": "playwright test --config=e2e/playwright.config.js --headed",
+        "e2e:debug": "playwright test --config=e2e/playwright.config.js --debug",
+        "e2e:video": "playwright test --config=e2e/playwright.config.js && node e2e/helpers/open-latest-video.mjs",
+        "e2e:video:open": "node e2e/helpers/open-latest-video.mjs",
+        "e2e:report": "playwright show-report e2e/playwright-report",
+        "e2e:trace": "playwright show-trace"
     },
     "dependencies": {
         "@alpinejs/collapse": "^3.15.12",
@@ -21,5 +31,8 @@
         "@tailwindcss/oxide-linux-x64-gnu": "^4.0.1",
         "lightningcss-linux-x64-gnu": "^1.29.1"
     },
-    "packageManager": "pnpm@11.0.9+sha512.34ce82e6780233cf9cad8685029a8f81d2e06196c5a9bad98879f7424940c6817c4e4524fb7d38b8553ceed48b9758b8ebaf1abd3600c232c4c8cf7366086f38"
+    "packageManager": "pnpm@11.0.9+sha512.34ce82e6780233cf9cad8685029a8f81d2e06196c5a9bad98879f7424940c6817c4e4524fb7d38b8553ceed48b9758b8ebaf1abd3600c232c4c8cf7366086f38",
+    "devDependencies": {
+        "@playwright/test": "^1.60.0"
+    }
 }

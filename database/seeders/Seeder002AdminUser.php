@@ -15,12 +15,19 @@ final class Seeder002AdminUser extends Seeder
      */
     public function run(): void
     {
-        $admin = User::query()->updateOrCreate(['email' => 'admin@admin.com'], [
-            'name' => 'Administrador',
-            'password' => Hash::make('123'),
-            'email_verified_at' => now(),
-        ]);
+        $admins = [
+            ['email' => 'admin@admin.com', 'name' => 'Administrador'],
+            ['email' => 'admin2@admin.com', 'name' => 'Administrador 2'],
+        ];
 
-        $admin->assignRole('Administrador');
+        foreach ($admins as $data) {
+            $admin = User::query()->updateOrCreate(['email' => $data['email']], [
+                'name' => $data['name'],
+                'password' => Hash::make('123'),
+                'email_verified_at' => now(),
+            ]);
+
+            $admin->assignRole('Administrador');
+        }
     }
 }
