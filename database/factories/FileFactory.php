@@ -22,6 +22,18 @@ final class FileFactory extends Factory
             'mime_type' => 'image/jpeg',
             'file_size' => $this->faker->numberBetween(1024, 5242880),
             'disk' => 's3',
+            'collection' => File::COLLECTION_DEFAULT,
+            'sort_order' => 0,
+            'is_cover' => false,
         ];
+    }
+
+    public function gallery(int $sortOrder = 0, bool $isCover = false): self
+    {
+        return $this->state([
+            'collection' => File::COLLECTION_GALLERY,
+            'sort_order' => $sortOrder,
+            'is_cover' => $isCover,
+        ]);
     }
 }

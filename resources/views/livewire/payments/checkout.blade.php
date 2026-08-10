@@ -11,6 +11,12 @@
             </div>
         @endif
 
+        @error('payment')
+            <div class="rounded-lg border border-red-300 bg-red-50 p-4 font-body-md text-body-md text-red-800 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-200">
+                {{ $message }}
+            </div>
+        @enderror
+
         @if($createdPayment && ! $createdPayment->checkout_url)
             <section class="keepsake-card rounded-lg p-gutter">
                 <div class="mb-6 flex items-center gap-4">

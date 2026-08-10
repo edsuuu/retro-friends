@@ -12,7 +12,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingController::class)->name('home');
-Route::view('/p/{slug}', 'pages.public-site')->name('public-sites.show');
+Route::view('/moments/{slug}', 'pages.public-site')->name('public-sites.show');
 
 Route::get('/conta-bloqueada', fn (): Factory|View => view('pages.account-blocked', [
     'reason' => session('blocked_reason'),
@@ -27,10 +27,14 @@ Route::get('/oauth2/google/callback', [GoogleAuthController::class, 'callback'])
 
 Route::middleware(['auth'])->group(function (): void {
     Route::view('painel', 'client.dashboard')->name('dashboard');
-    Route::view('paginas/criar', 'client.pages.create')->name('pages.create');
-    Route::get('paginas/{site}/editar', fn (CoupleSite $site): Factory|View => view('client.pages.edit', ['site' => $site]))->name('pages.edit');
-    Route::get('paginas/{site}/previa', fn (CoupleSite $site): Factory|View => view('client.pages.preview', ['site' => $site]))->name('pages.preview');
-    Route::get('paginas/{site}/compartilhar', fn (CoupleSite $site): Factory|View => view('client.pages.share', ['site' => $site]))->name('pages.share');
+
+    Route::prefix('paginas')->name('pages.')->group(function (): void {
+        Route::view('criar', 'client.pages.create')->name('create');
+        Route::get('{site}/editar', fn (CoupleSite $site): Factory|View => view('client.pages.edit', ['site' => $site]))->name('edit');
+        Route::get('{site}/previa', fn (CoupleSite $site): Factory|View => view('client.pages.preview', ['site' => $site]))->name('preview');
+        Route::get('{site}/compartilhar', fn (CoupleSite $site): Factory|View => view('client.pages.share', ['site' => $site]))->name('share');
+    });
+
     Route::view('pagamentos', 'client.payments.index')->name('client.payments');
     Route::get('pagamento/{site}/{plano}', fn (CoupleSite $site, Plan $plano): Factory|View => view('payments.checkout', [
         'site' => $site,

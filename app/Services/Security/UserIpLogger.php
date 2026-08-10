@@ -4,27 +4,27 @@ declare(strict_types=1);
 
 namespace App\Services\Security;
 
+use App\Enums\AuditLogEvent;
+use App\Models\AuditLog;
 use App\Models\User;
-use App\Models\UserIpLog;
 use Illuminate\Http\Request;
 
 final readonly class UserIpLogger
 {
     public function __construct(private UserAgentParser $userAgentParser) {}
 
-    public function record(User $user, Request $request): UserIpLog
+    public function record(User $user, Request $request): AuditLog
     {
         $ip = $request->ip() ?? '0.0.0.0';
         $userAgent = $request->userAgent();
         $parsed = $this->userAgentParser->parse($userAgent);
 
-        /** @var UserIpLog|null $existing */
-        $existing = UserIpLog::query()
-            ->where('user_id', $user->id)
-            ->where('ip', $ip)
-            ->first();
+        $uniqueKey = AuditLogEvent::UserIpSeen->uniqueKey($user->id, $ip);
 
-        if ($existing instanceof UserIpLog) {
+        /** @var AuditLog|null $existing */
+        $existing = AuditLog::query()->where('unique_key', $uniqueKey)->first();
+
+        if ($existing instanceof AuditLog) {
             $existing->forceFill([
                 'user_agent' => $userAgent !== null ? mb_substr($userAgent, 0, 1024) : $existing->user_agent,
                 'browser' => $parsed['browser'] ?? $existing->browser,
@@ -40,7 +40,9 @@ final readonly class UserIpLogger
             return $existing;
         }
 
-        return UserIpLog::query()->create([
+        return AuditLog::query()->create([
+            'event' => AuditLogEvent::UserIpSeen,
+            'unique_key' => $uniqueKey,
             'user_id' => $user->id,
             'ip' => $ip,
             'user_agent' => $userAgent !== null ? mb_substr($userAgent, 0, 1024) : null,

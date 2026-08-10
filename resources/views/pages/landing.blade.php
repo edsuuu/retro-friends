@@ -59,20 +59,57 @@
             </div>
         </section>
 
-        <section id="exemplos" class="eternize-container py-section-gap">
-            <div class="mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <section
+            id="exemplos"
+            class="eternize-container py-section-gap"
+            x-data="{
+                move(direction) {
+                    const track = this.$refs.track;
+                    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    track.scrollBy({ left: direction * track.clientWidth * 0.85, behavior: reduced ? 'auto' : 'smooth' });
+                },
+            }"
+        >
+            <div class="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
                 <div>
-                    <h2 class="eternize-section-title mb-4">Exemplos de uso</h2>
-                    <p class="max-w-xl font-body-md text-body-md text-on-surface-variant">Um produto flexível para ocasiões do ano todo.</p>
+                    <h2 class="eternize-section-title mb-4">Exemplos de páginas</h2>
+                    <p class="max-w-xl font-body-md text-body-md text-on-surface-variant">Cada tema tem seu próprio layout, ritmo e texto. Arraste para ver os quatro.</p>
+                </div>
+
+                <div class="flex gap-3">
+                    <button
+                        type="button"
+                        @click="move(-1)"
+                        aria-label="Ver exemplo anterior"
+                        class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-outline-variant/40 text-on-surface transition hover:border-primary-container hover:bg-primary-container/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                    </button>
+                    <button
+                        type="button"
+                        @click="move(1)"
+                        aria-label="Ver próximo exemplo"
+                        class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-outline-variant/40 text-on-surface transition hover:border-primary-container hover:bg-primary-container/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                    </button>
                 </div>
             </div>
-            <div class="grid auto-rows-[280px] grid-cols-1 gap-gutter md:grid-cols-12">
+
+            <div
+                x-ref="track"
+                role="region"
+                aria-label="Exemplos de páginas publicadas"
+                tabindex="0"
+                class="flex snap-x snap-mandatory gap-gutter overflow-x-auto pb-4 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary [&::-webkit-scrollbar]:hidden"
+            >
                 @foreach($examples as $example)
-                    <article class="{{ $example['span'] }} group relative overflow-hidden rounded-xl">
-                        <img src="{{ $example['image'] }}" alt="{{ $example['title'] }}" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
-                        <div class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/65 to-transparent p-8">
+                    <article class="group relative w-[85%] shrink-0 snap-start overflow-hidden rounded-xl sm:w-[60%] lg:w-[38%]">
+                        <img src="{{ $example['image'] }}" alt="Exemplo de página: {{ $example['title'] }}" class="h-[380px] w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/75 via-black/20 to-transparent p-8">
                             <span class="mb-2 font-label-md text-label-md uppercase tracking-wider text-primary-container">{{ $example['tag'] }}</span>
-                            <h3 class="font-headline-sm text-headline-sm text-white">{{ $example['title'] }}</h3>
+                            <h3 class="mb-2 font-headline-sm text-headline-sm text-white">{{ $example['title'] }}</h3>
+                            <p class="font-body-md text-body-md text-white/85">{{ $example['description'] }}</p>
                         </div>
                     </article>
                 @endforeach
@@ -86,7 +123,7 @@
                     <p class="font-body-md text-body-md text-on-surface-variant">Escolha a duração e o limite de fotos ideal para sua história.</p>
                 </div>
                 <div class="grid gap-8 md:grid-cols-3">
-                    @foreach(\App\Models\Plan::query()->where('is_active', true)->orderBy('price_cents')->limit(3)->get() as $plan)
+                    @foreach($plans as $plan)
                         <x-ui.price-card :plan="$plan" :highlight="$plan->highlight" />
                     @endforeach
                 </div>

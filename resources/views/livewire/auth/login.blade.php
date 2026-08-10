@@ -1,17 +1,17 @@
 <div class="flex flex-col gap-6">
     <div class="flex w-full flex-col text-center">
         <h2 class="mb-2 font-headline-md text-headline-md text-primary">{{ __('Entrar na sua conta') }}</h2>
-        <p class="font-body-md text-body-md text-on-surface-variant">{{ __('Acesse seu painel para criar, editar e compartilhar páginas.') }}</p>
+        <p class="font-body-md text-body-md text-on-surface-variant">{{ __('Suas páginas, fotos e pagamentos ficam no painel.') }}</p>
     </div>
 
     @if (session('status'))
-        <div class="rounded-lg bg-emerald-50 p-3 text-center text-sm font-medium text-emerald-700">
+        <div class="rounded-lg bg-emerald-50 p-3 text-center text-sm font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-200">
             {{ session('status') }}
         </div>
     @endif
 
-    <a href="{{ route('auth.google.redirect') }}" class="flex w-full items-center justify-center gap-3 rounded-lg border border-outline-variant/40 bg-surface-container-lowest px-5 py-3 font-label-md text-label-md text-on-surface transition hover:border-primary-container hover:bg-primary-container/10">
-        <span class="material-symbols-outlined text-[20px]">account_circle</span>
+    <a href="{{ route('auth.google.redirect') }}" class="mx-auto flex items-center justify-center gap-2 rounded-lg border border-outline-variant/40 bg-surface-container-lowest px-4 py-2 font-caption text-caption text-on-surface transition hover:border-primary-container hover:bg-primary-container/10">
+        <span class="material-symbols-outlined text-[18px]">account_circle</span>
         Entrar com Google
     </a>
 

@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Security;
 
-use App\Models\BlockedIp;
+use App\Enums\AuditLogEvent;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
@@ -52,7 +53,8 @@ final readonly class UserBlockService
         }
 
         /** @var list<string> $alreadyBlocked */
-        $alreadyBlocked = BlockedIp::query()
+        $alreadyBlocked = AuditLog::query()
+            ->event(AuditLogEvent::IpBlocked)
             ->whereIn('ip', $ips)
             ->pluck('ip')
             ->map(fn (mixed $ip): string => is_string($ip) ? $ip : '')
@@ -64,7 +66,9 @@ final readonly class UserBlockService
         $blockerId = Auth::id();
 
         foreach ($newIps as $ip) {
-            BlockedIp::query()->create([
+            AuditLog::query()->create([
+                'event' => AuditLogEvent::IpBlocked,
+                'unique_key' => AuditLogEvent::IpBlocked->uniqueKey(null, $ip),
                 'ip' => $ip,
                 'reason' => $reason !== null && $reason !== ''
                     ? sprintf('Usuário #%d bloqueado: %s', $user->id, $reason)

@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Security;
 
-use App\Models\UnauthorizedAccessLog;
+use App\Enums\AuditLogEvent;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Auth;
@@ -29,12 +30,13 @@ final readonly class UnauthorizedAccessLogger
 
     public function __construct(private UserAgentParser $userAgentParser) {}
 
-    public function log(Request $request, int $statusCode, ?string $reason = null): UnauthorizedAccessLog
+    public function log(Request $request, int $statusCode, ?string $reason = null): AuditLog
     {
         $userAgent = $request->userAgent();
         $parsed = $this->userAgentParser->parse($userAgent);
 
-        return UnauthorizedAccessLog::query()->create([
+        return AuditLog::query()->create([
+            'event' => AuditLogEvent::UnauthorizedAccess,
             'user_id' => Auth::id(),
             'ip' => $request->ip(),
             'user_agent' => $userAgent !== null ? mb_substr($userAgent, 0, 1024) : null,

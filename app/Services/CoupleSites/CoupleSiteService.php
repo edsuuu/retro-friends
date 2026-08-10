@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services\CoupleSites;
 
-use App\DTOs\CoupleSites\CreateCoupleSiteData;
-use App\DTOs\CoupleSites\UpdateCoupleSiteData;
 use App\Enums\CoupleSiteStatus;
 use App\Enums\CoupleSiteType;
 use App\Models\CoupleSite;
 use App\Models\User;
+use App\Services\CoupleSites\DTOs\CreateCoupleSiteData;
+use App\Services\CoupleSites\DTOs\UpdateCoupleSiteData;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
 
@@ -47,7 +47,6 @@ final class CoupleSiteService
 
         if ($data->slug !== null && $data->slug !== $site->slug) {
             $attributes['slug'] = $this->uniqueSlug($data->slug, $site);
-            $attributes['public_url'] = url('/p/'.$attributes['slug']);
         }
 
         $site->update($attributes);

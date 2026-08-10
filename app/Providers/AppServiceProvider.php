@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Contracts\Payments\GatewayClientInterface;
-use App\Contracts\Payments\WebhookGatewayInterface;
 use App\Models\User;
+use App\Services\Payments\Contracts\GatewayClientInterface;
+use App\Services\Payments\Contracts\WebhookGatewayInterface;
 use App\Services\Payments\Gateways\AbacatePay\AbacatePayClient;
 use App\Services\Payments\Gateways\AbacatePay\AbacatePayWebhookHandler;
 use Carbon\CarbonImmutable;

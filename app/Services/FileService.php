@@ -5,35 +5,44 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\File;
-use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
+use Throwable;
 
 final readonly class FileService
 {
-    public function upload(UploadedFile $file, ?int $userId, Model $fileable, string $path = '', string $disk = 's3'): File
-    {
+    /**
+     * @throws Throwable
+     */
+    public function upload(
+        UploadedFile $file,
+        ?int $userId,
+        Model $fileable,
+        string $collection = File::COLLECTION_DEFAULT,
+        int $sortOrder = 0,
+        bool $isCover = false,
+    ): File {
+        throw_if(! $file->isValid() || $file->getSize() === 0, RuntimeException::class, 'Arquivo enviado é inválido ou está vazio.');
+
         /** @var int|string $rawKey */
         $rawKey = $fileable->getKey();
-        $key = (string) $rawKey;
-        $directory = $path !== '' && $path !== '0' ? sprintf('%s/%s', $path, $key) : $key;
+        $directory = $collection.'/'.$rawKey;
+        $disk = $this->disk();
 
         try {
-            // Validar arquivo
-            throw_unless($file->isValid(), RuntimeException::class, 'Arquivo enviado é inválido');
+            $filePath = $file->store($directory, ['disk' => $disk]);
 
-            throw_if($file->getSize() === 0, RuntimeException::class, 'Arquivo está vazio');
+            throw_if($filePath === false, RuntimeException::class, 'Falha ao enviar o arquivo para o disco.');
+            throw_unless(Storage::disk($disk)->exists($filePath), RuntimeException::class, 'Arquivo não encontrado no disco após o envio.');
 
-            // Tentar fazer upload
-            $filePath = $file->storePublicly($directory, ['disk' => $disk]);
-
-            throw_if(empty($filePath), RuntimeException::class, 'Falha ao fazer upload: caminho vazio retornado');
-
-            // Validar se arquivo foi realmente salvo
-            throw_unless(Storage::disk($disk)->exists($filePath), RuntimeException::class, 'Arquivo não foi encontrado no disco após upload: '.$filePath);
+            if ($isCover) {
+                $fileable->morphMany(File::class, 'fileable')
+                    ->where('collection', $collection)
+                    ->update(['is_cover' => false]);
+            }
 
             return File::query()->create([
                 'user_id' => $userId,
@@ -44,20 +53,31 @@ final readonly class FileService
                 'disk' => $disk,
                 'fileable_type' => $fileable::class,
                 'fileable_id' => $fileable->getKey(),
+                'collection' => $collection,
+                'sort_order' => $sortOrder,
+                'is_cover' => $isCover,
             ]);
-        } catch (Exception $exception) {
-            Log::error('Erro ao fazer upload de arquivo', [
-                'exception' => $exception,
+        } catch (Throwable $throwable) {
+            Log::channel('daily')->error('[ERRO] falha ao enviar arquivo', [
+                'exception' => $throwable,
+                'message' => $throwable->getMessage(),
+                'file' => $throwable->getFile(),
+                'line' => $throwable->getLine(),
                 'file_name' => $file->getClientOriginalName(),
-                'file_size' => $file->getSize(),
-                'directory' => $directory,
+                'collection' => $collection,
                 'disk' => $disk,
                 'fileable_type' => $fileable::class,
                 'fileable_id' => $fileable->getKey(),
-                'trace' => $exception->getTraceAsString(),
             ]);
 
-            throw $exception;
+            throw $throwable;
         }
+    }
+
+    private function disk(): string
+    {
+        $configured = config('filesystems.default');
+
+        return is_string($configured) ? $configured : 'public';
     }
 }

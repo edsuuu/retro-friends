@@ -17,7 +17,7 @@ final class DatabaseSeeder extends Seeder
         $this->call([
             Seeder001Roles::class,
             Seeder002AdminUser::class,
-            Seeder003PlansAndThemes::class,
+            Seeder003Plans::class,
             Seeder004DemoPages::class,
         ]);
     }

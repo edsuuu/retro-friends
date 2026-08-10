@@ -24,7 +24,16 @@ final class PlanFactory extends Factory
             'features' => ['Página personalizada', 'QR Code'],
             'is_active' => true,
             'highlight' => false,
-            'sync_status' => Plan::SYNC_STATUS_PENDING,
+            'external_product_id' => 'prod_'.fake()->unique()->bothify('??######'),
+            'sync_status' => Plan::SYNC_STATUS_SYNCED,
         ];
+    }
+
+    public function pendingSync(): self
+    {
+        return $this->state([
+            'external_product_id' => null,
+            'sync_status' => Plan::SYNC_STATUS_PENDING,
+        ]);
     }
 }

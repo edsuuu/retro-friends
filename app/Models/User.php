@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\AuditLogEvent;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -71,11 +72,11 @@ final class User extends Authenticatable implements Auditable, FilamentUser
     }
 
     /**
-     * @return HasMany<UserIpLog, $this>
+     * @return HasMany<AuditLog, $this>
      */
     public function ipLogs(): HasMany
     {
-        return $this->hasMany(UserIpLog::class);
+        return $this->hasMany(AuditLog::class)->where('event', AuditLogEvent::UserIpSeen->value);
     }
 
     public function canAccessPanel(Panel $panel): bool

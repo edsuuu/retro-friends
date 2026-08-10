@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services\Payments\Webhooks;
 
-use App\Contracts\Payments\WebhookGatewayInterface;
 use App\Enums\PaymentStatus;
 use App\Models\Payment;
 use App\Models\PaymentWebhookLog;
 use App\Services\CoupleSites\CoupleSiteExpirationService;
 use App\Services\CoupleSites\CoupleSitePublicationService;
+use App\Services\Payments\Contracts\WebhookGatewayInterface;
 use App\Services\Payments\PaymentService;
 use InvalidArgumentException;
 use Throwable;

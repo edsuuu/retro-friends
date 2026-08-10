@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\HasEncryptedRouteKey;
-use App\Observers\PlanObserver;
 use Database\Factories\PlanFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -42,7 +40,6 @@ use Override;
     'is_active',
     'highlight',
 ])]
-#[ObservedBy([PlanObserver::class])]
 final class Plan extends Model
 {
     use HasEncryptedRouteKey;

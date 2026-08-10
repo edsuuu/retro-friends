@@ -16,7 +16,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('plan_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('theme_id')->nullable()->constrained()->nullOnDelete();
             $table->string('type')->default(CoupleSiteType::Couple->value)->index();
             $table->string('title');
             $table->json('people_names')->nullable();
@@ -24,7 +23,6 @@ return new class extends Migration
             $table->text('message')->nullable();
             $table->string('slug')->unique();
             $table->string('status')->default(CoupleSiteStatus::Draft->value)->index();
-            $table->string('public_url')->nullable();
             $table->string('music_url')->nullable();
             $table->timestamp('published_at')->nullable();
             $table->timestamp('expires_at')->nullable()->index();

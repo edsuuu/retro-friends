@@ -7,7 +7,7 @@
         <span class="mb-6 block font-label-md text-label-md uppercase tracking-wider text-primary-container">{{ $site->type->label() }}</span>
         <h1 class="mb-6 font-display-lg text-display-lg-mobile drop-shadow-lg md:text-display-lg">{{ $site->title }}</h1>
         <p class="mx-auto max-w-xl font-body-lg text-body-lg opacity-95">
-            {{ implode(' • ', $site->people_names ?? []) ?: 'Uma página feita para guardar uma história especial.' }}
+            {{ implode(' • ', $site->people_names ?? []) ?: $site->type->heroSubtitle() }}
         </p>
     </div>
 </section>

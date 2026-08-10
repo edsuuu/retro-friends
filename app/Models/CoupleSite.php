@@ -14,10 +14,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Override;
 
 /**
@@ -31,14 +30,14 @@ use Override;
  * @property string|null $message
  * @property string $slug
  * @property CoupleSiteStatus $status
- * @property string|null $public_url
  * @property string|null $music_url
  * @property Carbon|null $published_at
  * @property Carbon|null $expires_at
  * @property-read User $user
  * @property-read Plan|null $plan
- * @property-read Collection<int, CoupleSitePhoto> $photos
- * @property-read CoupleSitePhoto|null $coverPhoto
+ * @property-read Collection<int, File> $photos
+ * @property-read File|null $coverPhoto
+ * @property-read File|null $backgroundImage
  */
 #[Fillable([
     'user_id',
@@ -50,7 +49,6 @@ use Override;
     'message',
     'slug',
     'status',
-    'public_url',
     'music_url',
     'published_at',
     'expires_at',
@@ -79,19 +77,34 @@ final class CoupleSite extends Model
     }
 
     /**
-     * @return HasMany<CoupleSitePhoto, $this>
+     * @return MorphMany<File, $this>
      */
-    public function photos(): HasMany
+    public function photos(): MorphMany
     {
-        return $this->hasMany(CoupleSitePhoto::class)->orderBy('sort_order');
+        return $this->files()
+            ->where('collection', File::COLLECTION_GALLERY)
+            ->orderBy('sort_order');
     }
 
     /**
-     * @return HasOne<CoupleSitePhoto, $this>
+     * @return MorphOne<File, $this>
      */
-    public function coverPhoto(): HasOne
+    public function coverPhoto(): MorphOne
     {
-        return $this->hasOne(CoupleSitePhoto::class)->where('is_cover', true)->oldest('sort_order');
+        return $this->morphOne(File::class, 'fileable')
+            ->where('collection', File::COLLECTION_GALLERY)
+            ->where('is_cover', true)
+            ->oldest('sort_order');
+    }
+
+    /**
+     * @return MorphOne<File, $this>
+     */
+    public function backgroundImage(): MorphOne
+    {
+        return $this->morphOne(File::class, 'fileable')
+            ->where('collection', File::COLLECTION_BACKGROUND)
+            ->latestOfMany();
     }
 
     /**
@@ -112,7 +125,7 @@ final class CoupleSite extends Model
 
     public function publicLink(): string
     {
-        return $this->public_url ?: url('/p/'.$this->slug);
+        return route('public-sites.show', $this->slug);
     }
 
     public function isPubliclyVisible(): bool
@@ -121,28 +134,47 @@ final class CoupleSite extends Model
             && ($this->expires_at === null || $this->expires_at->isFuture());
     }
 
+    public function peopleLabel(): string
+    {
+        return implode(', ', $this->people_names ?? []) ?: $this->title;
+    }
+
+    public function daysSinceMainDate(): int
+    {
+        if (is_null($this->main_date)) {
+            return 0;
+        }
+
+        return abs((int) $this->main_date->diffInDays(now()));
+    }
+
+    public function yearsSinceMainDate(): int
+    {
+        if (is_null($this->main_date)) {
+            return 0;
+        }
+
+        return abs((int) $this->main_date->diffInYears(now()));
+    }
+
+    public function monthsSinceMainDate(): int
+    {
+        if (is_null($this->main_date)) {
+            return 0;
+        }
+
+        return abs((int) $this->main_date->diffInMonths(now()));
+    }
+
     public function coverImageUrl(): string
     {
-        // Procurar em CoupleSitePhoto (tabela legada)
-        $cover = $this->coverPhoto ?: $this->photos->first();
-        if ($cover instanceof CoupleSitePhoto) {
-            return Storage::disk($cover->disk)->temporaryUrl(
-                $cover->path,
-                now()->addHours(24)
-            );
+        $image = $this->backgroundImage ?: ($this->coverPhoto ?: $this->photos->first());
+
+        if ($image instanceof File) {
+            return $image->url();
         }
 
-        // Procurar em File (tabela nova polymorphic)
-        $backgroundFile = $this->files()
-            ->where('file_path', 'like', '%couple-sites/background%')
-            ->latest()
-            ->first();
-
-        if ($backgroundFile instanceof File) {
-            return $backgroundFile->url();
-        }
-
-        return 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=80';
+        return $this->type->fallbackImage();
     }
 
     /**

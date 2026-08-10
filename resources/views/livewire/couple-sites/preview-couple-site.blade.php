@@ -10,11 +10,13 @@
             <a href="{{ route('pages.edit', $site) }}" class="font-label-md text-label-md text-primary" wire:navigate>Editar</a>
             @unless($site->status === \App\Enums\CoupleSiteStatus::Active)
                 <div class="flex flex-wrap gap-3">
-                    @foreach($plans as $plan)
+                    @forelse($plans as $plan)
                         <a href="{{ route('checkout', [$site, $plan]) }}" class="rounded-lg border border-primary-container px-4 py-2 font-caption text-caption text-primary hover:bg-primary-container/20" wire:navigate>
                             {{ $plan->name }} · {{ $plan->formattedPrice() }}
                         </a>
-                    @endforeach
+                    @empty
+                        <span class="font-caption text-caption text-on-surface-variant">Os planos estão indisponíveis no momento. Tente novamente em alguns minutos.</span>
+                    @endforelse
                 </div>
             @endunless
         </div>

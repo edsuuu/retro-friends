@@ -31,21 +31,15 @@ final class CoupleSiteFactory extends Factory
             'message' => fake()->paragraph(),
             'slug' => Str::slug($title).'-'.Str::lower(Str::random(6)),
             'status' => CoupleSiteStatus::Draft,
-            'public_url' => null,
             'music_url' => null,
         ];
     }
 
     public function active(): self
     {
-        return $this->state(function (array $attributes): array {
-            $slug = is_string($attributes['slug'] ?? null) ? $attributes['slug'] : 'memoria';
-
-            return [
-                'status' => CoupleSiteStatus::Active,
-                'public_url' => url('/p/'.$slug),
-                'published_at' => now(),
-            ];
-        });
+        return $this->state([
+            'status' => CoupleSiteStatus::Active,
+            'published_at' => now(),
+        ]);
     }
 }

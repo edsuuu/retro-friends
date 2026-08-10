@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Livewire\CoupleSites;
 
-use App\DTOs\CoupleSites\CreateCoupleSiteData;
-use App\DTOs\CoupleSites\UpdateCoupleSiteData;
 use App\Enums\CoupleSiteType;
 use App\Models\CoupleSite as CoupleSiteModel;
-use App\Models\CoupleSitePhoto;
+use App\Models\File;
+use App\Models\Plan;
 use App\Models\User;
 use App\Services\CoupleSites\CoupleSiteService;
+use App\Services\CoupleSites\DTOs\CreateCoupleSiteData;
+use App\Services\CoupleSites\DTOs\UpdateCoupleSiteData;
 use App\Services\FileService;
-use App\Services\Media\CoupleSitePhotoService;
 use Exception;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
@@ -122,10 +122,10 @@ final class CoupleSite extends Component
         return $this->isEditing ? 'edit' : 'create';
     }
 
-    public function save(CoupleSiteService $siteService, CoupleSitePhotoService $photoService, FileService $fileService): void
+    public function save(CoupleSiteService $siteService, FileService $fileService): void
     {
         if ($this->isEditing) {
-            $this->update($siteService, $photoService, $fileService);
+            $this->update($siteService, $fileService);
 
             return;
         }
@@ -137,7 +137,7 @@ final class CoupleSite extends Component
         $validated = $this->validate($this->rules());
 
         try {
-            $site = DB::transaction(function () use ($siteService, $photoService, $fileService, $user, $validated): CoupleSiteModel {
+            $site = DB::transaction(function () use ($siteService, $fileService, $user, $validated): CoupleSiteModel {
                 $site = $siteService->create($user, new CreateCoupleSiteData(
                     type: CoupleSiteType::from((string) $validated['type']),
                     title: (string) $validated['title'],
@@ -149,23 +149,26 @@ final class CoupleSite extends Component
                 ));
 
                 $this->processBackgroundImage($fileService, $user, $site);
-                $this->processGalleryPhotos($photoService, $site);
+                $this->processGalleryPhotos($fileService, $user, $site);
 
                 return $site;
             });
 
             $this->redirectRoute('pages.preview', $site, navigate: true);
         } catch (Exception $exception) {
-            Log::error('Erro ao criar página', [
+            Log::channel('daily')->error('[ERRO] falha ao criar a página', [
                 'exception' => $exception,
-                'user_id' => $user->id ?? null,
-                'trace' => $exception->getTraceAsString(),
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
+                'user_id' => $user->id,
             ]);
-            $this->addError('save', 'Erro ao criar página: '.$exception->getMessage());
+
+            $this->addError('save', 'Não foi possível criar a página. Revise os dados e tente novamente.');
         }
     }
 
-    public function update(CoupleSiteService $siteService, CoupleSitePhotoService $photoService, FileService $fileService): void
+    public function update(CoupleSiteService $siteService, FileService $fileService): void
     {
         assert($this->site instanceof CoupleSiteModel);
 
@@ -178,7 +181,7 @@ final class CoupleSite extends Component
         $currentSite = $this->site;
 
         try {
-            DB::transaction(function () use ($siteService, $photoService, $fileService, $validated, $user, $currentSite): void {
+            DB::transaction(function () use ($siteService, $fileService, $validated, $user, $currentSite): void {
                 $site = $siteService->update($currentSite, new UpdateCoupleSiteData(
                     type: CoupleSiteType::from((string) $validated['type']),
                     title: (string) $validated['title'],
@@ -190,23 +193,26 @@ final class CoupleSite extends Component
                 ));
 
                 $this->processBackgroundImage($fileService, $user, $site);
-                $this->processGalleryPhotos($photoService, $site);
+                $this->processGalleryPhotos($fileService, $user, $site);
             });
 
             session()->flash('status', 'Página atualizada com sucesso.');
             $this->redirectRoute('pages.preview', $this->site, navigate: true);
         } catch (Exception $exception) {
-            Log::error('Erro ao atualizar página', [
+            Log::channel('daily')->error('[ERRO] falha ao atualizar a página', [
                 'exception' => $exception,
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
                 'site_id' => $this->site->id,
                 'user_id' => Auth::id(),
-                'trace' => $exception->getTraceAsString(),
             ]);
-            $this->addError('save', 'Erro ao salvar página: '.$exception->getMessage());
+
+            $this->addError('save', 'Não foi possível salvar a página. Revise os dados e tente novamente.');
         }
     }
 
-    public function uploadPhotosAutomatically(CoupleSitePhotoService $photoService): void
+    public function uploadPhotosAutomatically(FileService $fileService): void
     {
         if (! $this->isEditing || $this->photos === []) {
             return;
@@ -214,23 +220,11 @@ final class CoupleSite extends Component
 
         assert($this->site instanceof CoupleSiteModel);
 
+        $user = Auth::user();
+        abort_unless($user instanceof User, 403);
+
         try {
-            $successCount = 0;
-
-            foreach ($this->photos as $index => $photo) {
-                if (! ($photo instanceof UploadedFile)) {
-                    continue;
-                }
-
-                $photoService->store(
-                    $this->site,
-                    $photo,
-                    $this->site->photos()->count() + $index,
-                    $this->site->photos()->doesntExist() && $index === 0
-                );
-
-                $successCount++;
-            }
+            $successCount = $this->processGalleryPhotos($fileService, $user, $this->site);
 
             if ($successCount > 0) {
                 $this->site->refresh();
@@ -239,13 +233,16 @@ final class CoupleSite extends Component
                 session()->flash('status', sprintf('Foto%s adicionada%s com sucesso.', $plural, $plural));
             }
         } catch (Exception $exception) {
-            Log::error('Erro ao fazer upload automático de fotos', [
+            Log::channel('daily')->error('[ERRO] falha ao enviar as fotos da galeria', [
                 'exception' => $exception,
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
                 'site_id' => $this->site->id,
                 'user_id' => Auth::id(),
-                'trace' => $exception->getTraceAsString(),
             ]);
-            $this->addError('photos', 'Erro ao fazer upload: '.$exception->getMessage());
+
+            $this->addError('photos', 'Não foi possível enviar as fotos. Tente novamente.');
         }
     }
 
@@ -258,20 +255,23 @@ final class CoupleSite extends Component
         abort_if($this->site->user_id !== Auth::id(), 403);
 
         try {
-            /** @var CoupleSitePhoto $photo */
+            /** @var File $photo */
             $photo = $this->site->photos()->findOrFail($photoId);
             $photo->delete();
             $this->site->refresh();
             session()->flash('status', 'Foto removida com sucesso.');
         } catch (Exception $exception) {
-            Log::error('Erro ao remover foto', [
+            Log::channel('daily')->error('[ERRO] falha ao remover a foto', [
                 'exception' => $exception,
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
                 'photo_id' => $photoId,
                 'site_id' => $this->site->id,
                 'user_id' => Auth::id(),
-                'trace' => $exception->getTraceAsString(),
             ]);
-            $this->addError('delete', 'Erro ao remover foto: '.$exception->getMessage());
+
+            $this->addError('delete', 'Não foi possível remover a foto. Tente novamente.');
         }
     }
 
@@ -288,18 +288,25 @@ final class CoupleSite extends Component
             return;
         }
 
-        $fileService->upload($this->background_image, $user->id, $site, 'couple-sites/background');
+        $fileService->upload($this->background_image, $user->id, $site, File::COLLECTION_BACKGROUND);
     }
 
-    private function processGalleryPhotos(CoupleSitePhotoService $photoService, CoupleSiteModel $site): void
+    private function processGalleryPhotos(FileService $fileService, User $user, CoupleSiteModel $site): int
     {
-        foreach ($this->photos as $index => $photo) {
+        $existingCount = $site->photos()->count();
+        $storedCount = 0;
+
+        foreach ($this->photos as $photo) {
             if (! ($photo instanceof UploadedFile)) {
                 continue;
             }
 
-            $photoService->store($site, $photo, $site->photos()->count() + $index, $site->photos()->doesntExist() && $index === 0);
+            $sortOrder = $existingCount + $storedCount;
+            $fileService->upload($photo, $user->id, $site, File::COLLECTION_GALLERY, $sortOrder, $sortOrder === 0);
+            $storedCount++;
         }
+
+        return $storedCount;
     }
 
     /**
@@ -316,9 +323,28 @@ final class CoupleSite extends Component
             'music_url' => $this->isEditing ? ['nullable', 'url', 'max:255'] : ['required', 'url', 'max:255'],
             'slug' => ['required', 'alpha_dash', 'max:120'],
             'background_image' => ['nullable', 'image', 'max:5120'],
-            'photos' => ['array', 'max:20'],
+            'photos' => ['array', 'max:'.$this->remainingPhotoSlots()],
             'photos.*' => ['image', 'max:5120'],
         ];
+    }
+
+    /**
+     * Enquanto o site não tem plano pago, liberamos o maior limite ativo — o plano
+     * só é escolhido no checkout, depois que as fotos já foram enviadas.
+     */
+    private function remainingPhotoSlots(): int
+    {
+        $plan = $this->site?->plan;
+
+        $maxActiveLimit = Plan::query()->where('is_active', true)->max('photo_limit');
+
+        $limit = $plan instanceof Plan
+            ? $plan->photoLimit()
+            : (is_numeric($maxActiveLimit) ? (int) $maxActiveLimit : 20);
+
+        $used = $this->site?->photos()->count() ?? 0;
+
+        return max($limit - $used, 0);
     }
 
     /**

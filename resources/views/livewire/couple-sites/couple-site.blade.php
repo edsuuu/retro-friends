@@ -127,7 +127,6 @@
                                                 <span>{{ __('Remover') }}</span>
                                             </button>
                                         </div>
-                                        <p class="absolute bottom-0 left-0 right-0 bg-black/50 p-1 text-center text-xs text-white">{{ $photo->id }}</p>
                                     </div>
                                 @endforeach
                             </div>

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\Payments;
 
-use App\Contracts\Payments\GatewayClientInterface;
-use App\DTOs\Payments\CreatePaymentData;
 use App\Enums\PaymentStatus;
 use App\Models\Payment;
+use App\Services\Payments\Contracts\GatewayClientInterface;
+use App\Services\Payments\DTOs\CreatePaymentData;
 
 final readonly class PaymentService
 {

@@ -35,7 +35,12 @@ final class PreviewCoupleSite extends Component
     #[Computed]
     public function plans(): Collection
     {
-        return Plan::query()->where('is_active', true)->orderBy('price_cents')->get();
+        return Plan::query()
+            ->where('is_active', true)
+            ->where('sync_status', Plan::SYNC_STATUS_SYNCED)
+            ->whereNotNull('external_product_id')
+            ->orderBy('price_cents')
+            ->get();
     }
 
     public function render(): View

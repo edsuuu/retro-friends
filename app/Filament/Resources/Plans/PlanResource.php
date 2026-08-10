@@ -23,6 +23,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 final class PlanResource extends Resource
@@ -96,20 +97,17 @@ final class PlanResource extends Resource
                     ->color('warning')
                     ->visible(fn (Plan $record): bool => $record->sync_status !== Plan::SYNC_STATUS_SYNCED)
                     ->requiresConfirmation()
-                    ->action(function (Plan $record, AbacatePayProductService $service): void {
-                        try {
-                            $service->sync($record);
-                            Notification::make()->title('Plano sincronizado com a AbacatePay.')->success()->send();
-                        } catch (Throwable $throwable) {
-                            Notification::make()
-                                ->title('Falha ao sincronizar')
-                                ->body($throwable->getMessage())
-                                ->danger()
-                                ->send();
+                    ->action(fn (Plan $record, AbacatePayProductService $service) => self::sync($record, $service)),
+                EditAction::make()
+                    ->after(function (Plan $record, AbacatePayProductService $service): void {
+                        if (! $record->wasChanged(['name', 'price_cents']) && $record->isSynced()) {
+                            return;
                         }
+
+                        self::sync($record, $service);
                     }),
-                EditAction::make(),
-                DeleteAction::make(),
+                DeleteAction::make()
+                    ->before(fn (Plan $record, AbacatePayProductService $service) => $service->delete($record)),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
@@ -123,5 +121,27 @@ final class PlanResource extends Resource
         return [
             'index' => ManagePlans::route('/'),
         ];
+    }
+
+    public static function sync(Plan $plan, AbacatePayProductService $service): void
+    {
+        try {
+            $service->sync($plan);
+            Notification::make()->title('Plano sincronizado com a AbacatePay.')->success()->send();
+        } catch (Throwable $throwable) {
+            Log::channel('daily')->error('[ERRO] falha ao sincronizar o plano com a AbacatePay', [
+                'exception' => $throwable,
+                'message' => $throwable->getMessage(),
+                'file' => $throwable->getFile(),
+                'line' => $throwable->getLine(),
+                'plan_id' => $plan->id,
+            ]);
+
+            Notification::make()
+                ->title('Falha ao sincronizar')
+                ->body($throwable->getMessage())
+                ->danger()
+                ->send();
+        }
     }
 }

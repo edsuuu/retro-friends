@@ -32,7 +32,8 @@ test('public birthday page uses the birthday template', function (): void {
 
     $this->get(route('public-sites.show', $site->slug))
         ->assertOk()
-        ->assertSee('aniversário')
+        ->assertSee('Capítulos de uma vida')
+        ->assertSee('A trajetória')
         ->assertDontSee('Nosso caminho');
 });
 

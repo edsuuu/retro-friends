@@ -39,7 +39,7 @@
 
         @livewireStyles
     </head>
-    <body class="flex min-h-screen flex-col bg-background text-on-background {{ $layout === 'auth' ? 'overflow-hidden' : '' }}">
+    <body class="flex min-h-screen flex-col bg-background text-on-background">
         @if($layout === 'sidebar')
             <x-sidebar />
         @elseif($layout === 'client')
@@ -51,7 +51,7 @@
         @endif
 
         @if($layout === 'auth')
-            <div class="relative h-dvh w-full overflow-hidden">
+            <div class="relative flex min-h-dvh w-full flex-col">
                 <x-ui.navbar :context="$layout" />
                 {{ $slot }}
             </div>

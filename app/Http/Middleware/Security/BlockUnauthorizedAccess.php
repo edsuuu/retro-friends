@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Security;
 
-use App\Models\BlockedIp;
+use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\Security\UnauthorizedAccessLogger;
 use Closure;
@@ -62,12 +62,7 @@ final readonly class BlockUnauthorizedAccess
 
     private function isIpBlocked(string $ip): bool
     {
-        return BlockedIp::query()
-            ->where('ip', $ip)
-            ->where(function ($query): void {
-                $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
-            })
-            ->exists();
+        return AuditLog::query()->activeBlock()->where('ip', $ip)->exists();
     }
 
     private function isUnauthorizedStatus(int $status): bool

@@ -7,15 +7,19 @@ namespace Database\Seeders;
 use App\Enums\CoupleSiteStatus;
 use App\Enums\CoupleSiteType;
 use App\Models\CoupleSite;
+use App\Models\File;
 use App\Models\User;
-use App\Services\Media\CoupleSitePhotoService;
+use App\Services\FileService;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
+use Throwable;
 
 final class Seeder004DemoPages extends Seeder
 {
-    public function run(CoupleSitePhotoService $photoService): void
+    public function run(FileService $fileService): void
     {
         /** @var User $demo */
         $demo = User::query()->updateOrCreate(['email' => 'test@example.com'], [
@@ -50,7 +54,7 @@ final class Seeder004DemoPages extends Seeder
                 'type' => CoupleSiteType::Birthday,
                 'title' => '30 anos da Julia',
                 'people_names' => ['Julia'],
-                'main_date' => '2024-11-03',
+                'main_date' => '1995-11-03',
                 'message' => 'Trinta anos para celebrar, registrar e guardar em um lugar bonito.',
                 'music_url' => 'https://example.com/musica-aniversario',
             ],
@@ -76,20 +80,56 @@ final class Seeder004DemoPages extends Seeder
                     'main_date' => $page['main_date'],
                     'message' => $page['message'],
                     'status' => CoupleSiteStatus::Active,
-                    'public_url' => url('/p/'.$page['slug']),
                     'published_at' => now(),
                     'music_url' => $page['music_url'],
                 ]
             );
 
-            $this->seedPhotos($photoService, $site, $page['slug']);
+            $this->seedPhotos($fileService, $demo, $site, $page['slug']);
         }
     }
 
-    private function seedPhotos(CoupleSitePhotoService $photoService, CoupleSite $site, string $slug): void
+    private function seedPhotos(FileService $fileService, User $owner, CoupleSite $site, string $slug): void
     {
-        $photoService->store($site, UploadedFile::fake()->image($slug.'-cover.jpg', 1400, 900), 0, true);
-        $photoService->store($site, UploadedFile::fake()->image($slug.'-01.jpg', 1200, 800), 1, false);
-        $photoService->store($site, UploadedFile::fake()->image($slug.'-02.jpg', 1200, 800), 2, false);
+        if ($site->photos()->exists()) {
+            return;
+        }
+
+        try {
+            foreach ([0, 1, 2] as $index) {
+                $fileService->upload(
+                    $this->fixture($site->type, $index),
+                    $owner->id,
+                    $site,
+                    File::COLLECTION_GALLERY,
+                    $index,
+                    $index === 0,
+                );
+            }
+        } catch (Throwable $throwable) {
+            Log::channel('daily')->warning('[WARN] seed sem fotos: storage indisponível', [
+                'message' => $throwable->getMessage(),
+                'slug' => $slug,
+            ]);
+
+            $this->command->warn(sprintf('Sem storage: página "%s" foi criada sem fotos.', $slug));
+        }
+    }
+
+    /**
+     * Fixtures do Unsplash (licença livre) versionadas em database/seeders/fixtures.
+     * Copiamos para um temporário porque UploadedFile move o arquivo de origem.
+     */
+    private function fixture(CoupleSiteType $type, int $index): UploadedFile
+    {
+        $name = sprintf('%s-%d.jpg', $type->value, $index + 1);
+        $source = database_path('seeders/fixtures/'.$name);
+
+        throw_unless(is_file($source), RuntimeException::class, 'Fixture ausente: '.$name);
+
+        $temporary = tempnam(sys_get_temp_dir(), 'seed').'.jpg';
+        copy($source, $temporary);
+
+        return new UploadedFile($temporary, $name, 'image/jpeg', null, true);
     }
 }

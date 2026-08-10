@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace App\Livewire\Payments;
 
-use App\DTOs\Payments\CreatePaymentData;
 use App\Enums\CoupleSiteStatus;
 use App\Models\CoupleSite;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\User;
+use App\Services\Payments\DTOs\CreatePaymentData;
 use App\Services\Payments\PaymentService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -66,17 +68,43 @@ final class Checkout extends Component
             'save_payment_details' => ['boolean'],
         ]);
 
-        $this->createdPayment = $paymentService->createPayment(new CreatePaymentData(
-            buyer: $user,
-            site: $this->site,
-            plan: $this->plan,
-            buyerName: (string) $validated['buyer_name'],
-            buyerEmail: (string) $validated['buyer_email'],
-            paymentMethod: (string) $validated['payment_method'],
-            savePaymentDetails: (bool) $validated['save_payment_details'],
-        ));
+        if (! $this->plan->isSynced()) {
+            $this->addError('payment', 'Este plano ainda não está disponível para pagamento. Escolha outro plano ou tente novamente em instantes.');
 
-        $this->site->update(['status' => CoupleSiteStatus::PendingPayment]);
+            return null;
+        }
+
+        try {
+            $this->createdPayment = DB::transaction(function () use ($paymentService, $user, $validated): Payment {
+                $payment = $paymentService->createPayment(new CreatePaymentData(
+                    buyer: $user,
+                    site: $this->site,
+                    plan: $this->plan,
+                    buyerName: (string) $validated['buyer_name'],
+                    buyerEmail: (string) $validated['buyer_email'],
+                    paymentMethod: (string) $validated['payment_method'],
+                    savePaymentDetails: (bool) $validated['save_payment_details'],
+                ));
+
+                $this->site->update(['status' => CoupleSiteStatus::PendingPayment]);
+
+                return $payment;
+            });
+        } catch (Throwable $throwable) {
+            Log::channel('daily')->error('[ERRO] falha ao criar o checkout de pagamento', [
+                'exception' => $throwable,
+                'message' => $throwable->getMessage(),
+                'file' => $throwable->getFile(),
+                'line' => $throwable->getLine(),
+                'site_id' => $this->site->id,
+                'plan_id' => $this->plan->id,
+                'user_id' => $user->id,
+            ]);
+
+            $this->addError('payment', 'Não foi possível iniciar o pagamento agora. Tente novamente em alguns instantes.');
+
+            return null;
+        }
 
         session()->flash('status', 'Checkout Abacate Pay criado. Conclua o pagamento para publicar sua página automaticamente.');
 
