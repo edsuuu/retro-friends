@@ -9,7 +9,7 @@
                 Crie uma experiência emocional com fotos, textos, datas importantes, contador de tempo, tema visual e QR Code para casais, amizades, aniversários e retrospectivas.
             </p>
             <div class="flex flex-col gap-gutter sm:flex-row">
-                <x-ui.button href="{{ route('pages.create') }}">Criar minha página</x-ui.button>
+                <x-ui.button href="{{ route('dashboard') }}">Criar minha página</x-ui.button>
                 <x-ui.button variant="secondary" href="#exemplos">Ver exemplos</x-ui.button>
             </div>
 
@@ -116,7 +116,7 @@
             <div class="rounded-2xl bg-primary-container p-12 text-center md:p-20">
                 <h2 class="mb-6 font-display-lg text-display-lg-mobile text-on-primary-container md:text-display-lg">Crie uma lembrança pronta para emocionar</h2>
                 <p class="mx-auto mb-10 max-w-2xl font-body-lg text-body-lg text-on-primary-fixed-variant">Uma página personalizada leva poucos minutos para montar e pode virar presente, surpresa ou retrospectiva do ano.</p>
-                <x-ui.button href="{{ route('pages.create') }}">Criar minha página agora</x-ui.button>
+                <x-ui.button href="{{ route('dashboard') }}">Criar minha página agora</x-ui.button>
             </div>
         </section>
     </main>

@@ -23,7 +23,7 @@
         @endforeach
     </ul>
 
-    <x-ui.button class="mt-auto w-full" href="{{ route('pages.create') }}">
+    <x-ui.button class="mt-auto w-full" href="{{ route('dashboard') }}">
         Escolher plano
     </x-ui.button>
 </article>
