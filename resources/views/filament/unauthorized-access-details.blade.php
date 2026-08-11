@@ -1,30 +1,8 @@
-@php
-    /** @var \App\Models\UnauthorizedAccessLog $record */
-    $rows = [
-        'Data' => $record->created_at?->format('d/m/Y H:i:s'),
-        'IP' => $record->ip,
-        'Usuário' => $record->user?->email ?? 'Anônimo',
-        'Método' => $record->method,
-        'Status' => $record->status_code,
-        'Motivo' => $record->reason,
-        'URL' => $record->url,
-        'Rota nomeada' => $record->route_name,
-        'Referer' => $record->referer,
-        'Navegador' => $record->browser,
-        'Plataforma' => $record->platform,
-        'Dispositivo' => $record->device,
-        'Bot' => $record->is_bot ? 'Sim' : 'Não',
-        'País' => $record->country,
-        'User Agent' => $record->user_agent,
-        'Session ID' => $record->session_id,
-    ];
-@endphp
-
 <div class="space-y-4">
     <div class="overflow-hidden rounded-lg border border-gray-200 dark:border-white/10">
         <table class="w-full text-sm">
             <tbody class="divide-y divide-gray-200 dark:divide-white/10">
-                @foreach ($rows as $label => $value)
+                @foreach ($record->detailRows() as $label => $value)
                     <tr>
                         <td class="bg-gray-50 px-3 py-2 font-medium text-gray-700 dark:bg-white/5 dark:text-gray-300" style="width:30%">{{ $label }}</td>
                         <td class="px-3 py-2 text-gray-900 break-all dark:text-gray-100">{{ $value ?: '-' }}</td>

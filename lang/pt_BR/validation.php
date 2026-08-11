@@ -179,6 +179,9 @@ return [
         'attribute-name' => [
             'rule-name' => 'custom-message',
         ],
+        'name' => [
+            'regex' => 'Informe nome e sobrenome.',
+        ],
     ],
 
     /*

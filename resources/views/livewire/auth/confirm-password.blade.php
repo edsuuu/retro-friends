@@ -22,7 +22,7 @@
         />
 
         <div class="flex justify-end pt-2">
-            <x-ui.button type="submit" class="w-full">
+            <x-ui.button type="submit" target="confirmPassword" class="w-full">
                 {{ __('Confirmar') }}
             </x-ui.button>
         </div>

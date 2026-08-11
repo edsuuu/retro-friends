@@ -21,7 +21,7 @@
         </section>
     @endunless
 
-    <div class="grid gap-gutter md:grid-cols-12 {{ $site->isPubliclyVisible() ? '' : 'pointer-events-none opacity-50' }}">
+    <div @class(['grid gap-gutter md:grid-cols-12', 'pointer-events-none opacity-50' => ! ($site->isPubliclyVisible())])>
         <section class="space-y-gutter md:col-span-7">
             <div class="keepsake-card flex flex-col items-center gap-gutter rounded-xl p-8 md:flex-row" x-data="{ qrOpen: false }">
                 @if($site->isPubliclyVisible())
@@ -69,7 +69,7 @@
             <div class="keepsake-card rounded-xl p-8">
                 <h2 class="mb-4 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Link público</h2>
                 <div class="flex flex-col gap-base sm:flex-row" x-data="{ copied: false }">
-                    <input readonly value="{{ $site->isPubliclyVisible() ? $site->publicLink() : 'Link liberado após pagamento aprovado' }}" class="eternize-input flex-1">
+                    <input readonly value="{{ $site->isPubliclyVisible() ? $site->publicLink() : 'Link liberado após pagamento aprovado' }}" class="retro-input retro-locked flex-1">
                     @if($site->isPubliclyVisible())
                         <button
                             @click="

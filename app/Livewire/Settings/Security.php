@@ -255,14 +255,6 @@ final class Security extends Component
     }
 
     /**
-     * Get the view / contents that represent the component.
-     */
-    public function render(): View
-    {
-        return view('livewire.settings.security');
-    }
-
-    /**
      * Load the two-factor authentication setup data for the user.
      */
     private function loadSetupData(): void
@@ -279,5 +271,13 @@ final class Security extends Component
 
             $this->reset('qrCodeSvg', 'manualSetupKey');
         }
+    }
+
+    /**
+     * Get the view / contents that represent the component.
+     */
+    public function render(): View
+    {
+        return view('livewire.settings.security');
     }
 }

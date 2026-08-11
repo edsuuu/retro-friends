@@ -9,20 +9,20 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 use Override;
+
+#[Fillable(['ip', 'reason', 'blocked_by_user_id', 'expires_at'])]
 
 /**
  * @property int $id
  * @property string $ip
  * @property string|null $reason
  * @property int|null $blocked_by_user_id
- * @property Carbon|null $expires_at
- * @property Carbon $created_at
- * @property Carbon $updated_at
+ * @property \Illuminate\Support\Carbon|null $expires_at
+ * @property \Illuminate\Support\Carbon $created_at
+ * @property \Illuminate\Support\Carbon $updated_at
  * @property-read User|null $blockedBy
  */
-#[Fillable(['ip', 'reason', 'blocked_by_user_id', 'expires_at'])]
 final class BlockedIp extends Model
 {
     /** @use HasFactory<BlockedIpFactory> */
@@ -36,7 +36,7 @@ final class BlockedIp extends Model
 
     public function isActive(): bool
     {
-        if ($this->expires_at === null) {
+        if (is_null($this->expires_at)) {
             return true;
         }
 

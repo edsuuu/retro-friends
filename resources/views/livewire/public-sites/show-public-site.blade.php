@@ -1,1 +1,1 @@
-@include($site->type->publicTemplate(), ['site' => $site])
+<x-public.template-preview :site="$site" />

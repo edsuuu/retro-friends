@@ -13,9 +13,9 @@
                 Detectamos que sua conta foi bloqueada e o acesso ao sistema não está mais disponível.
             </p>
 
-            @if (! empty($reason))
+            @if (! empty(session('blocked_reason')))
                 <p class="mb-2 font-body-md text-body-md text-on-surface-variant">
-                    <strong>Motivo:</strong> {{ $reason }}
+                    <strong>Motivo:</strong> {{ session('blocked_reason') }}
                 </p>
             @endif
 

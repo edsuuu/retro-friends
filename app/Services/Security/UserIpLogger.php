@@ -26,7 +26,7 @@ final readonly class UserIpLogger
 
         if ($existing instanceof UserIpLog) {
             $existing->forceFill([
-                'user_agent' => $userAgent !== null ? mb_substr($userAgent, 0, 1024) : $existing->user_agent,
+                'user_agent' => is_null($userAgent) ? $existing->user_agent : mb_substr($userAgent, 0, 1024),
                 'browser' => $parsed['browser'] ?? $existing->browser,
                 'platform' => $parsed['platform'] ?? $existing->platform,
                 'device' => $parsed['device'] ?? $existing->device,
@@ -43,7 +43,7 @@ final readonly class UserIpLogger
         return UserIpLog::query()->create([
             'user_id' => $user->id,
             'ip' => $ip,
-            'user_agent' => $userAgent !== null ? mb_substr($userAgent, 0, 1024) : null,
+            'user_agent' => is_null($userAgent) ? null : mb_substr($userAgent, 0, 1024),
             'browser' => $parsed['browser'],
             'platform' => $parsed['platform'],
             'device' => $parsed['device'],

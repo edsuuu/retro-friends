@@ -46,6 +46,14 @@ final class User extends Authenticatable implements Auditable, FilamentUser
             ->implode('');
     }
 
+    public function shortName(): string
+    {
+        return Str::of($this->name)
+            ->explode(' ')
+            ->take(2)
+            ->implode(' ');
+    }
+
     /**
      * @return HasMany<CoupleSite, $this>
      */
@@ -85,7 +93,7 @@ final class User extends Authenticatable implements Auditable, FilamentUser
 
     public function isBlocked(): bool
     {
-        return $this->blocked_at !== null;
+        return ! is_null($this->blocked_at);
     }
 
     /**

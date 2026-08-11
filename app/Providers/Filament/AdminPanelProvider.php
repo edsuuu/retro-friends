@@ -29,7 +29,7 @@ final class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('Eternize Admin')
+            ->brandName('Retro Friends Admin')
             ->colors([
                 'primary' => '#795649',
             ])

@@ -23,7 +23,7 @@
         />
 
         <div class="flex items-center justify-end pt-2">
-            <x-ui.button type="submit" class="w-full">
+            <x-ui.button type="submit" target="sendPasswordResetLink" class="w-full">
                 {{ __('Enviar link de recuperação') }}
             </x-ui.button>
         </div>

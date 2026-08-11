@@ -13,6 +13,7 @@
                     document.documentElement.classList.toggle('dark', useDark);
                     document.documentElement.dataset.theme = useDark ? 'dark' : 'light';
                     localStorage.setItem('flux.appearance', useDark ? 'dark' : 'light');
+                    document.documentElement.classList.toggle('sidebar-hidden', localStorage.getItem('sidebar') === 'hidden');
                 } catch (e) {
                     document.documentElement.classList.remove('dark');
                     document.documentElement.dataset.theme = 'light';
@@ -39,11 +40,22 @@
 
         @livewireStyles
     </head>
-    <body class="flex min-h-screen flex-col bg-background text-on-background {{ $layout === 'auth' ? 'overflow-hidden' : '' }}">
+    <body @class(['flex min-h-screen flex-col bg-background text-on-background', 'overflow-hidden' => $layout === 'auth'])>
         @if($layout === 'sidebar')
             <x-sidebar />
         @elseif($layout === 'client')
-            <x-client.sidebar />
+            <div class="sidebar-panel">
+                <x-client.sidebar />
+            </div>
+
+            <button
+                type="button"
+                onclick="document.documentElement.classList.toggle('sidebar-hidden'); localStorage.setItem('sidebar', document.documentElement.classList.contains('sidebar-hidden') ? 'hidden' : 'shown')"
+                class="sidebar-toggle z-40 hidden h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-primary md:inline-flex"
+                aria-label="Mostrar ou ocultar o menu"
+            >
+                <span class="material-symbols-outlined">menu</span>
+            </button>
         @elseif(in_array($layout, ['navbar', 'checkout'], true))
             <x-ui.navbar :context="$layout" />
         @elseif($layout === 'public')
@@ -56,7 +68,7 @@
                 {{ $slot }}
             </div>
         @else
-            <div class="min-w-0 flex-1 {{ in_array($layout, ['client', 'sidebar'], true) ? 'md:ml-64' : '' }} {{ $layout === 'client' ? 'pt-14 md:pt-0' : '' }}">
+            <div @class(['min-w-0 flex-1 transition-[margin] duration-300', 'md:ml-64' => $layout === 'sidebar', 'app-content pt-14 md:pt-0' => $layout === 'client'])>
                 {{ $slot }}
             </div>
         @endif

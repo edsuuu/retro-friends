@@ -7,18 +7,14 @@
     'optional'   => false,
     'help_text'  => null,
     'error'      => null,
+    'live'       => false,
+    'value'      => null,
     'datepicker' => false,
 ])
 
-@php
-    $fieldName  = $wire ?? $attributes->get('id');
-    $fieldError = $error ?? ($errors->has($fieldName) ? $errors->first($fieldName) : null);
-    $extraClass = $attributes->get('class', '');
-@endphp
-
 <div @if($type === 'password') x-data="{ visible: false }" @endif>
     @if($label)
-        <label for="{{ $attributes->get('id') }}" class="eternize-label">
+        <label for="{{ $attributes->get('id') }}" class="retro-label">
             {{ $label }}
             @if($required)
                 <span class="text-error">*</span>
@@ -28,19 +24,27 @@
         </label>
     @endif
 
-    <div class="relative">
+    <div class="retro-field">
         <input
             id="{{ $attributes->get('id') }}"
             type="{{ $type }}"
             @if($type === 'password')
                 x-bind:type="visible ? 'text' : 'password'"
             @endif
-            @if($wire) wire:model="{{ $wire }}" @endif
+            @if ($wire) wire:model{{ $live ? '.live.debounce.400ms' : '' }}="{{ $wire }}" @endif
             @if($datepicker) x-datepicker @endif
             @if($required && !$datepicker) required @endif
             placeholder="{{ $placeholder }}"
+            value="{{ $value ?? (isset(${$wire}) ? ${$wire} : '') }}"
+            @if ($attributes->get('readonly') || $attributes->get('disabled')) tabindex="-1" @endif
+            aria-invalid="{{ filled($error) || $errors->has($wire ?? (string) $attributes->get('id')) ? 'true' : 'false' }}"
             {{ $attributes->except(['id', 'required', 'optional', 'class']) }}
-            class="eternize-input {{ $type === 'password' ? 'pr-12' : '' }} {{ $extraClass }}"
+            @class([
+                'retro-input',
+                'pr-12' => $type === 'password',
+                'retro-locked' => $attributes->get('readonly') || $attributes->get('disabled'),
+                $attributes->get('class', ''),
+            ])
         >
 
         @if($type === 'password')
@@ -59,7 +63,11 @@
         <p class="mt-2 text-sm text-on-surface-variant">{{ $help_text }}</p>
     @endif
 
-    @if($fieldError)
-        <p class="mt-2 text-sm text-error">{{ $fieldError }}</p>
+    @if ($error)
+        <p class="mt-2 text-sm text-error">{{ $error }}</p>
+    @else
+        @error($wire ?? $attributes->get('id'))
+            <p class="mt-2 text-sm text-error">{{ $message }}</p>
+        @enderror
     @endif
 </div>

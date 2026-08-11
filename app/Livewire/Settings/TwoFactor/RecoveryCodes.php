@@ -41,14 +41,6 @@ final class RecoveryCodes extends Component
     }
 
     /**
-     * Get the view / contents that represent the component.
-     */
-    public function render(): View
-    {
-        return view('livewire.settings.two-factor.recovery-codes');
-    }
-
-    /**
      * Load the recovery codes for the user.
      */
     private function loadRecoveryCodes(): void
@@ -59,7 +51,7 @@ final class RecoveryCodes extends Component
         if ($user->hasEnabledTwoFactorAuthentication() && $user->two_factor_recovery_codes) {
             try {
                 $decrypted = decrypt($user->two_factor_recovery_codes);
-                $codes = is_string($decrypted) ? json_decode($decrypted, true) : [];
+                $codes = is_string($decrypted) ? json_decode($decrypted, true, 512, JSON_THROW_ON_ERROR) : [];
                 $this->recoveryCodes = is_array($codes) ? array_values(array_filter($codes, is_string(...))) : [];
             } catch (Exception) {
                 $this->addError('recoveryCodes', 'Failed to load recovery codes');
@@ -67,5 +59,13 @@ final class RecoveryCodes extends Component
                 $this->recoveryCodes = [];
             }
         }
+    }
+
+    /**
+     * Get the view / contents that represent the component.
+     */
+    public function render(): View
+    {
+        return view('livewire.settings.two-factor.recovery-codes');
     }
 }

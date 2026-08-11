@@ -9,37 +9,15 @@ use App\Enums\CoupleSiteType;
 use App\Models\Concerns\HasEncryptedRouteKey;
 use Database\Factories\CoupleSiteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Override;
 
-/**
- * @property int $id
- * @property int $user_id
- * @property int|null $plan_id
- * @property CoupleSiteType $type
- * @property string $title
- * @property array<int, string>|null $people_names
- * @property Carbon|null $main_date
- * @property string|null $message
- * @property string $slug
- * @property CoupleSiteStatus $status
- * @property string|null $public_url
- * @property string|null $music_url
- * @property Carbon|null $published_at
- * @property Carbon|null $expires_at
- * @property-read User $user
- * @property-read Plan|null $plan
- * @property-read Collection<int, CoupleSitePhoto> $photos
- * @property-read CoupleSitePhoto|null $coverPhoto
- */
 #[Fillable([
     'user_id',
     'plan_id',
@@ -48,6 +26,7 @@ use Override;
     'people_names',
     'main_date',
     'message',
+    'content',
     'slug',
     'status',
     'public_url',
@@ -55,12 +34,56 @@ use Override;
     'published_at',
     'expires_at',
 ])]
+
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property int|null $plan_id
+ * @property CoupleSiteType $type
+ * @property string $title
+ * @property array<int, string>|null $people_names
+ * @property \Illuminate\Support\Carbon|null $main_date
+ * @property string|null $message
+ * @property array<string, mixed>|null $content
+ * @property string $slug
+ * @property CoupleSiteStatus $status
+ * @property string|null $public_url
+ * @property string|null $music_url
+ * @property \Illuminate\Support\Carbon|null $published_at
+ * @property \Illuminate\Support\Carbon|null $expires_at
+ * @property-read User $user
+ * @property-read Plan|null $plan
+ * @property-read Collection<int, CoupleSitePhoto> $photos
+ * @property-read CoupleSitePhoto|null $coverPhoto
+ */
 final class CoupleSite extends Model
 {
     use HasEncryptedRouteKey;
 
     /** @use HasFactory<CoupleSiteFactory> */
     use HasFactory;
+
+    /** @var array<int, string> */
+    public const array PHOTO_POSITIONS = [
+        'left top', 'center top', 'right top',
+        'left center', 'center', 'right center',
+        'left bottom', 'center bottom', 'right bottom',
+    ];
+
+    /**
+     * Vaga esvaziada de propósito: fica em branco esperando o "+" em vez de puxar
+     * outra foto do acervo para o lugar.
+     */
+    public const string EMPTY_SLOT = 'vazio';
+
+    /**
+     * Chave sem ponto: o Livewire trata ponto como caminho aninhado e remonta o array
+     * na volta, derrubando as chaves planas. O formato antigo continua sendo lido.
+     */
+    public static function contentKey(string $key): string
+    {
+        return str_replace('.', '__', $key);
+    }
 
     /**
      * @return BelongsTo<User, $this>
@@ -115,34 +138,290 @@ final class CoupleSite extends Model
         return $this->public_url ?: url('/p/'.$this->slug);
     }
 
+    /**
+     * Aceita "tipo.modelo" e também o formato antigo só com o modelo — nesse caso procura
+     * em todos os tipos, senão um modelo de outro tipo cairia calado no padrão.
+     */
+    public function templateComponent(): string
+    {
+        $chosen = $this->text('template', 'classico');
+        $fallback = 'public.templates.'.$this->type->value.'.classico';
+
+        $candidates = str_contains($chosen, '.')
+            ? [$chosen]
+            : array_map(fn (string $type): string => $type.'.'.$chosen, array_keys((array) config('public_site.templates')));
+
+        if (! str_contains($chosen, '.')) {
+            array_unshift($candidates, $this->type->value.'.'.$chosen);
+        }
+
+        foreach ($candidates as $candidate) {
+            if (view()->exists('components.public.templates.'.$candidate)) {
+                return 'public.templates.'.$candidate;
+            }
+        }
+
+        return $fallback;
+    }
+
+    /**
+     * Texto padrão do tipo da página: amizade não fala como casal, aniversário não fala como retrospectiva.
+     */
+    public function typeCopy(string $key, string $fallback = ''): string
+    {
+        $value = config('public_site.copy.'.$this->type->value.'.'.$key);
+
+        return is_string($value) ? $value : $fallback;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function typePhotos(): array
+    {
+        /** @var array<int, string> $photos */
+        $photos = config('public_site.copy.'.$this->type->value.'.photos', []);
+
+        return $photos;
+    }
+
+    /**
+     * @return array<int, array<string, string>>
+     */
+    public function timelineItems(): array
+    {
+        $stored = ($this->content ?? [])['timeline_items'] ?? null;
+
+        /** @var array<int, array<string, string>> $items */
+        $items = is_array($stored) && ! empty($stored) ? $stored : config('public_site.copy.'.$this->type->value.'.timeline', []);
+
+        foreach ($items as $index => $item) {
+            $items[$index] = [
+                'date' => $this->text('timeline.'.$index.'.date', (string) ($item['date'] ?? '')),
+                'title' => $this->text('timeline.'.$index.'.title', (string) ($item['title'] ?? '')),
+                'body' => $this->text('timeline.'.$index.'.body', (string) ($item['body'] ?? '')),
+                'icon' => (string) ($item['icon'] ?? 'favorite'),
+            ];
+        }
+
+        // Cada capítulo tem a sua foto, então o teto é o mesmo do plano.
+        $limit = $this->plan?->photoLimit();
+
+        return is_null($limit) ? $items : array_slice($items, 0, max($limit, 1));
+    }
+
+    /**
+     * Cheio no teto do plano: o botão de adicionar capítulo nem aparece.
+     */
+    public function canAddTimelineItem(): bool
+    {
+        $limit = $this->plan?->photoLimit();
+
+        return is_null($limit) || count($this->timelineItems()) < $limit;
+    }
+
+    /**
+     * Cada seção escolhe as próprias fotos do acervo; sem escolha, cai na ordem de envio.
+     * Vaga sem foto volta com url vazia — quem exibe decide se vira "+" ou some.
+     *
+     * @return array<int, array{id: int|null, url: string, caption: string, slot: int}>
+     */
+    public function sectionPhotos(string $section, int $limit): array
+    {
+        $photos = [];
+
+        for ($index = 0; $index < $limit; $index++) {
+            $photo = $this->sectionPhoto($section, $index);
+
+            if ($photo instanceof CoupleSitePhoto) {
+                $photos[] = ['id' => $photo->id, 'url' => $photo->url(), 'caption' => $photo->caption ?: $this->title, 'slot' => $index];
+
+                continue;
+            }
+
+            if ($this->photos->isEmpty() && ! $this->slotCleared($section, $index)) {
+                $fallbacks = $this->typePhotos();
+                $photos[] = ['id' => null, 'url' => $fallbacks[$index % count($fallbacks)], 'caption' => $this->typeCopy('gallery_title'), 'slot' => $index];
+
+                continue;
+            }
+
+            $photos[] = ['id' => null, 'url' => '', 'caption' => '', 'slot' => $index];
+        }
+
+        return $photos;
+    }
+
+    /**
+     * Vagas da galeria já prontas para exibir: no editor as vazias viram o "+", e na
+     * página publicada elas somem para não abrir buraco no mosaico.
+     *
+     * @return array<int, array{id: int|null, url: string, caption: string, slot: int}>
+     */
+    public function galleryTiles(int $limit, bool $editable): array
+    {
+        $tiles = $this->sectionPhotos('gallery', $this->gallerySlots($limit));
+
+        if ($editable) {
+            return $tiles;
+        }
+
+        return array_values(array_filter($tiles, fn (array $tile): bool => $tile['url'] !== ''));
+    }
+
+    public function slotCleared(string $section, int $index): bool
+    {
+        return $this->text('photos.'.$section.'.'.$index, '') === self::EMPTY_SLOT;
+    }
+
+    public function sectionPhotoUrl(string $section, int $index): string
+    {
+        $photo = $this->sectionPhoto($section, $index);
+
+        if ($photo instanceof CoupleSitePhoto) {
+            return $photo->url();
+        }
+
+        $fallbacks = $this->typePhotos();
+
+        return $fallbacks[$index % count($fallbacks)];
+    }
+
+    /**
+     * Onde a foto deve ficar ancorada no recorte — evita cortar o rosto nas divs menores.
+     */
+    public function sectionPhotoPosition(string $section, int $index): string
+    {
+        $value = $this->text('photos.'.$section.'.'.$index.'.pos', 'center');
+
+        return in_array($value, self::PHOTO_POSITIONS, true) ? $value : 'center';
+    }
+
+    public function sectionPhotoId(string $section, int $index): ?int
+    {
+        return $this->sectionPhoto($section, $index)?->id;
+    }
+
+    /**
+     * @return array<int, array{id: int|null, url: string, caption: string, slot: int}>
+     */
+    public function galleryPhotos(int $limit): array
+    {
+        return $this->sectionPhotos('gallery', $this->gallerySlots($limit));
+    }
+
+    /**
+     * Quem manda no número de posições é o plano: quem paga por 15 fotos precisa ver as 15
+     * vagas para preencher. O número que o template passa é só o padrão de quem ainda não
+     * escolheu plano.
+     */
+    public function gallerySlots(int $limit): int
+    {
+        $doPlano = $this->plan?->photoLimit();
+
+        return is_null($doPlano) ? $limit : max($doPlano, 1);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function galleryUrls(int $limit): array
+    {
+        return array_column($this->galleryTiles($limit, editable: false), 'url');
+    }
+
+    public function sectionHidden(string $section): bool
+    {
+        return $this->text('hide.'.$section, '') === '1';
+    }
+
+    public function timelinePhotoUrl(int $index): string
+    {
+        return $this->sectionPhotoUrl('timeline', $index);
+    }
+
+    public function text(string $key, string $default): string
+    {
+        $content = $this->content ?? [];
+        $value = $content[self::contentKey($key)] ?? $content[$key] ?? null;
+
+        return is_string($value) && mb_trim($value) !== '' ? $value : $default;
+    }
+
+    public function backgroundColor(): string
+    {
+        $value = $this->text('background_color', '');
+
+        return preg_match('/^#[0-9a-fA-F]{6}$/', $value) === 1 ? $value : '';
+    }
+
+    public function usesImageAsPageBackground(): bool
+    {
+        return (bool) (($this->content ?? [])['background_as_page'] ?? false);
+    }
+
+    public function peopleLabel(): string
+    {
+        $names = $this->people_names ?? [];
+
+        if (empty($names)) {
+            return (string) $this->title;
+        }
+
+        return implode(', ', $names);
+    }
+
+    public function peopleCount(): int
+    {
+        return count($this->people_names ?? []);
+    }
+
+    public function daysSinceMainDate(): int
+    {
+        if (is_null($this->main_date)) {
+            return 0;
+        }
+
+        return abs((int) $this->main_date->diffInDays(now()));
+    }
+
+    public function monthsSinceMainDate(): int
+    {
+        return (int) floor($this->daysSinceMainDate() / 30);
+    }
+
     public function isPubliclyVisible(): bool
     {
         return $this->status === CoupleSiteStatus::Active
-            && ($this->expires_at === null || $this->expires_at->isFuture());
+            && (is_null($this->expires_at) || $this->expires_at->isFuture());
     }
 
+    /**
+     * A capa é a imagem de fundo enviada para isso — nunca a primeira foto da galeria,
+     * senão mandar uma foto para a galeria repinta o topo da página.
+     */
     public function coverImageUrl(): string
     {
-        // Procurar em CoupleSitePhoto (tabela legada)
-        $cover = $this->coverPhoto ?: $this->photos->first();
-        if ($cover instanceof CoupleSitePhoto) {
-            return Storage::disk($cover->disk)->temporaryUrl(
-                $cover->path,
-                now()->addHours(24)
-            );
-        }
-
-        // Procurar em File (tabela nova polymorphic)
-        $backgroundFile = $this->files()
-            ->where('file_path', 'like', '%couple-sites/background%')
-            ->latest()
+        // Usa a relação já carregada: no site de prévia (não salvo) uma consulta voltaria vazia.
+        $backgroundFile = $this->files
+            ->filter(fn (File $file): bool => str_contains((string) $file->file_path, 'couple-sites/background'))
+            ->sortByDesc('id')
             ->first();
 
         if ($backgroundFile instanceof File) {
             return $backgroundFile->url();
         }
 
-        return 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=80';
+        if ($this->coverPhoto instanceof CoupleSitePhoto) {
+            return Storage::disk($this->coverPhoto->disk)->temporaryUrl(
+                $this->coverPhoto->path,
+                now()->addHours(24)
+            );
+        }
+
+        $fallbacks = $this->typePhotos();
+
+        return $fallbacks[0] ?? config()->string('public_site.placeholder_photo');
     }
 
     /**
@@ -155,9 +434,25 @@ final class CoupleSite extends Model
             'type' => CoupleSiteType::class,
             'status' => CoupleSiteStatus::class,
             'people_names' => 'array',
+            'content' => 'array',
             'main_date' => 'date',
             'published_at' => 'datetime',
             'expires_at' => 'datetime',
         ];
+    }
+
+    private function sectionPhoto(string $section, int $index): ?CoupleSitePhoto
+    {
+        $chosen = $this->text('photos.'.$section.'.'.$index, '');
+
+        if ($chosen === self::EMPTY_SLOT) {
+            return null;
+        }
+
+        if (is_numeric($chosen)) {
+            return $this->photos->firstWhere('id', (int) $chosen);
+        }
+
+        return $this->photos->get($index);
     }
 }

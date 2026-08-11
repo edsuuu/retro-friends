@@ -18,7 +18,7 @@ final class CoupleSiteExpirationService
 
     public function expireIfPastDue(CoupleSite $site): CoupleSite
     {
-        if ($site->expires_at !== null && $site->expires_at->isPast()) {
+        if (! is_null($site->expires_at) && $site->expires_at->isPast()) {
             return $this->expire($site);
         }
 
