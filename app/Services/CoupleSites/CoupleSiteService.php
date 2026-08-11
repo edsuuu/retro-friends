@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services\CoupleSites;
 
-use App\DTOs\CoupleSites\CreateCoupleSiteData;
-use App\DTOs\CoupleSites\UpdateCoupleSiteData;
 use App\Enums\CoupleSiteStatus;
 use App\Enums\CoupleSiteType;
 use App\Models\CoupleSite;
 use App\Models\User;
+use App\Services\CoupleSites\DTO\CreateCoupleSiteData;
+use App\Services\CoupleSites\DTO\UpdateCoupleSiteData;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
 
@@ -27,6 +27,7 @@ final class CoupleSiteService
             'slug' => $this->uniqueSlug($data->slug ?: $data->title),
             'status' => CoupleSiteStatus::Draft,
             'music_url' => $data->musicUrl,
+            'content' => $data->content,
         ]);
     }
 
@@ -39,18 +40,40 @@ final class CoupleSiteService
             'main_date' => $data->mainDate,
             'message' => $this->cleanMessage($data->message),
             'music_url' => $data->musicUrl,
-        ], static fn (CoupleSiteType|CarbonInterface|string|null $value): bool => $value !== null);
+        ], static fn (CoupleSiteType|CarbonInterface|string|null $value): bool => ! is_null($value));
 
-        if ($data->peopleNames !== null) {
+        if (! is_null($data->content)) {
+            $attributes['content'] = $data->content;
+        }
+
+        if (! is_null($data->peopleNames)) {
             $attributes['people_names'] = $this->cleanPeopleNames($data->peopleNames);
         }
 
-        if ($data->slug !== null && $data->slug !== $site->slug) {
+        if (! is_null($data->slug) && $data->slug !== $site->slug) {
             $attributes['slug'] = $this->uniqueSlug($data->slug, $site);
             $attributes['public_url'] = url('/p/'.$attributes['slug']);
         }
 
         $site->update($attributes);
+
+        return $site->refresh();
+    }
+
+    /**
+     * Troca só o endereço, sem passar pelo DTO inteiro do editor — o checkout mexe nisso e
+     * mais nada. O public_url acompanha, senão o link salvo aponta para o slug antigo.
+     */
+    public function updateSlug(CoupleSite $site, string $slug): CoupleSite
+    {
+        $updated = $this->uniqueSlug($slug, $site);
+
+        if ($updated !== $site->slug) {
+            $site->update([
+                'slug' => $updated,
+                'public_url' => url('/p/'.$updated),
+            ]);
+        }
 
         return $site->refresh();
     }
@@ -64,7 +87,7 @@ final class CoupleSiteService
 
         while (CoupleSite::query()
             ->where('slug', $slug)
-            ->when($ignoreKey !== null, fn ($query) => $query->whereKeyNot($ignoreKey))
+            ->unless(is_null($ignoreKey), fn ($query) => $query->whereKeyNot($ignoreKey))
             ->exists()
         ) {
             $slug = $base.'-'.$count;
@@ -88,6 +111,6 @@ final class CoupleSiteService
 
     private function cleanMessage(?string $message): ?string
     {
-        return $message === null ? null : mb_trim($message);
+        return is_null($message) ? null : mb_trim($message);
     }
 }

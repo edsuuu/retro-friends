@@ -25,6 +25,9 @@ final class ResetUserPasswordService implements ResetsUserPasswords
 
         $user->forceFill([
             'password' => Hash::make($input['password']),
+            // Depois do "esqueci minha senha" o usuário passa a saber a senha, mesmo que a
+            // conta tenha nascido pelo Google.
+            'password_set_manually' => true,
         ])->save();
     }
 }

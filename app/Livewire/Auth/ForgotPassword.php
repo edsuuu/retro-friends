@@ -20,7 +20,7 @@ final class ForgotPassword extends Component
     public function sendPasswordResetLink(): void
     {
         $this->validate([
-            'email' => ['required', 'string', 'email'],
+            'email' => ['required', 'string', 'email:rfc'.(app()->runningUnitTests() ? '' : ',dns')],
         ]);
 
         $status = Password::broker()->sendResetLink(

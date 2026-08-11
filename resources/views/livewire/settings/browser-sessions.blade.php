@@ -73,7 +73,7 @@
                     type="submit"
                     variant="danger"
                     wire:confirm="{{ __('Revogar todas as outras sessões da sua conta?') }}"
-                    wire:loading.attr="disabled"
+                    target="logoutOtherBrowserSessions"
                 >
                     {{ __('Revogar outras sessões') }}
                 </x-ui.button>

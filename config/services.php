@@ -43,6 +43,16 @@ return [
         'webhook_secret' => env('ABACATEPAY_WEBHOOK_SECRET'),
         'webhook_public_key' => env('ABACATEPAY_WEBHOOK_PUBLIC_KEY'),
         'expires_in' => (int) env('ABACATEPAY_EXPIRES_IN', 3600),
+
+        /**
+         * Ids dos produtos já cadastrados na AbacatePay. Preenchidos aqui, o seeder grava
+         * direto no plano e o PlanObserver não cria nem apaga nada no gateway.
+         */
+        'products' => [
+            'essential' => env('ABACATEPAY_PRODUCT_ESSENTIAL'),
+            'complete' => env('ABACATEPAY_PRODUCT_COMPLETE'),
+            'premium' => env('ABACATEPAY_PRODUCT_PREMIUM'),
+        ],
         'max_installments' => (int) env('ABACATEPAY_MAX_INSTALLMENTS', 6),
     ],
 

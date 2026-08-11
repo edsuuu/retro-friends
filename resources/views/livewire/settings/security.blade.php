@@ -6,20 +6,7 @@
 
     <div class="flex items-start max-md:flex-col gap-10">
         <aside class="w-full md:w-[240px]">
-            <nav class="space-y-2">
-                <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('profile.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
-                    <span class="material-symbols-outlined">person</span>
-                    {{ __('Perfil') }}
-                </a>
-                <a href="{{ route('security.edit') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('security.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
-                    <span class="material-symbols-outlined">lock</span>
-                    {{ __('Segurança') }}
-                </a>
-                <a href="{{ route('appearance.edit') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('appearance.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
-                    <span class="material-symbols-outlined">palette</span>
-                    {{ __('Aparência') }}
-                </a>
-            </nav>
+            <x-settings.nav />
         </aside>
 
         <section class="flex-1 max-w-2xl space-y-12">
@@ -59,7 +46,7 @@
                     />
 
                     <div class="flex items-center gap-4 pt-4">
-                        <x-ui.button type="submit">{{ __('Salvar senha') }}</x-ui.button>
+                        <x-ui.button type="submit" target="updatePassword">{{ __('Salvar senha') }}</x-ui.button>
                         
                         <x-ui.action-message on="password-updated">
                             {{ __('Senha atualizada.') }}

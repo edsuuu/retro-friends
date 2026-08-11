@@ -1,9 +1,9 @@
-<x-layout title="Eternize" layout="navbar">
+<x-layout title="Retro Friends" layout="navbar">
     <main>
-        <section class="eternize-container flex flex-col items-center py-section-gap text-center">
+        <section class="retro-container flex flex-col items-center py-section-gap text-center">
             <span class="mb-6 block font-label-md text-label-md uppercase tracking-wider text-primary">Páginas personalizadas para histórias reais</span>
             <h1 class="mb-8 max-w-4xl font-display-lg text-display-lg-mobile text-on-surface md:text-display-lg">
-                Eternize momentos especiais em uma página pública, linda e fácil de compartilhar
+                Guarde momentos especiais em uma página pública, linda e fácil de compartilhar
             </h1>
             <p class="mb-12 max-w-2xl font-body-lg text-body-lg text-on-surface-variant">
                 Crie uma experiência emocional com fotos, textos, datas importantes, contador de tempo, tema visual e QR Code para casais, amizades, aniversários e retrospectivas.
@@ -36,9 +36,9 @@
         </section>
 
         <section class="bg-surface-container-low py-section-gap">
-            <div class="eternize-container">
+            <div class="retro-container">
                 <div class="mb-16 text-center">
-                    <h2 class="eternize-section-title mb-4">Como funciona</h2>
+                    <h2 class="retro-section-title mb-4">Como funciona</h2>
                     <p class="font-body-md text-body-md text-on-surface-variant">Três passos simples para publicar uma memória premium.</p>
                 </div>
                 <div class="grid gap-gutter md:grid-cols-3">
@@ -59,16 +59,22 @@
             </div>
         </section>
 
-        <section id="exemplos" class="eternize-container py-section-gap">
+        <section id="exemplos" class="retro-container py-section-gap">
             <div class="mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
                 <div>
-                    <h2 class="eternize-section-title mb-4">Exemplos de uso</h2>
+                    <h2 class="retro-section-title mb-4">Exemplos de uso</h2>
                     <p class="max-w-xl font-body-md text-body-md text-on-surface-variant">Um produto flexível para ocasiões do ano todo.</p>
                 </div>
             </div>
             <div class="grid auto-rows-[280px] grid-cols-1 gap-gutter md:grid-cols-12">
                 @foreach($examples as $example)
-                    <article class="{{ $example['span'] }} group relative overflow-hidden rounded-xl">
+                    {{-- Vitrine em xadrez: o primeiro e o último ocupam a faixa larga. --}}
+                    <article @class([
+                        'group relative overflow-hidden rounded-xl',
+                        'md:col-span-8' => $loop->first || $loop->last,
+                        'md:col-span-4 md:row-span-2' => $loop->index === 1,
+                        'md:col-span-4' => $loop->index === 2,
+                    ])>
                         <img src="{{ $example['image'] }}" alt="{{ $example['title'] }}" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
                         <div class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/65 to-transparent p-8">
                             <span class="mb-2 font-label-md text-label-md uppercase tracking-wider text-primary-container">{{ $example['tag'] }}</span>
@@ -80,13 +86,13 @@
         </section>
 
         <section id="planos" class="bg-surface-bright py-section-gap">
-            <div class="eternize-container">
+            <div class="retro-container">
                 <div class="mb-16 text-center">
-                    <h2 class="eternize-section-title mb-4">Planos e preços</h2>
+                    <h2 class="retro-section-title mb-4">Planos e preços</h2>
                     <p class="font-body-md text-body-md text-on-surface-variant">Escolha a duração e o limite de fotos ideal para sua história.</p>
                 </div>
                 <div class="grid gap-8 md:grid-cols-3">
-                    @foreach(\App\Models\Plan::query()->where('is_active', true)->orderBy('price_cents')->limit(3)->get() as $plan)
+                    @foreach ($plans as $plan)
                         <x-ui.price-card :plan="$plan" :highlight="$plan->highlight" />
                     @endforeach
                 </div>
@@ -106,7 +112,7 @@
             </x-ui.faq-item>
         </section>
 
-        <section class="eternize-container pb-section-gap">
+        <section class="retro-container pb-section-gap">
             <div class="rounded-2xl bg-primary-container p-12 text-center md:p-20">
                 <h2 class="mb-6 font-display-lg text-display-lg-mobile text-on-primary-container md:text-display-lg">Crie uma lembrança pronta para emocionar</h2>
                 <p class="mx-auto mb-10 max-w-2xl font-body-lg text-body-lg text-on-primary-fixed-variant">Uma página personalizada leva poucos minutos para montar e pode virar presente, surpresa ou retrospectiva do ano.</p>

@@ -8,6 +8,7 @@ use App\Models\Concerns\HasEncryptedRouteKey;
 use App\Observers\PlanObserver;
 use Database\Factories\PlanFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -42,6 +43,7 @@ use Override;
     'is_active',
     'highlight',
 ])]
+#[Hidden(['external_product_id', 'sync_error'])]
 #[ObservedBy([PlanObserver::class])]
 final class Plan extends Model
 {
@@ -77,15 +79,25 @@ final class Plan extends Model
         return 'R$ '.number_format($this->price_cents / 100, 2, ',', '.');
     }
 
-    public function photoLimit(): int
+    public function photoLimit(): ?int
     {
-        return $this->photo_limit ?? 5;
+        return $this->photo_limit;
+    }
+
+    public function hasUnlimitedPhotos(): bool
+    {
+        return is_null($this->photo_limit);
+    }
+
+    public function photoLabel(): string
+    {
+        return $this->hasUnlimitedPhotos() ? 'Fotos ilimitadas' : 'Até '.$this->photo_limit.' fotos';
     }
 
     public function isSynced(): bool
     {
         return $this->sync_status === self::SYNC_STATUS_SYNCED
-            && $this->external_product_id !== null;
+            && ! is_null($this->external_product_id);
     }
 
     /**
@@ -103,7 +115,7 @@ final class Plan extends Model
             fn (string $feature): bool => ! str_contains(mb_strtolower($feature), 'foto'),
         ));
 
-        array_splice($features, 1, 0, ['Até '.$this->photoLimit().' fotos']);
+        array_splice($features, 1, 0, [$this->photoLabel()]);
 
         return $features;
     }

@@ -24,3 +24,15 @@ if (! function_exists('is_password_auth')) {
         return AuthenticationMethod::isPassword();
     }
 }
+
+if (! function_exists('upload_max_kilobytes')) {
+    /**
+     * Teto de upload em KB: o menor entre o que o produto promete e o que o PHP aceita.
+     */
+    function upload_max_kilobytes(): int
+    {
+        $value = config('uploads.max_kilobytes');
+
+        return is_numeric($value) ? (int) $value : 10240;
+    }
+}

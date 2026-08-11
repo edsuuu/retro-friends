@@ -74,6 +74,31 @@ final class UnauthorizedAccessLog extends Model
     }
 
     /**
+     * @return array<string, string|int|null>
+     */
+    public function detailRows(): array
+    {
+        return [
+            'Data' => $this->created_at->format('d/m/Y H:i:s'),
+            'IP' => $this->ip,
+            'Usuário' => $this->user->email ?? 'Anônimo',
+            'Método' => $this->method,
+            'Status' => $this->status_code,
+            'Motivo' => $this->reason,
+            'URL' => $this->url,
+            'Rota nomeada' => $this->route_name,
+            'Referer' => $this->referer,
+            'Navegador' => $this->browser,
+            'Plataforma' => $this->platform,
+            'Dispositivo' => $this->device,
+            'Bot' => $this->is_bot ? 'Sim' : 'Não',
+            'País' => $this->country,
+            'User Agent' => $this->user_agent,
+            'Session ID' => $this->session_id,
+        ];
+    }
+
+    /**
      * @return array<string, string>
      */
     #[Override]

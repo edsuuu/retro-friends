@@ -8,6 +8,7 @@ use App\Models\Plan;
 use App\Services\Payments\Gateways\AbacatePay\Exceptions\AbacatePayException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 final class AbacatePayProductService
@@ -31,7 +32,7 @@ final class AbacatePayProductService
                 'sync_error' => null,
             ])->saveQuietly();
 
-            if ($previousId !== null && $previousId !== $newId) {
+            if (! is_null($previousId) && $previousId !== $newId) {
                 $this->safeDelete($previousId);
             }
         } catch (Throwable $throwable) {
@@ -46,7 +47,7 @@ final class AbacatePayProductService
 
     public function delete(Plan $plan): void
     {
-        if ($plan->external_product_id === null) {
+        if (is_null($plan->external_product_id)) {
             return;
         }
 
@@ -60,7 +61,7 @@ final class AbacatePayProductService
             'name' => $plan->name,
             'price' => $plan->price_cents,
             'currency' => 'BRL',
-            'description' => $plan->name.' — Eternize',
+            'description' => $plan->name.' — Retro Friends',
         ];
 
         $response = $this->client()->post('/products/create', $payload);
@@ -93,8 +94,14 @@ final class AbacatePayProductService
     {
         try {
             $this->client()->delete('/products/'.$productId);
-        } catch (Throwable) {
-            // Ignora falha de delete — produto antigo pode estar sendo referenciado em checkouts.
+        } catch (Throwable $throwable) {
+            Log::channel('daily')->warning('[WARN] falha ao remover o produto antigo na AbacatePay', [
+                'exception' => $throwable,
+                'message' => $throwable->getMessage(),
+                'file' => $throwable->getFile(),
+                'line' => $throwable->getLine(),
+                'product_id' => $productId,
+            ]);
         }
     }
 

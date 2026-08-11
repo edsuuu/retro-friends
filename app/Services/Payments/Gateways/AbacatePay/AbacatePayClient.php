@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\Payments\Gateways\AbacatePay;
 
-use App\Contracts\Payments\GatewayClientInterface;
-use App\DTOs\Payments\CreatePaymentData;
-use App\DTOs\Payments\PaymentResponseData;
 use App\Enums\PaymentGateway;
+use App\Services\Payments\Contracts\GatewayClientInterface;
+use App\Services\Payments\DTO\CreatePaymentData;
+use App\Services\Payments\DTO\PaymentResponseData;
 use App\Services\Payments\Gateways\AbacatePay\Exceptions\AbacatePayException;
 use App\Services\Payments\PaymentStatusService;
 use Illuminate\Http\Client\ConnectionException;

@@ -12,13 +12,14 @@ final readonly class PlanObserver
 {
     public function __construct(private AbacatePayProductService $productService) {}
 
+    /**
+     * Plano que já tem id de produto é intocável: o sync() apaga o produto anterior no
+     * gateway antes de criar outro, e um id informado à mão aponta para um produto real
+     * que ninguém aqui cadastrou. Só plano sem id ganha produto novo.
+     */
     public function saved(Plan $plan): void
     {
-        $needsSync = $plan->wasChanged(['name', 'price_cents'])
-            || $plan->external_product_id === null
-            || $plan->sync_status !== Plan::SYNC_STATUS_SYNCED;
-
-        if (! $needsSync) {
+        if (! is_null($plan->external_product_id)) {
             return;
         }
 

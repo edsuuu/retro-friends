@@ -26,7 +26,7 @@ final readonly class BlockUnauthorizedAccess
 
         $ip = $request->ip();
 
-        if ($ip !== null && $this->isIpBlocked($ip)) {
+        if (! is_null($ip) && $this->isIpBlocked($ip)) {
             $this->logger->log($request, 403, 'ip_blocked');
 
             abort(403, 'Acesso bloqueado.');
@@ -96,7 +96,6 @@ final readonly class BlockUnauthorizedAccess
             'livewire/*',
             '_ignition/*',
             'horizon/*',
-            'telescope/*',
         ];
 
         foreach ($whitelist as $pattern) {

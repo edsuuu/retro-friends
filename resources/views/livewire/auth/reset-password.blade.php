@@ -35,7 +35,7 @@
         />
 
         <div class="flex items-center justify-end pt-2">
-            <x-ui.button type="submit" class="w-full">
+            <x-ui.button type="submit" target="resetPassword" class="w-full">
                 {{ __('Redefinir senha') }}
             </x-ui.button>
         </div>
