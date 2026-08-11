@@ -28,7 +28,7 @@
                 @auth
                     <a href="{{ route('dashboard') }}" class="hidden font-label-md text-label-md text-primary hover:text-on-primary-container sm:inline-flex" wire:navigate>Painel</a>
                     @unless ($context === 'auth')
-                        <a href="{{ route('pages.create') }}" class="rounded-lg bg-primary-container px-5 py-3 font-label-md text-label-md text-on-primary-container hover:bg-primary hover:text-on-primary" wire:navigate>
+                        <a href="{{ route('dashboard') }}" class="rounded-lg bg-primary-container px-5 py-3 font-label-md text-label-md text-on-primary-container hover:bg-primary hover:text-on-primary" wire:navigate>
                             Criar minha página
                         </a>
                     @endunless

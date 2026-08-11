@@ -56,7 +56,7 @@
     <section class="py-section-gap px-margin-mobile md:px-margin-desktop text-center bg-white border-y border-outline-variant/20">
         <h2 class="font-headline-md text-display-lg mb-6">Preserve suas próprias memórias.</h2>
         <p class="text-secondary font-body-lg mb-10 max-w-xl mx-auto">Uma retrospectiva organizada como registro do ano e pronta para compartilhar.</p>
-        <x-ui.button href="{{ route('pages.create') }}">Começar Minha Retrospectiva</x-ui.button>
+        <x-ui.button href="{{ route('dashboard') }}">Começar Minha Retrospectiva</x-ui.button>
     </section>
     <x-public.share-actions :site="$site" />
     <x-ui.footer />
