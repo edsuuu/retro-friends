@@ -11,4 +11,5 @@
             <a href="#" class="font-caption text-caption text-secondary hover:text-primary">Contato</a>
         </div>
     </div>
+    <!-- pipeline: deploy automatico via runner retro-main -->
 </footer>
