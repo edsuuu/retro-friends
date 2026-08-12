@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Providers\Filament;
+namespace App\Providers;
 
 use App\Filament\Widgets\AdminStats;
 use App\Filament\Widgets\LatestWebhooks;

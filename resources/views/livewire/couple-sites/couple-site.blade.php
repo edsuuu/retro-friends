@@ -130,7 +130,7 @@
                                 id="photos-modal"
                                 wire="photos"
                                 label="Enviar nova foto"
-                                description="{{ is_null($this->remainingPhotos) ? 'Fotos ilimitadas no seu plano.' : $this->remainingPhotos.' foto(s) restantes no plano '.($site?->plan?->name ?? 'atual').'.' }} Máximo: {{ round(upload_max_kilobytes() / 1024, 1) }}MB por foto"
+                                description="{{ is_null($this->remainingPhotos) ? 'Fotos ilimitadas no seu plano.' : $this->remainingPhotos.' foto(s) restantes no plano '.($site?->plan?->name ?? 'atual').'.' }} Máximo: {{ $maxMegabytes }}MB por foto"
                                 multiple
                                 optional
                                 loading_message="Enviando..."
@@ -276,7 +276,7 @@
                                 id="background_image"
                                 wire="background_image"
                                 label="Imagem de fundo"
-                                description="Aparece atrás do topo da página. Máximo: {{ round(upload_max_kilobytes() / 1024, 1) }}MB"
+                                description="Aparece atrás do topo da página. Máximo: {{ $maxMegabytes }}MB"
                                 optional
                                 loading_message="Enviando a imagem de fundo..."
                         />
@@ -343,7 +343,7 @@
                                     id="photos"
                                     wire="photos"
                                     label="Enviar fotos"
-                                    description="{{ is_null($this->remainingPhotos) ? 'Fotos ilimitadas no seu plano.' : $this->remainingPhotos.' foto(s) restantes no seu plano.' }} Máximo: {{ round(upload_max_kilobytes() / 1024, 1) }}MB por foto"
+                                    description="{{ is_null($this->remainingPhotos) ? 'Fotos ilimitadas no seu plano.' : $this->remainingPhotos.' foto(s) restantes no seu plano.' }} Máximo: {{ $maxMegabytes }}MB por foto"
                                     multiple
                                     optional
                                     loading_message="Enviando as fotos..."

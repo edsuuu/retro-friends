@@ -16,7 +16,7 @@
         progresso: 0,
         erro: '',
         arrastando: false,
-        limite: {{ upload_max_kilobytes() }} * 1024,
+        limite: {{ config('uploads.max_kilobytes') }} * 1024,
 
         aceitar(arquivos) {
             this.erro = '';
@@ -24,7 +24,7 @@
             const grande = Array.from(arquivos).find((arquivo) => arquivo.size > this.limite);
 
             if (grande) {
-                this.erro = 'Arquivo muito grande: ' + grande.name + ' (' + (grande.size / (1024 * 1024)).toFixed(1) + 'MB). Máximo: {{ round(upload_max_kilobytes() / 1024, 1) }}MB por arquivo.';
+                this.erro = 'Arquivo muito grande: ' + grande.name + ' (' + (grande.size / (1024 * 1024)).toFixed(1) + 'MB). Máximo: {{ config('uploads.max_megabytes') }}MB por arquivo.';
 
                 return false;
             }
@@ -81,7 +81,7 @@
         </span>
 
         <span class="font-caption text-caption text-on-surface-variant">
-            JPG, PNG, WEBP ou GIF até {{ round(upload_max_kilobytes() / 1024, 1) }}MB
+            JPG, PNG, WEBP ou GIF até {{ config('uploads.max_megabytes') }}MB
         </span>
 
         <input

@@ -163,6 +163,10 @@ final class Checkout extends Component
         return $this->formatCents($this->discountCents);
     }
 
+    /**
+     * Só entra na validação o que a tela deixou editar. E-mail vem sempre da conta; o nome,
+     * da conta já atualizada quando o usuário precisou completá-lo aqui.
+     */
     public function submit(PaymentService $paymentService, CoupleSiteService $siteService): mixed
     {
         $user = Auth::user();
@@ -173,7 +177,6 @@ final class Checkout extends Component
             'save_payment_details' => ['boolean'],
         ];
 
-        // Só entra na validação o que a tela deixou editar.
         if (! $this->nameLocked) {
             $rules['buyer_name'] = $this->nameRules();
         }
@@ -199,7 +202,6 @@ final class Checkout extends Component
             $siteService->updateSlug($this->site, $this->site_slug);
         }
 
-        // E-mail vem sempre da conta; o nome, da conta já atualizada acima.
         $this->createdPayment = $paymentService->createPayment(new CreatePaymentData(
             buyer: $user,
             site: $this->site,

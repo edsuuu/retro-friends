@@ -26,13 +26,16 @@ final readonly class PaymentWebhookService
     ) {}
 
     /**
+     * A linha do log nasce antes de qualquer leitura do payload: interpretar é trabalho do
+     * gateway e pode falhar, mas a requisição precisa estar no banco de qualquer jeito.
+     * Reentrega do mesmo evento também fica registrada, sem reprocessar — o par se identifica
+     * pelo event_id em comum, e a linha que trabalhou é a única com processed = true.
+     *
      * @param  array<string, mixed>  $payload
      * @param  array<string, mixed>  $headers
      */
     public function handle(array $payload, array $headers = []): PaymentWebhookLog
     {
-        // Grava antes de ler o payload: leitura é do gateway e pode falhar, mas a requisição
-        // precisa estar no banco de qualquer jeito. Os campos extraídos entram logo depois.
         $log = PaymentWebhookLog::query()->create([
             'gateway' => $this->handler->gateway(),
             'payload' => $payload,
@@ -52,9 +55,6 @@ final readonly class PaymentWebhookService
                 'external_payment_id' => $externalId ?: null,
             ]);
 
-            // Reentrega do mesmo evento: fica registrada como qualquer outra requisição,
-            // mas não reprocessa. O par se identifica pelo event_id em comum — a linha que
-            // realmente trabalhou é a única com processed = true.
             $original = $eventId === '' ? null : $this->processedLogFor($eventId);
 
             if ($original instanceof PaymentWebhookLog) {
@@ -93,7 +93,6 @@ final readonly class PaymentWebhookService
             if ($status === PaymentStatus::Approved) {
                 $this->publicationService->activate($payment->coupleSite, $payment->plan);
 
-                // Depois do activate(): é ele que preenche public_url e expires_at do e-mail.
                 $payment->user->notify(new PurchaseCompleted($payment->refresh()));
             }
 

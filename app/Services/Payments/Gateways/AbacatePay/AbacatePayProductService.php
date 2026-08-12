@@ -18,6 +18,8 @@ final class AbacatePayProductService
      *
      * A API não tem endpoint de UPDATE, então quando o plano já tem um
      * product_id, deletamos o antigo e criamos um novo.
+     *
+     * @throws Throwable
      */
     public function sync(Plan $plan): void
     {

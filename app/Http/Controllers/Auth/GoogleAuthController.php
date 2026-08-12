@@ -36,6 +36,9 @@ final class GoogleAuthController extends Controller
         return $provider->redirectUrl(route('auth.google.callback'))->redirect();
     }
 
+    /**
+     * Usuário já autenticado não está entrando, está vinculando a conta.
+     */
     public function callback(Request $request, GoogleAuthService $service): RedirectResponse|View
     {
         $popup = (bool) $request->session()->pull(self::POPUP_SESSION_KEY, false);
@@ -50,7 +53,6 @@ final class GoogleAuthController extends Controller
                 ->stateless()
                 ->user();
 
-            // Usuário já autenticado não está entrando, está vinculando a conta.
             if (Auth::check()) {
                 /** @var User $current */
                 $current = Auth::user();

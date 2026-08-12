@@ -495,13 +495,13 @@ test('edição inline de título, nomes e mensagem grava na hora', function (): 
 });
 
 test('limite de upload respeita o que o PHP aceita', function (): void {
-    expect(upload_max_kilobytes())
+    expect(config()->integer('uploads.max_kilobytes'))
         ->toBeLessThanOrEqual(10240)
         ->toBeGreaterThan(0);
 
     // a regra do upload temporário do Livewire usa o mesmo teto
     expect(config('livewire.temporary_file_upload.rules'))
-        ->toContain('max:'.upload_max_kilobytes());
+        ->toContain('max:'.config()->integer('uploads.max_kilobytes'));
 });
 
 test('galeria segue o limite do plano e libera vaga ao remover', function (): void {

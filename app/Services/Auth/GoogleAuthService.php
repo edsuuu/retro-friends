@@ -72,7 +72,6 @@ final class GoogleAuthService
             'name' => $googleUser->getName() ?: Str::before($email, '@'),
             'email' => $email,
             'email_verified_at' => now(),
-            // Senha aleatória que o usuário nunca vê: a entrada dele é o Google.
             'password' => Hash::make(Str::password(32)),
             'password_set_manually' => false,
             'google_id' => $googleUser->getId(),

@@ -19,18 +19,19 @@ final class PaymentWebhookController extends Controller
      */
     private const array MASKED_HEADERS = ['authorization', 'x-webhook-signature', 'cookie'];
 
+    /**
+     * Só o corpo entra no payload: o $request->all() junta a query string, e é lá que vem o
+     * webhookSecret, que acabaria gravado no log e na coluna payload da tabela. O corpo cru
+     * também é registrado — quando o Content-Type não bate, só ele mostra o que chegou.
+     */
     public function __invoke(Request $request, PaymentWebhookService $service): JsonResponse
     {
         $headers = collect($request->headers->all())
             ->map(fn (array $values): string => implode(', ', $values))
             ->all();
-        // Só o corpo: $request->all() junta a query string, e é lá que vem o webhookSecret —
-        // que acabaria gravado no log e na coluna payload da tabela.
         /** @var array<string, mixed> $payload */
         $payload = $request->json()->all();
 
-        // O corpo cru é registrado antes de qualquer interpretação: quando o Content-Type
-        // não bate, o $request->all() volta vazio e só o cru mostra o que de fato chegou.
         Log::channel('payments')->info('[INFO] webhook recebido', [
             'ip' => $request->ip(),
             'url' => $request->url(),

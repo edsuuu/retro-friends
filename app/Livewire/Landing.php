@@ -2,23 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\Livewire;
 
 use App\Models\Plan;
-use Illuminate\Contracts\View\Factory;
-use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\View\View;
+use Livewire\Attributes\Title;
+use Livewire\Component;
 
-final class LandingController extends Controller
+#[Title('Retro Friends')]
+final class Landing extends Component
 {
-    public function __invoke(): Factory|View
-    {
-        return view('pages.landing', [
-            'examples' => $this->examples(),
-            'plans' => $this->plans(),
-        ]);
-    }
-
     /**
      * @return Collection<int, Plan>
      */
@@ -36,5 +30,13 @@ final class LandingController extends Controller
         $examples = (array) config('public_site.landing_examples');
 
         return $examples;
+    }
+
+    public function render(): View
+    {
+        return view('livewire.landing', [
+            'plans' => $this->plans(),
+            'examples' => $this->examples(),
+        ]);
     }
 }
