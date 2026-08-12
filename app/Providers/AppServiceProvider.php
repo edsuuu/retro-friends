@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Models\CoupleSite;
 use App\Models\Plan;
+use App\Models\Ticket;
 use App\Models\User;
 use App\Services\Payments\Contracts\GatewayClientInterface;
 use App\Services\Payments\Contracts\WebhookGatewayInterface;
@@ -54,6 +55,7 @@ final class AppServiceProvider extends ServiceProvider
 
         Route::model('site', CoupleSite::class);
         Route::model('plano', Plan::class);
+        Route::model('ticket', Ticket::class);
 
         Gate::define('viewLogViewer', fn (User $user): Response => App::environment('local') || $user->hasRole('Administrador')
             ? Response::allow()

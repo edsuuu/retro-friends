@@ -136,15 +136,16 @@ final class CoupleSite extends Model
 
     public function publicLink(): string
     {
-        return $this->public_url ?: self::publicUrlFor($this->slug);
+        return $this->public_url ?: self::publicUrlFor($this->user->external_id, $this->slug);
     }
 
     /**
-     * Um lugar só monta o endereço público: o '/p/' antigo não existe como rota.
+     * Um lugar só monta o endereço público: o id externo do dono abre o caminho, então o
+     * slug pode se repetir entre usuários sem disputar endereço.
      */
-    public static function publicUrlFor(string $slug): string
+    public static function publicUrlFor(string $externalId, string $slug): string
     {
-        return route('public-sites.show', $slug);
+        return route('public-sites.show', [$externalId, $slug]);
     }
 
     /**
