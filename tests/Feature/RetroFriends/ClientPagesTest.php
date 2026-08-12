@@ -658,7 +658,7 @@ test('salvar página oferece o pagamento em vez de sair do editor', function ():
 
     // "Prosseguir" leva ao checkout do plano escolhido.
     // A URL usa route key criptografada com IV aleatório, então compara-se o caminho.
-    $component->call('goToPayment')->assertRedirectContains('/pagamento/');
+    $component->call('goToPayment')->assertRedirectContains('/pagamentos/');
 });
 
 test('página já publicada salva e volta para a prévia, sem falar de pagamento', function (): void {
