@@ -41,13 +41,6 @@ final readonly class PaymentWebhookService
             'received_at' => now(),
         ]);
 
-        Log::channel('payments')->info('[INFO] webhook recebido', [
-            'log_id' => $log->id,
-            'gateway' => $this->handler->gateway()->value,
-            'payload' => $payload,
-            'headers' => $this->maskedHeaders($headers),
-        ]);
-
         try {
             $eventType = $this->handler->extractEventType($payload);
             $externalId = $this->handler->extractExternalId($payload);
@@ -142,23 +135,6 @@ final readonly class PaymentWebhookService
         }
 
         return $log->refresh();
-    }
-
-    /**
-     * O corpo vai inteiro para o log, mas assinatura e credencial de header, não.
-     *
-     * @param  array<string, mixed>  $headers
-     * @return array<string, mixed>
-     */
-    private function maskedHeaders(array $headers): array
-    {
-        foreach (['authorization', 'x-webhook-signature', 'cookie'] as $key) {
-            if (isset($headers[$key])) {
-                $headers[$key] = '***';
-            }
-        }
-
-        return $headers;
     }
 
     private function processedLogFor(string $eventId): ?PaymentWebhookLog
