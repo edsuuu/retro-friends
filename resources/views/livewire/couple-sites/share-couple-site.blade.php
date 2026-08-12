@@ -120,7 +120,7 @@
         <h2 class="font-headline-sm text-headline-sm text-primary">Deseja fazer algum ajuste final?</h2>
         <div class="flex gap-gutter">
             <x-ui.button variant="secondary" href="{{ route('pages.edit', $site) }}">Voltar para edição</x-ui.button>
-            <x-ui.button href="{{ $site->isPubliclyVisible() ? route('public-sites.show', $site->slug) : route('pages.preview', $site) }}">
+            <x-ui.button href="{{ $site->isPubliclyVisible() ? $site->publicLink() : route('pages.preview', $site) }}">
                 {{ $site->isPubliclyVisible() ? 'Visualizar página' : 'Voltar ao preview' }}
             </x-ui.button>
         </div>
