@@ -188,7 +188,18 @@ select:focus[data-flux-control] {
         @apply cursor-not-allowed;
     }
 
+    /* A família vinha do stylesheet do Google; agora a fonte é nossa e a classe precisa
+       declarar tudo o que faz a ligadura virar ícone em vez de mostrar a palavra. */
     .material-symbols-outlined {
+        font-family: var(--font-material-symbols-outlined);
+        font-weight: normal;
+        font-style: normal;
+        letter-spacing: normal;
+        text-transform: none;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        display: inline-block;
         font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
         font-size: 1.15rem;
         line-height: 1;
