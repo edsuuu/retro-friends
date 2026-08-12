@@ -106,7 +106,7 @@ final class Checkout extends Component
     public function slugTaken(): bool
     {
         $service = resolve(CoupleSiteService::class);
-        $desired = $service->normalizeSlug($this->site->user, $this->site_slug);
+        $desired = $service->normalizeSlug($this->site_slug);
 
         return Str::slug($this->site_slug) !== '' && $desired !== $this->slugSuggestion;
     }
