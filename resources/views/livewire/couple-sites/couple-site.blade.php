@@ -198,7 +198,9 @@
                 </div>
             </header>
 
-            <form wire:submit="save" class="flex min-h-0 flex-1 flex-col">
+            {{-- novalidate: campo obrigatório dentro de seção fechada não é focável, e a validação
+                 nativa aborta o submit em silêncio. Quem valida é o Livewire, que abre o erro no campo. --}}
+            <form wire:submit="save" novalidate class="flex min-h-0 flex-1 flex-col">
                 <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-6">
                     @if (session('status'))
                         <p class="rounded-lg bg-primary-container/30 p-3 text-center font-caption text-caption text-on-primary-container">{{ session('status') }}</p>
