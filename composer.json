@@ -20,6 +20,7 @@
         "lucascudo/laravel-pt-br-localization": "^3.0",
         "opcodesio/log-viewer": "^3.24",
         "owen-it/laravel-auditing": "*",
+        "resend/resend-php": "^1.8",
         "spatie/laravel-permission": "*"
     },
     "require-dev": {
