@@ -1,26 +1,8 @@
-@php
-    /** @var \App\Models\UserIpLog $record */
-    $rows = [
-        'Usuário' => $record->user?->email,
-        'IP' => $record->ip,
-        'Navegador' => $record->browser,
-        'Plataforma' => $record->platform,
-        'Dispositivo' => $record->device,
-        'Bot' => $record->is_bot ? 'Sim' : 'Não',
-        'País' => $record->country,
-        'Cidade' => $record->city,
-        'Logins' => $record->login_count,
-        'Primeiro acesso' => $record->first_seen_at?->format('d/m/Y H:i:s'),
-        'Último acesso' => $record->last_seen_at?->format('d/m/Y H:i:s'),
-        'User Agent' => $record->user_agent,
-    ];
-@endphp
-
 <div class="space-y-4">
     <div class="overflow-hidden rounded-lg border border-gray-200 dark:border-white/10">
         <table class="w-full text-sm">
             <tbody class="divide-y divide-gray-200 dark:divide-white/10">
-                @foreach ($rows as $label => $value)
+                @foreach ($record->detailRows() as $label => $value)
                     <tr>
                         <td class="bg-gray-50 px-3 py-2 font-medium text-gray-700 dark:bg-white/5 dark:text-gray-300" style="width:30%">{{ $label }}</td>
                         <td class="px-3 py-2 text-gray-900 break-all dark:text-gray-100">{{ $value ?? '-' }}</td>

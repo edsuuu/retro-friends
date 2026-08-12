@@ -6,20 +6,7 @@
 
     <div class="flex items-start max-md:flex-col gap-10">
         <aside class="w-full md:w-[240px]">
-            <nav class="space-y-2">
-                <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('profile.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
-                    <span class="material-symbols-outlined">person</span>
-                    {{ __('Perfil') }}
-                </a>
-                <a href="{{ route('security.edit') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('security.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
-                    <span class="material-symbols-outlined">lock</span>
-                    {{ __('Segurança') }}
-                </a>
-                <a href="{{ route('appearance.edit') }}" class="flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('appearance.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
-                    <span class="material-symbols-outlined">palette</span>
-                    {{ __('Aparência') }}
-                </a>
-            </nav>
+            <x-settings.nav />
         </aside>
 
         <section class="flex-1 max-w-2xl">
@@ -42,7 +29,7 @@
                  }"
                  x-on:theme-changed.window="theme = $event.detail.theme">
                 <h2 class="mb-2 font-headline-sm text-headline-sm text-primary">{{ __('Aparência') }}</h2>
-                <p class="mb-8 font-body-md text-body-md text-on-surface-variant">{{ __('Escolha como o Eternize aparece para você. O tema claro é o padrão; o escuro é opcional.') }}</p>
+                <p class="mb-8 font-body-md text-body-md text-on-surface-variant">{{ __('Escolha como o Retro Friends aparece para você. O tema claro é o padrão; o escuro é opcional.') }}</p>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <label class="cursor-pointer">

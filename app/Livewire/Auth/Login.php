@@ -25,7 +25,7 @@ final class Login extends Component
     public function login(): void
     {
         $this->validate([
-            'email' => ['required', 'string', 'email'],
+            'email' => ['required', 'string', 'email:rfc'.(app()->runningUnitTests() ? '' : ',dns')],
             'password' => ['required', 'string'],
         ]);
 

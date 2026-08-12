@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Livewire\Settings;
 
+use App\Concerns\ProfileValidationRules;
 use App\Models\User;
+use App\Services\Auth\GoogleAuthService;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -12,9 +14,15 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
+/**
+ * @property-read bool $googleLinked
+ * @property-read bool $canUnlinkGoogle
+ */
 #[Title('Configurações de Perfil')]
 final class Profile extends Component
 {
+    use ProfileValidationRules;
+
     public string $name = '';
 
     public string $email = '';
@@ -43,6 +51,44 @@ final class Profile extends Component
         return true;
     }
 
+    #[Computed]
+    public function googleLinked(): bool
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        return filled($user->google_id);
+    }
+
+    /**
+     * Desvincular só é seguro para quem tem senha própria: sem ela o Google é o único
+     * caminho de entrada e o usuário se trancaria para fora.
+     */
+    #[Computed]
+    public function canUnlinkGoogle(): bool
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        return $this->googleLinked && (bool) $user->password_set_manually;
+    }
+
+    public function unlinkGoogle(GoogleAuthService $service): void
+    {
+        if (! $this->canUnlinkGoogle) {
+            return;
+        }
+
+        /** @var User $user */
+        $user = Auth::user();
+
+        $service->unlink($user);
+
+        unset($this->googleLinked, $this->canUnlinkGoogle);
+
+        Flux::toast(variant: 'success', text: __('Conta Google desvinculada.'));
+    }
+
     /**
      * Update the profile information for the currently authenticated user.
      */
@@ -52,7 +98,7 @@ final class Profile extends Component
         $user = Auth::user();
 
         $this->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => $this->nameRules(),
         ]);
 
         $user->name = $this->name;

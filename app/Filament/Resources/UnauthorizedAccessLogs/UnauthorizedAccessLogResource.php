@@ -113,7 +113,7 @@ final class UnauthorizedAccessLogResource extends Resource
                     ->label('Bloquear IP')
                     ->icon(Heroicon::OutlinedNoSymbol)
                     ->color('danger')
-                    ->visible(fn (UnauthorizedAccessLog $record): bool => $record->ip !== null && ! BlockedIp::query()->where('ip', $record->ip)->exists())
+                    ->visible(fn (UnauthorizedAccessLog $record): bool => ! is_null($record->ip) && ! BlockedIp::query()->where('ip', $record->ip)->exists())
                     ->requiresConfirmation()
                     ->modalHeading(fn (UnauthorizedAccessLog $record): string => sprintf('Bloquear IP %s?', $record->ip))
                     ->modalDescription('O IP ficará bloqueado para qualquer requisição na aplicação.')
@@ -121,7 +121,7 @@ final class UnauthorizedAccessLogResource extends Resource
                         Textarea::make('reason')->label('Motivo (opcional)')->rows(3),
                     ])
                     ->action(function (UnauthorizedAccessLog $record, array $data): void {
-                        if ($record->ip === null) {
+                        if (is_null($record->ip)) {
                             return;
                         }
 
@@ -140,7 +140,7 @@ final class UnauthorizedAccessLogResource extends Resource
                     ->label('Bloquear usuário')
                     ->icon(Heroicon::OutlinedUserMinus)
                     ->color('danger')
-                    ->visible(fn (UnauthorizedAccessLog $record): bool => $record->user !== null && ! $record->user->isBlocked())
+                    ->visible(fn (UnauthorizedAccessLog $record): bool => ! is_null($record->user) && ! $record->user->isBlocked())
                     ->requiresConfirmation()
                     ->modalHeading(fn (UnauthorizedAccessLog $record): string => sprintf('Bloquear usuário %s?', $record->user?->email))
                     ->modalDescription('O usuário será deslogado na próxima requisição e não poderá acessar a aplicação.')

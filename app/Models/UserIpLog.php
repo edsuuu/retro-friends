@@ -58,6 +58,27 @@ final class UserIpLog extends Model
     }
 
     /**
+     * @return array<string, string|int|null>
+     */
+    public function detailRows(): array
+    {
+        return [
+            'Usuário' => $this->user->email,
+            'IP' => $this->ip,
+            'Navegador' => $this->browser,
+            'Plataforma' => $this->platform,
+            'Dispositivo' => $this->device,
+            'Bot' => $this->is_bot ? 'Sim' : 'Não',
+            'País' => $this->country,
+            'Cidade' => $this->city,
+            'Logins' => $this->login_count,
+            'Primeiro acesso' => $this->first_seen_at->format('d/m/Y H:i:s'),
+            'Último acesso' => $this->last_seen_at->format('d/m/Y H:i:s'),
+            'User Agent' => $this->user_agent,
+        ];
+    }
+
+    /**
      * @return array<string, string>
      */
     #[Override]

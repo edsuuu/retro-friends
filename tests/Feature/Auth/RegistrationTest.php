@@ -14,6 +14,17 @@ test('registration screen can be rendered', function (): void {
     $response->assertOk();
 });
 
+test('registration requires first and last name', function (): void {
+    $this->post(route('register.store'), [
+        'name' => 'John',
+        'email' => 'test@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ])->assertSessionHasErrors('name');
+
+    $this->assertGuest();
+});
+
 test('new users can register', function (): void {
     $response = $this->post(route('register.store'), [
         'name' => 'John Doe',

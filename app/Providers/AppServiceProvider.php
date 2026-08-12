@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Contracts\Payments\GatewayClientInterface;
-use App\Contracts\Payments\WebhookGatewayInterface;
+use App\Models\CoupleSite;
+use App\Models\Plan;
 use App\Models\User;
+use App\Services\Payments\Contracts\GatewayClientInterface;
+use App\Services\Payments\Contracts\WebhookGatewayInterface;
 use App\Services\Payments\Gateways\AbacatePay\AbacatePayClient;
 use App\Services\Payments\Gateways\AbacatePay\AbacatePayWebhookHandler;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\Response;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Override;
@@ -31,13 +35,27 @@ final class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bootstrap any application services.
+     * O upload temporário do Livewire tem regra própria: sem ajustá-la ela promete 5MB mesmo
+     * quando o PHP aceita menos, e o arquivo maior estoura sem mensagem clara. O gate do Log
+     * Viewer abre em local para não exigir a role Administrador só para ler log.
      */
     public function boot(): void
     {
         $this->configureDefaults();
 
-        Gate::define('viewLogViewer', fn (User $user) => $user->hasRole('Administrador')
+        config([
+            'livewire.temporary_file_upload.rules' => [
+                'required',
+                'file',
+                'mimes:jpg,jpeg,png,gif,webp',
+                'max:'.config()->integer('uploads.max_kilobytes'),
+            ],
+        ]);
+
+        Route::model('site', CoupleSite::class);
+        Route::model('plano', Plan::class);
+
+        Gate::define('viewLogViewer', fn (User $user): Response => App::environment('local') || $user->hasRole('Administrador')
             ? Response::allow()
             : Response::deny(__('This action is unauthorized.')));
     }

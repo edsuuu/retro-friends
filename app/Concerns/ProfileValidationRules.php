@@ -10,6 +10,11 @@ use Illuminate\Validation\Rule;
 trait ProfileValidationRules
 {
     /**
+     * Nome e sobrenome: duas palavras ou mais, só letras (com acento), hífen e apóstrofo.
+     */
+    public const string FULL_NAME_REGEX = 'regex:/^\p{L}[\p{L}\x27-]+(\s+\p{L}[\p{L}\x27-]+)+$/u';
+
+    /**
      * Get the validation rules used to validate user profiles.
      *
      * @return array<string, array<int, mixed>>
@@ -29,7 +34,7 @@ trait ProfileValidationRules
      */
     protected function nameRules(): array
     {
-        return ['required', 'string', 'max:255'];
+        return ['required', 'string', 'max:255', self::FULL_NAME_REGEX];
     }
 
     /**
@@ -42,9 +47,9 @@ trait ProfileValidationRules
         return [
             'required',
             'string',
-            'email',
+            'email:rfc'.(app()->runningUnitTests() ? '' : ',dns'),
             'max:255',
-            $userId === null
+            is_null($userId)
                 ? Rule::unique(User::class)
                 : Rule::unique(User::class)->ignore($userId),
         ];

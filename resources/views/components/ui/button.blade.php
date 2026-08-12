@@ -2,25 +2,39 @@
     'variant' => 'primary',
     'type' => 'button',
     'href' => null,
+    // Ação do Livewire que este botão dispara: enquanto ela roda, o botão trava e mostra a rodinha.
+    'target' => null,
 ])
 
-@php
-    $classes = match ($variant) {
-        'secondary' => 'border border-outline text-on-surface hover:bg-surface-container-high',
-        'ghost' => 'text-primary hover:bg-primary-container/20',
-        'danger' => 'bg-error text-on-primary hover:opacity-90',
-        default => 'bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary shadow-sm',
-    };
-
-    $base = 'inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 font-label-md text-label-md transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-60 '.$classes;
-@endphp
-
-@if($href)
-    <a href="{{ $href }}" {{ $attributes->merge(['class' => $base]) }} wire:navigate>
+@if ($href)
+    <a href="{{ $href }}" {{ $attributes->class([
+        'retro-btn',
+        'retro-btn-secondary' => $variant === 'secondary',
+        'retro-btn-ghost' => $variant === 'ghost',
+        'retro-btn-danger' => $variant === 'danger',
+        'retro-btn-primary' => ! in_array($variant, ['secondary', 'ghost', 'danger'], true),
+    ]) }} wire:navigate>
         {{ $slot }}
     </a>
 @else
-    <button type="{{ $type }}" {{ $attributes->merge(['class' => $base]) }}>
+    <button
+        type="{{ $type }}"
+        @if ($target)
+            wire:target="{{ $target }}"
+            wire:loading.attr="disabled"
+        @endif
+        {{ $attributes->class([
+            'retro-btn',
+            'retro-btn-secondary' => $variant === 'secondary',
+            'retro-btn-ghost' => $variant === 'ghost',
+            'retro-btn-danger' => $variant === 'danger',
+            'retro-btn-primary' => ! in_array($variant, ['secondary', 'ghost', 'danger'], true),
+        ]) }}
+    >
+        @if ($target)
+            <span wire:loading wire:target="{{ $target }}" class="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"></span>
+        @endif
+
         {{ $slot }}
     </button>
 @endif

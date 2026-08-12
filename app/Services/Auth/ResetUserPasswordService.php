@@ -15,6 +15,9 @@ final class ResetUserPasswordService implements ResetsUserPasswords
     use PasswordValidationRules;
 
     /**
+     * Depois do "esqueci minha senha" o usuário passa a saber a senha, mesmo que a conta
+     * tenha nascido pelo Google — daí o password_set_manually virar true aqui.
+     *
      * @param  array<string, string>  $input
      */
     public function reset(User $user, array $input): void
@@ -25,6 +28,7 @@ final class ResetUserPasswordService implements ResetsUserPasswords
 
         $user->forceFill([
             'password' => Hash::make($input['password']),
+            'password_set_manually' => true,
         ])->save();
     }
 }
