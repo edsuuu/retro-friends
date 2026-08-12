@@ -105,18 +105,16 @@ final class Checkout extends Component
     #[Computed]
     public function slugTaken(): bool
     {
-        $desired = Str::slug($this->site_slug);
+        $service = resolve(CoupleSiteService::class);
+        $desired = $service->normalizeSlug($this->site->user, $this->site_slug);
 
-        return $desired !== '' && $desired !== $this->site->slug && CoupleSite::query()
-            ->where('slug', $desired)
-            ->whereKeyNot($this->site->getKey())
-            ->exists();
+        return Str::slug($this->site_slug) !== '' && $desired !== $this->slugSuggestion;
     }
 
     #[Computed]
     public function slugSuggestion(): string
     {
-        return resolve(CoupleSiteService::class)->uniqueSlug($this->site_slug, $this->site);
+        return resolve(CoupleSiteService::class)->uniqueSlug($this->site->user, $this->site_slug, $this->site);
     }
 
     public function useSuggestedSlug(): void
