@@ -21,6 +21,8 @@ Route::middleware(['auth'])->group(function (): void {
     Route::view('paginas/previa/{site}', 'client.pages.preview')->name('pages.preview');
     Route::view('paginas/compartilhar/{site}', 'client.pages.share')->name('pages.share');
     Route::view('pagamentos', 'client.payments.index')->name('client.payments');
+    Route::view('ajuda', 'client.tickets.index')->name('tickets.index');
+    Route::view('ajuda/{ticket}', 'client.tickets.show')->name('tickets.show');
     Route::view('pagamento/{site}/{plano}', 'payments.checkout')->name('checkout');
 });
 
