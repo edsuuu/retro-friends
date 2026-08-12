@@ -61,7 +61,8 @@
         @endif
 
         @if($layout === 'auth')
-            <div class="relative h-dvh w-full overflow-hidden">
+            {{-- flex-1 em vez de h-dvh: com a faixa de sandbox no topo, altura cheia estouraria a tela. --}}
+            <div class="relative min-h-0 w-full flex-1 overflow-hidden">
                 <x-ui.navbar :context="$layout" />
                 {{ $slot }}
             </div>
