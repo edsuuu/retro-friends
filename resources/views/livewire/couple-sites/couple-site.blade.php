@@ -492,17 +492,20 @@
                     @enderror
 
                     <div class="flex flex-col gap-2 sm:flex-row">
-                        <x-ui.button
-                                variant="secondary"
-                                type="button"
-                                wire:click="saveDraft"
-                                wire:loading.attr="disabled"
-                                class="flex-1 justify-center"
-                                title="Guarda o que já está preenchido, sem exigir campo nenhum"
-                        >
-                            <span wire:loading.remove wire:target="saveDraft">Salvar rascunho</span>
-                            <span wire:loading wire:target="saveDraft">Salvando...</span>
-                        </x-ui.button>
+                        {{-- Página paga já está no ar: rascunho não faz sentido, o que salvar aparece na hora. --}}
+                        @unless($site?->isPubliclyVisible())
+                            <x-ui.button
+                                    variant="secondary"
+                                    type="button"
+                                    wire:click="saveDraft"
+                                    wire:loading.attr="disabled"
+                                    class="flex-1 justify-center"
+                                    title="Guarda o que já está preenchido, sem exigir campo nenhum"
+                            >
+                                <span wire:loading.remove wire:target="saveDraft">Salvar rascunho</span>
+                                <span wire:loading wire:target="saveDraft">Salvando...</span>
+                            </x-ui.button>
+                        @endunless
 
                         <x-ui.button type="submit" wire:loading.attr="disabled" class="flex-1 justify-center"
                                      title="Confere os campos obrigatórios e salva a página">
@@ -517,8 +520,13 @@
                         </x-ui.button>
                     </div>
 
-                    <p class="mt-2 text-center font-caption text-caption text-on-surface-variant">O rascunho aceita
-                        campos vazios; salvar a página confere os obrigatórios.</p>
+                    <p class="mt-2 text-center font-caption text-caption text-on-surface-variant">
+                        @if($site?->isPubliclyVisible())
+                            A página já está no ar: o que você salvar aparece na hora para quem abrir o link.
+                        @else
+                            O rascunho aceita campos vazios; salvar a página confere os obrigatórios.
+                        @endif
+                    </p>
                 </div>
             </form>
 

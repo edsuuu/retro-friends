@@ -38,14 +38,11 @@ final class CoupleSiteFactory extends Factory
 
     public function active(): self
     {
-        return $this->state(function (array $attributes): array {
-            $slug = is_string($attributes['slug'] ?? null) ? $attributes['slug'] : 'memoria';
-
-            return [
-                'status' => CoupleSiteStatus::Active,
-                'public_url' => url('/p/'.$slug),
-                'published_at' => now(),
-            ];
-        });
+        // Sem public_url gravado de propósito: publicLink() monta o endereço com o id do dono,
+        // que só existe depois que o usuário da fábrica é criado.
+        return $this->state(fn (): array => [
+            'status' => CoupleSiteStatus::Active,
+            'published_at' => now(),
+        ]);
     }
 }

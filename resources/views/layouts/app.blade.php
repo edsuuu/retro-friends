@@ -29,10 +29,6 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Material+Symbols+Outlined:wght@100..700&display=swap" rel="stylesheet">
-
         @fonts
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -41,6 +37,8 @@
         @livewireStyles
     </head>
     <body @class(['flex min-h-screen flex-col bg-background text-on-background', 'overflow-hidden' => $layout === 'auth'])>
+        <x-ui.sandbox-banner />
+
         @if($layout === 'sidebar')
             <x-sidebar />
         @elseif($layout === 'client')
