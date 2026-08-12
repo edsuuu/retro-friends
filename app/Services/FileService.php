@@ -15,6 +15,10 @@ use Throwable;
 
 final readonly class FileService
 {
+    /**
+     * A confirmação em disco é só isso: em disco que nega HEAD (S3 sem permissão) ela falha
+     * sozinha, e derrubar o upload por causa disso seria pior que seguir.
+     */
     public function upload(UploadedFile $file, ?int $userId, Model $fileable, string $path = '', ?string $disk = null): File
     {
         $configurado = config('filesystems.default', 'public');
@@ -26,18 +30,14 @@ final readonly class FileService
         $directory = $path !== '' && $path !== '0' ? sprintf('%s/%s', $path, $key) : $key;
 
         try {
-            // Validar arquivo
             throw_unless($file->isValid(), RuntimeException::class, 'Arquivo enviado é inválido');
 
             throw_if($file->getSize() === 0, RuntimeException::class, 'Arquivo está vazio');
 
-            // Tentar fazer upload
             $filePath = $file->storePublicly($directory, ['disk' => $disk]);
 
             throw_if(empty($filePath), RuntimeException::class, 'Falha ao fazer upload: caminho vazio retornado');
 
-            // A checagem é só uma confirmação: em disco que nega HEAD (S3 sem permissão) ela
-            // falha sozinha, e derrubar o upload por causa disso seria pior que seguir.
             try {
                 throw_unless(Storage::disk($disk)->exists($filePath), RuntimeException::class, 'Arquivo não foi encontrado no disco após upload: '.$filePath);
             } catch (Throwable $throwable) {

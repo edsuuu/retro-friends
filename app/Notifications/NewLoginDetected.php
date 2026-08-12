@@ -38,6 +38,8 @@ final class NewLoginDetected extends Notification implements ShouldQueue
     }
 
     /**
+     * País e cidade vêm do Cloudflare e podem faltar: linha vazia no e-mail só gera dúvida.
+     *
      * @return array<string, string|int|null>
      */
     private function rows(): array
@@ -51,7 +53,6 @@ final class NewLoginDetected extends Notification implements ShouldQueue
             __('País') => $this->log->country,
         ];
 
-        // País/cidade vêm do Cloudflare e podem faltar: linha vazia no e-mail só gera dúvida.
         return array_filter($rows, fn (string|int|null $value): bool => ! is_null($value) && $value !== '');
     }
 }

@@ -204,7 +204,6 @@ final class CoupleSite extends Model
             ];
         }
 
-        // Cada capítulo tem a sua foto, então o teto é o mesmo do plano.
         $limit = $this->plan?->photoLimit();
 
         return is_null($limit) ? $items : array_slice($items, 0, max($limit, 1));
@@ -402,7 +401,6 @@ final class CoupleSite extends Model
      */
     public function coverImageUrl(): string
     {
-        // Usa a relação já carregada: no site de prévia (não salvo) uma consulta voltaria vazia.
         $backgroundFile = $this->files
             ->filter(fn (File $file): bool => str_contains((string) $file->file_path, 'couple-sites/background'))
             ->sortByDesc('id')

@@ -19,6 +19,9 @@ final class CreateNewUserService implements CreatesNewUsers
     use ProfileValidationRules;
 
     /**
+     * password_set_manually marca que a senha é escolhida pelo usuário: sem isso a tela de
+     * segurança trata a conta como "só Google" e deixa trocar a senha sem pedir a atual.
+     *
      * @param  array<string, string>  $input
      */
     public function create(array $input): User
@@ -32,8 +35,6 @@ final class CreateNewUserService implements CreatesNewUsers
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => Hash::make($input['password']),
-            // Senha escolhida pelo usuário: a tela de segurança precisa exigir a atual
-            // para trocá-la. Sem isso a conta é tratada como "só Google".
             'password_set_manually' => true,
         ]);
 

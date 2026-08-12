@@ -25,5 +25,11 @@ return [
         $toKilobytes((string) ini_get('post_max_size')),
     ),
 
+    'max_megabytes' => round(min(
+        10240,
+        $toKilobytes((string) ini_get('upload_max_filesize')),
+        $toKilobytes((string) ini_get('post_max_size')),
+    ) / 1024, 1),
+
     'max_files' => (int) ini_get('max_file_uploads') ?: 20,
 ];

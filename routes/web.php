@@ -3,19 +3,13 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Auth\GoogleAuthController;
-use App\Http\Controllers\LandingController;
-use App\Http\Controllers\Webhooks\PaymentWebhookController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', LandingController::class)->name('home');
+Route::view('/', 'pages.landing')->name('home');
 
 Route::view('/memorias/{slug}', 'pages.public-site')->name('public-sites.show');
 
 Route::view('/conta-bloqueada', 'pages.account-blocked')->name('account.blocked');
-
-Route::post('/webhooks/abacatepay', PaymentWebhookController::class)
-    ->middleware('webhook.abacatepay')
-    ->name('webhooks.abacatepay');
 
 Route::get('/oauth2/google', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
 Route::get('/oauth2/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');

@@ -44,7 +44,6 @@ final class CoupleSite extends Component
     use WithFileUploads;
 
     /** @var array<int, string> */
-    /** @var array<int, string> */
     private const array REMOVABLE_SECTIONS = ['gallery', 'timeline', 'counter'];
 
     /** @var array<int, string> */
@@ -107,13 +106,15 @@ final class CoupleSite extends Component
 
     public ?int $pickingIndex = null;
 
+    /**
+     * Sem site, a tela de criar vira a de editar: nasce um rascunho e a URL passa a ter o id.
+     */
     public function mount(CoupleSiteService $siteService, ?CoupleSiteModel $site = null): void
     {
         $isNewDraft = ! $site instanceof CoupleSiteModel;
         $site ??= $this->startDraft($siteService);
 
         if ($site instanceof CoupleSiteModel && $isNewDraft) {
-            // A tela de criar vira a de editar: a URL passa a ter o id do rascunho.
             $this->redirectRoute('pages.edit', $site, navigate: true);
 
             return;
@@ -235,11 +236,13 @@ final class CoupleSite extends Component
         unset($this->photoLimit, $this->remainingPhotos);
     }
 
+    /**
+     * Cada capítulo tem sua imagem, então o teto acompanha o do plano.
+     */
     public function addTimelineItem(): void
     {
         $items = $this->timelineItems();
 
-        // Cada capítulo tem sua imagem, então o teto acompanha o do plano.
         $limit = $this->photoLimit;
 
         if (! is_null($limit) && count($items) >= $limit) {
@@ -278,7 +281,7 @@ final class CoupleSite extends Component
         }
 
         $this->validate([
-            'background_image' => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.upload_max_kilobytes()],
+            'background_image' => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.config()->integer('uploads.max_kilobytes')],
         ], [], ['background_image' => 'imagem de fundo']);
 
         $this->processBackgroundImage($fileService, $user, $site);
@@ -434,8 +437,6 @@ final class CoupleSite extends Component
         $site = $original instanceof CoupleSiteModel ? $original->replicate() : new CoupleSiteModel();
 
         if ($original instanceof CoupleSiteModel) {
-            // O replicate não existe no banco: sem as relações copiadas na mão, qualquer
-            // acesso a fotos consultaria com id nulo e voltaria vazio.
             $original->loadMissing(['photos', 'coverPhoto', 'files']);
             $site->setRelation('photos', $original->photos);
             $site->setRelation('coverPhoto', $original->coverPhoto);
@@ -484,12 +485,15 @@ final class CoupleSite extends Component
         session()->flash('status', 'Rascunho salvo.');
     }
 
+    /**
+     * Faltando campo para publicar o trabalho não se perde: o rascunho é gravado antes de a
+     * validação estourar.
+     */
     public function save(CoupleSiteService $siteService, CoupleSitePhotoService $photoService, FileService $fileService): void
     {
         try {
             $this->validate($this->rules());
         } catch (ValidationException $validationException) {
-            // Falta campo para publicar: o trabalho não se perde, o rascunho é gravado.
             $this->saveDraft($siteService);
 
             throw $validationException;
@@ -540,6 +544,9 @@ final class CoupleSite extends Component
         }
     }
 
+    /**
+     * Sem plano escolhido não há checkout: a prévia é onde os planos ficam listados.
+     */
     public function goToPayment(): void
     {
         if (! $this->site instanceof CoupleSiteModel) {
@@ -548,7 +555,6 @@ final class CoupleSite extends Component
 
         $plan = $this->site->plan;
 
-        // Sem plano escolhido não há checkout: a prévia é onde os planos ficam listados.
         if (! $plan instanceof Plan) {
             $this->redirectRoute('pages.preview', $this->site, navigate: true);
 
@@ -623,7 +629,7 @@ final class CoupleSite extends Component
 
         $this->validate([
             'photos' => ['array'],
-            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.upload_max_kilobytes()],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.config()->integer('uploads.max_kilobytes')],
         ], [], ['photos.*' => 'foto']);
 
         if (! is_null($this->remainingPhotos) && count($this->photos) > $this->remainingPhotos) {
@@ -713,7 +719,6 @@ final class CoupleSite extends Component
             $photo->delete();
             $this->site->refresh()->load('photos');
 
-            // A vaga volta a ficar livre: o campo de enviar reaparece.
             unset($this->previewSite, $this->remainingPhotos);
 
             session()->flash('status', 'Foto removida com sucesso.');
@@ -859,9 +864,9 @@ final class CoupleSite extends Component
             'message' => $this->isEditing ? ['nullable', 'string', 'max:5000'] : ['required', 'string', 'max:5000'],
             'music_url' => $this->isEditing ? ['nullable', 'url', 'max:255'] : ['required', 'url', 'max:255'],
             'slug' => ['required', 'alpha_dash', 'max:120'],
-            'background_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.upload_max_kilobytes()],
+            'background_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.config()->integer('uploads.max_kilobytes')],
             'photos' => ['array', 'max:'.($this->remainingPhotos ?? 100)],
-            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.upload_max_kilobytes()],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.config()->integer('uploads.max_kilobytes')],
         ];
     }
 
@@ -902,6 +907,7 @@ final class CoupleSite extends Component
             'types' => CoupleSiteType::cases(),
             'photoPositions' => CoupleSiteModel::PHOTO_POSITIONS,
             'templateGroups' => $this->templateGroups(),
+            'maxMegabytes' => config('uploads.max_megabytes'),
         ]);
     }
 }

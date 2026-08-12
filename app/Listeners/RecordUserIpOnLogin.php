@@ -21,6 +21,9 @@ final readonly class RecordUserIpOnLogin
         private Request $request,
     ) {}
 
+    /**
+     * O last_seen_at é lido antes do record(), que empurra o campo para agora.
+     */
     public function handle(Login $event): void
     {
         if (! $event->user instanceof User) {
@@ -28,7 +31,6 @@ final readonly class RecordUserIpOnLogin
         }
 
         try {
-            // Precisa ser lido antes do record(), que empurra o last_seen_at para agora.
             $lastSeenAt = $this->lastSeenAt($event->user);
 
             $log = $this->logger->record($event->user, $this->request);
