@@ -18,8 +18,10 @@ Route::get('/oauth2/google/callback', [GoogleAuthController::class, 'callback'])
 
 Route::middleware(['auth'])->group(function (): void {
     Route::view('painel', 'client.dashboard')->name('dashboard');
-    Route::view('pagamentos', 'client.payments.index')->name('client.payments');
-    Route::view('pagamento/{site}/{plano}', 'payments.checkout')->name('checkout');
+    Route::prefix('pagamentos')->group(function (): void {
+        Route::view('/', 'client.payments.index')->name('client.payments');
+        Route::view('{site}/{plano}', 'payments.checkout')->name('checkout');
+    });
 
     Route::prefix('paginas')->name('pages.')->group(function (): void {
         Route::view('criar', 'client.pages.create')->name('create');
