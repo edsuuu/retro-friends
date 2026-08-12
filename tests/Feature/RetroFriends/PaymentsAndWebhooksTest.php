@@ -282,3 +282,17 @@ test('endereço escolhido pelo usuário no editor não é perguntado de novo', f
 
     expect($component->instance()->slugPending())->toBeFalse();
 });
+
+test('o webhookSecret da query string não vaza para o log nem para o banco', function (): void {
+    config(['services.abacatepay.webhook_secret' => 'segredo-de-producao']);
+
+    $this->postJson(route('webhooks.abacatepay').'?webhookSecret=segredo-de-producao', [
+        'event' => 'checkout.completed',
+        'data' => ['checkout' => ['id' => 'nao-existe', 'status' => 'PAID']],
+    ], ['Authorization' => 'Bearer '.config('app.internal_api_token')])->assertUnprocessable();
+
+    $log = PaymentWebhookLog::query()->sole();
+
+    expect(json_encode($log->payload))->not->toContain('segredo-de-producao')
+        ->and($log->payload)->toHaveKey('event');
+});
