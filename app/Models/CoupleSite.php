@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Support\Carbon;
 use App\Enums\CoupleSiteStatus;
 use App\Enums\CoupleSiteType;
 use App\Models\Concerns\HasEncryptedRouteKey;
@@ -26,15 +27,15 @@ use Override;
  * @property CoupleSiteType $type
  * @property string $title
  * @property array<int, string>|null $people_names
- * @property \Illuminate\Support\Carbon|null $main_date
+ * @property Carbon|null $main_date
  * @property string|null $message
  * @property array<string, mixed>|null $content
  * @property string $slug
  * @property CoupleSiteStatus $status
  * @property string|null $public_url
  * @property string|null $music_url
- * @property \Illuminate\Support\Carbon|null $published_at
- * @property \Illuminate\Support\Carbon|null $expires_at
+ * @property Carbon|null $published_at
+ * @property Carbon|null $expires_at
  * @property-read User $user
  * @property-read Plan|null $plan
  * @property-read Collection<int, CoupleSitePhoto> $photos

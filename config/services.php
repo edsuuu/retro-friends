@@ -41,7 +41,14 @@ return [
         'base_url' => env('ABACATEPAY_BASE_URL', 'https://api.abacatepay.com/v2'),
         'token' => env('ABACATEPAY_API_KEY'),
         'webhook_secret' => env('ABACATEPAY_WEBHOOK_SECRET'),
-        'webhook_public_key' => env('ABACATEPAY_WEBHOOK_PUBLIC_KEY'),
+        /**
+         * Chave pública da AbacatePay usada como segredo do HMAC-SHA256 da assinatura
+         * (header X-Webhook-Signature). É a mesma para todas as contas e está publicada
+         * na documentação, por isso fica fixa aqui em vez de vir do .env.
+         *
+         * @see https://docs.abacatepay.com — Webhooks > Verificação e Segurança
+         */
+        'webhook_public_key' => 't9dXRhHHo3yDEj5pVDYz0frf7q6bMKyMRmxxCPIPp3RCplBfXRxqlC6ZpiWmOqj4L63qEaeUOtrCI8P0VMUgo6iIga2ri9ogaHFs0WIIywSMg0q7RmBfybe1E5XJcfC4IW3alNqym0tXoAKkzvfEjZxV6bE0oG2zJrNNYmUCKZyV0KZ3JS8Votf9EAWWYdiDkMkpbMdPggfh1EqHlVkMiTady6jOR3hyzGEHrIz2Ret0xHKMbiqkr9HS1JhNHDX9',
         'expires_in' => (int) env('ABACATEPAY_EXPIRES_IN', 3600),
 
         /**

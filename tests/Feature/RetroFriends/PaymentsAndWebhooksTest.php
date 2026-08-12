@@ -14,6 +14,23 @@ use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 
+/**
+ * Assina o corpo como a AbacatePay faz: HMAC-SHA256 do JSON cru com a chave pública.
+ *
+ * @param  array<string, mixed>  $body
+ * @return array<string, string>
+ */
+function abacateWebhookHeaders(array $body): array
+{
+    $publicKey = (string) config('services.abacatepay.webhook_public_key');
+
+    return [
+        'X-Webhook-Signature' => base64_encode(
+            hash_hmac('sha256', (string) json_encode($body), $publicKey, true)
+        ),
+    ];
+}
+
 test('checkout creates a pending payment through livewire', function (): void {
     config([
         'services.abacatepay.token' => 'test-token',
@@ -100,17 +117,30 @@ test('checkout can create a card payment preference', function (): void {
 test('webhook logs invalid payload before returning error', function (): void {
     config(['services.abacatepay.webhook_secret' => null]);
 
-    $this->postJson(route('webhooks.abacatepay'), [
-        'event' => 'transparent.completed',
-    ], [
-        'Authorization' => 'Bearer '.config('app.internal_api_token'),
-    ])->assertUnprocessable();
+    $body = ['event' => 'transparent.completed'];
+
+    $this->postJson(route('webhooks.abacatepay'), $body, abacateWebhookHeaders($body))
+        ->assertUnprocessable();
 
     $log = PaymentWebhookLog::query()->sole();
 
     expect($log->status)->toBe(PaymentStatus::Approved)
         ->and($log->processed)->toBeFalse()
         ->and($log->error_message)->toBe('Webhook sem ID externo de pagamento.');
+});
+
+test('webhook sem assinatura válida é rejeitado', function (): void {
+    config(['services.abacatepay.webhook_secret' => null]);
+
+    $body = ['id' => 'evt_forjado', 'event' => 'checkout.completed'];
+
+    $this->postJson(route('webhooks.abacatepay'), $body)->assertUnauthorized();
+    $this->postJson(route('webhooks.abacatepay'), $body, ['X-Webhook-Signature' => 'assinatura-errada'])
+        ->assertUnauthorized();
+    $this->postJson(route('webhooks.abacatepay'), ['id' => 'outro'], abacateWebhookHeaders($body))
+        ->assertUnauthorized();
+
+    expect(PaymentWebhookLog::query()->count())->toBe(0);
 });
 
 test('approved webhook activates couple site', function (): void {
@@ -124,7 +154,7 @@ test('approved webhook activates couple site', function (): void {
         'external_payment_id' => 'abacate_test_123',
     ]);
 
-    $this->postJson(route('webhooks.abacatepay'), [
+    $body = [
         'event' => 'transparent.completed',
         'data' => [
             'transparent' => [
@@ -132,9 +162,9 @@ test('approved webhook activates couple site', function (): void {
                 'status' => 'PAID',
             ],
         ],
-    ], [
-        'Authorization' => 'Bearer '.config('app.internal_api_token'),
-    ])->assertOk();
+    ];
+
+    $this->postJson(route('webhooks.abacatepay'), $body, abacateWebhookHeaders($body))->assertOk();
 
     expect($payment->refresh()->status)->toBe(PaymentStatus::Approved)
         ->and($site->refresh()->status)->toBe(CoupleSiteStatus::Active);
@@ -151,7 +181,7 @@ test('checkout completed webhook activates couple site', function (): void {
         'external_payment_id' => 'bill_checkout_123',
     ]);
 
-    $this->postJson(route('webhooks.abacatepay'), [
+    $body = [
         'id' => 'evt_checkout_123',
         'event' => 'checkout.completed',
         'data' => [
@@ -161,9 +191,9 @@ test('checkout completed webhook activates couple site', function (): void {
                 'methods' => ['CARD'],
             ],
         ],
-    ], [
-        'Authorization' => 'Bearer '.config('app.internal_api_token'),
-    ])->assertOk();
+    ];
+
+    $this->postJson(route('webhooks.abacatepay'), $body, abacateWebhookHeaders($body))->assertOk();
 
     expect($payment->refresh()->status)->toBe(PaymentStatus::Approved)
         ->and($site->refresh()->status)->toBe(CoupleSiteStatus::Active);
@@ -185,7 +215,7 @@ test('every delivery is logged, including duplicates, without reprocessing', fun
         'event' => 'checkout.completed',
         'data' => ['checkout' => ['id' => 'abacate_dup_1', 'status' => 'PAID']],
     ];
-    $headers = ['Authorization' => 'Bearer '.config('app.internal_api_token')];
+    $headers = abacateWebhookHeaders($body);
 
     $this->postJson(route('webhooks.abacatepay'), $body, $headers)->assertOk();
     $this->postJson(route('webhooks.abacatepay'), $body, $headers)->assertOk();
@@ -203,9 +233,8 @@ test('every delivery is logged, including duplicates, without reprocessing', fun
 test('a payload the gateway cannot read is still logged', function (): void {
     config(['services.abacatepay.webhook_secret' => null]);
 
-    $this->postJson(route('webhooks.abacatepay'), ['lixo' => true], [
-        'Authorization' => 'Bearer '.config('app.internal_api_token'),
-    ])->assertUnprocessable();
+    $this->postJson(route('webhooks.abacatepay'), ['lixo' => true], abacateWebhookHeaders(['lixo' => true]))
+        ->assertUnprocessable();
 
     $log = PaymentWebhookLog::query()->sole();
 
@@ -286,10 +315,16 @@ test('endereço escolhido pelo usuário no editor não é perguntado de novo', f
 test('o webhookSecret da query string não vaza para o log nem para o banco', function (): void {
     config(['services.abacatepay.webhook_secret' => 'segredo-de-producao']);
 
-    $this->postJson(route('webhooks.abacatepay').'?webhookSecret=segredo-de-producao', [
+    $body = [
         'event' => 'checkout.completed',
         'data' => ['checkout' => ['id' => 'nao-existe', 'status' => 'PAID']],
-    ], ['Authorization' => 'Bearer '.config('app.internal_api_token')])->assertUnprocessable();
+    ];
+
+    $this->postJson(
+        route('webhooks.abacatepay').'?webhookSecret=segredo-de-producao',
+        $body,
+        abacateWebhookHeaders($body)
+    )->assertUnprocessable();
 
     $log = PaymentWebhookLog::query()->sole();
 
