@@ -182,6 +182,15 @@ return [
         'name' => [
             'regex' => 'Informe nome e sobrenome.',
         ],
+        'buyer_name' => [
+            'regex' => 'Informe nome e sobrenome.',
+        ],
+        'slug' => [
+            'alpha_dash' => 'O endereço aceita apenas letras, números e hífen.',
+        ],
+        'site_slug' => [
+            'alpha_dash' => 'O endereço aceita apenas letras, números e hífen.',
+        ],
     ],
 
     /*
@@ -241,6 +250,22 @@ return [
         'category' => 'categoria',
         'blood_type' => 'tipo sanguíneo',
         'birth_date' => 'data de nascimento',
+
+        'buyer_name' => 'nome',
+        'buyer_email' => 'e-mail',
+        'payment_method' => 'forma de pagamento',
+        'save_payment_details' => 'salvar dados do cartão',
+        'site_slug' => 'endereço da página',
+        'slug' => 'endereço da página',
+        'people_names' => 'nomes das pessoas',
+        'main_date' => 'data principal',
+        'music_url' => 'música/link',
+        'background_image' => 'imagem de fundo',
+        'photos' => 'fotos',
+        'photos.*' => 'foto',
+        'type' => 'tipo de página',
+        'code' => 'código',
+        'recovery_code' => 'código de recuperação',
     ],
 
 ];
