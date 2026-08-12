@@ -82,7 +82,7 @@ final class TicketResource extends Resource
                     ->requiresConfirmation()
                     ->modalDescription('O cliente recebe um e-mail avisando que o chamado foi encerrado e não poderá mais responder.')
                     ->visible(fn (Ticket $record): bool => ! $record->isClosed())
-                    ->action(fn (Ticket $record, TicketService $ticketService) => $ticketService->close($record)),
+                    ->action(fn (Ticket $record, TicketService $ticketService): Ticket => $ticketService->close($record)),
             ]);
     }
 

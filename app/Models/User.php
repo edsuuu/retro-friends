@@ -23,7 +23,6 @@ use Spatie\Permission\Traits\HasRoles;
 
 /**
  * @property int $id
- * @property string $external_id
  * @property string $name
  * @property string $email
  */
@@ -103,27 +102,6 @@ final class User extends Authenticatable implements Auditable, FilamentUser
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->hasRole('Administrador');
-    }
-
-    /**
-     * Identificador público do usuário: entra no começo do slug para que dois usuários
-     * possam nomear a página do mesmo jeito sem colidir. Nunca expõe o id interno.
-     */
-    public static function freshExternalId(): string
-    {
-        do {
-            $externalId = Str::lower(Str::random(8));
-        } while (self::query()->withTrashed()->where('external_id', $externalId)->exists());
-
-        return $externalId;
-    }
-
-    #[Override]
-    protected static function booted(): void
-    {
-        self::creating(static function (self $user): void {
-            $user->external_id ??= self::freshExternalId();
-        });
     }
 
     public function isBlocked(): bool

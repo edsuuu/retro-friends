@@ -61,12 +61,12 @@ final class Index extends Component
                 subject: $this->subject,
                 body: $this->body,
             ));
-        } catch (Throwable $exception) {
+        } catch (Throwable $throwable) {
             Log::channel('daily')->error('[ERRO] falha ao abrir o chamado', [
-                'exception' => $exception,
-                'message' => $exception->getMessage(),
-                'file' => $exception->getFile(),
-                'line' => $exception->getLine(),
+                'exception' => $throwable,
+                'message' => $throwable->getMessage(),
+                'file' => $throwable->getFile(),
+                'line' => $throwable->getLine(),
                 'user_id' => $user->id,
             ]);
 

@@ -45,7 +45,7 @@ final class TicketService
      */
     public function reply(Ticket $ticket, User $author, string $body): TicketMessage
     {
-        throw_if($ticket->isClosed(), new RuntimeException('Chamado fechado não aceita resposta.'));
+        throw_if($ticket->isClosed(), RuntimeException::class, 'Chamado fechado não aceita resposta.');
 
         $fromAdmin = $author->hasRole(self::ADMIN_ROLE);
 
@@ -103,12 +103,12 @@ final class TicketService
     {
         try {
             $user->notify($notification);
-        } catch (Throwable $exception) {
+        } catch (Throwable $throwable) {
             Log::channel('daily')->error('[ERRO] falha ao avisar sobre o chamado', [
-                'exception' => $exception,
-                'message' => $exception->getMessage(),
-                'file' => $exception->getFile(),
-                'line' => $exception->getLine(),
+                'exception' => $throwable,
+                'message' => $throwable->getMessage(),
+                'file' => $throwable->getFile(),
+                'line' => $throwable->getLine(),
                 'user_id' => $user->id,
             ]);
         }
