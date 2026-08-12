@@ -62,12 +62,12 @@
 
         @if($layout === 'auth')
             {{-- flex-1 em vez de h-dvh: com a faixa de sandbox no topo, altura cheia estouraria a tela. --}}
-            <div class="relative min-h-0 w-full flex-1 overflow-hidden">
+            <div class="app-shell relative min-h-0 w-full flex-1 overflow-hidden">
                 <x-ui.navbar :context="$layout" />
                 {{ $slot }}
             </div>
         @else
-            <div @class(['min-w-0 flex-1 transition-[margin] duration-300', 'md:ml-64' => $layout === 'sidebar', 'app-content pt-14 md:pt-0' => $layout === 'client'])>
+            <div @class(['app-shell min-w-0 flex-1 transition-[margin] duration-300', 'md:ml-64' => $layout === 'sidebar', 'app-content pt-14 md:pt-0' => $layout === 'client'])>
                 {{ $slot }}
             </div>
         @endif

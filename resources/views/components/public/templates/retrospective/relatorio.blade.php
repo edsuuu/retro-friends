@@ -31,5 +31,4 @@
     <x-public.timeline :site="$site" :editable="$editable" variant="lista" />
     <x-public.gallery :site="$site" :editable="$editable" variant="grade" />
     <x-public.share-actions :site="$site" />
-    <x-ui.footer />
 </div>

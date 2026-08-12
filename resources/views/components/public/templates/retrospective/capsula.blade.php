@@ -30,5 +30,4 @@
     <x-public.gallery :site="$site" :editable="$editable" variant="grade" />
     <x-public.counter :site="$site" :editable="$editable" variant="linha" />
     <x-public.share-actions :site="$site" />
-    <x-ui.footer />
 </div>
