@@ -52,7 +52,7 @@ final class CoupleSiteService
 
         if (! is_null($data->slug) && $data->slug !== $site->slug) {
             $attributes['slug'] = $this->uniqueSlug($site->user, $data->slug, $site);
-            $attributes['public_url'] = CoupleSite::publicUrlFor($attributes['slug']);
+            $attributes['public_url'] = CoupleSite::publicUrlFor($site->user->external_id, $attributes['slug']);
         }
 
         $site->update($attributes);
@@ -71,7 +71,7 @@ final class CoupleSiteService
         if ($updated !== $site->slug) {
             $site->update([
                 'slug' => $updated,
-                'public_url' => CoupleSite::publicUrlFor($updated),
+                'public_url' => CoupleSite::publicUrlFor($site->user->external_id, $updated),
             ]);
         }
 
@@ -79,17 +79,18 @@ final class CoupleSiteService
     }
 
     /**
-     * O id externo do dono abre o slug: sem ele, dois usuários que batizam a página igual
-     * disputam a mesma chave única. O sufixo numérico só resolve repetição do mesmo dono.
+     * A colisão é só dentro do mesmo dono: o id externo dele já abre a URL, então o sufixo
+     * numérico resolve apenas duas páginas do mesmo usuário com o mesmo nome.
      */
     public function uniqueSlug(User $user, string $value, ?CoupleSite $ignore = null): string
     {
-        $base = $this->normalizeSlug($user, $value);
+        $base = $this->normalizeSlug($value);
         $slug = $base;
         $count = 2;
         $ignoreKey = $ignore?->getKey();
 
         while (CoupleSite::query()
+            ->where('user_id', $user->id)
             ->where('slug', $slug)
             ->unless(is_null($ignoreKey), fn ($query) => $query->whereKeyNot($ignoreKey))
             ->exists()
@@ -102,11 +103,11 @@ final class CoupleSiteService
     }
 
     /**
-     * O endereço que o usuário pediu, já com o prefixo do dono e sem desempate numérico.
+     * O endereço que o usuário pediu, sem o desempate numérico.
      */
-    public function normalizeSlug(User $user, string $value): string
+    public function normalizeSlug(string $value): string
     {
-        return Str::start(Str::slug($value) ?: 'memoria', $user->external_id.'-');
+        return Str::slug($value) ?: 'memoria';
     }
 
     /**

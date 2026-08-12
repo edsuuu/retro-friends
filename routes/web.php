@@ -7,7 +7,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'pages.landing')->name('home');
 
-Route::view('/memorias/{slug}', 'pages.public-site')->name('public-sites.show');
+Route::view('/{externalId}/memorias/{slug}', 'pages.public-site')
+    ->whereAlphaNumeric('externalId')
+    ->name('public-sites.show');
 
 Route::view('/conta-bloqueada', 'pages.account-blocked')->name('account.blocked');
 
@@ -16,14 +18,20 @@ Route::get('/oauth2/google/callback', [GoogleAuthController::class, 'callback'])
 
 Route::middleware(['auth'])->group(function (): void {
     Route::view('painel', 'client.dashboard')->name('dashboard');
-    Route::view('paginas/criar', 'client.pages.create')->name('pages.create');
-    Route::view('paginas/editar/{site}', 'client.pages.edit')->name('pages.edit');
-    Route::view('paginas/previa/{site}', 'client.pages.preview')->name('pages.preview');
-    Route::view('paginas/compartilhar/{site}', 'client.pages.share')->name('pages.share');
     Route::view('pagamentos', 'client.payments.index')->name('client.payments');
-    Route::view('ajuda', 'client.tickets.index')->name('tickets.index');
-    Route::view('ajuda/{ticket}', 'client.tickets.show')->name('tickets.show');
     Route::view('pagamento/{site}/{plano}', 'payments.checkout')->name('checkout');
+
+    Route::prefix('paginas')->name('pages.')->group(function (): void {
+        Route::view('criar', 'client.pages.create')->name('create');
+        Route::view('editar/{site}', 'client.pages.edit')->name('edit');
+        Route::view('previa/{site}', 'client.pages.preview')->name('preview');
+        Route::view('compartilhar/{site}', 'client.pages.share')->name('share');
+    });
+
+    Route::prefix('ajuda')->name('tickets.')->group(function (): void {
+        Route::view('/', 'client.tickets.index')->name('index');
+        Route::view('{ticket}', 'client.tickets.show')->name('show');
+    });
 });
 
 require __DIR__.'/settings.php';
