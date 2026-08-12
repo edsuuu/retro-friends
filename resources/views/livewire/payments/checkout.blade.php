@@ -177,7 +177,7 @@
             <div class="mt-6 border-t-2 border-primary-container/20 pt-6">
                 <div class="flex items-end justify-between">
                     <span class="font-headline-sm text-headline-sm">Total</span>
-                    <span class="font-display-lg text-[32px] text-primary">{{ $this->formattedTotal() }}</span>
+                    <span class="font-display-lg text-[26px] text-primary">{{ $this->formattedTotal() }}</span>
                 </div>
             </div>
             <x-ui.button type="button" wire:click="submit" class="mt-8 w-full">Ir para o pagamento</x-ui.button>
