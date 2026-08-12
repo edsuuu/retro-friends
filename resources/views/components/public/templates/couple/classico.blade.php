@@ -22,5 +22,4 @@
     <x-public.timeline :site="$site" :editable="$editable" variant="alternado" />
     <x-public.music-widget :site="$site" />
     <x-public.share-actions :site="$site" />
-    <x-ui.footer />
 </div>

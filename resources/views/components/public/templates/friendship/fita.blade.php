@@ -42,5 +42,4 @@
     <x-public.counter :site="$site" :editable="$editable" variant="linha" />
     <x-public.music-widget :site="$site" />
     <x-public.share-actions :site="$site" />
-    <x-ui.footer />
 </div>

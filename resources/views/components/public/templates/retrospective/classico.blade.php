@@ -59,6 +59,5 @@
         <x-ui.button href="{{ route('dashboard') }}">Começar Minha Retrospectiva</x-ui.button>
     </section>
     <x-public.share-actions :site="$site" />
-    <x-ui.footer />
 </main>
 </div>
