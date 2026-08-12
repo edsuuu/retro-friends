@@ -21,6 +21,12 @@ use Override;
 use OwenIt\Auditing\Contracts\Auditable;
 use Spatie\Permission\Traits\HasRoles;
 
+/**
+ * @property int $id
+ * @property string $external_id
+ * @property string $name
+ * @property string $email
+ */
 #[Fillable(['name', 'email', 'password', 'email_verified_at', 'google_id', 'avatar_url', 'password_set_manually', 'blocked_at', 'blocked_reason'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 final class User extends Authenticatable implements Auditable, FilamentUser

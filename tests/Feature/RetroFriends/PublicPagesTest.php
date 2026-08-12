@@ -13,7 +13,7 @@ test('landing page loads for guests', function (): void {
 test('active public page resolves by slug', function (): void {
     $site = CoupleSite::factory()->active()->create(['title' => 'Ana e Gabriel']);
 
-    $this->get(route('public-sites.show', $site->slug))
+    $this->get(route('public-sites.show', [$site->user->external_id, $site->slug]))
         ->assertOk()
         ->assertSee('Ana e Gabriel');
 });
@@ -21,7 +21,7 @@ test('active public page resolves by slug', function (): void {
 test('draft public page is not visible', function (): void {
     $site = CoupleSite::factory()->create(['status' => CoupleSiteStatus::Draft]);
 
-    $this->get(route('public-sites.show', $site->slug))->assertNotFound();
+    $this->get(route('public-sites.show', [$site->user->external_id, $site->slug]))->assertNotFound();
 });
 
 test('public birthday page uses the birthday template', function (): void {
@@ -30,7 +30,7 @@ test('public birthday page uses the birthday template', function (): void {
         'title' => 'Parabéns, Julia',
     ]);
 
-    $this->get(route('public-sites.show', $site->slug))
+    $this->get(route('public-sites.show', [$site->user->external_id, $site->slug]))
         ->assertOk()
         ->assertSee('aniversário')
         ->assertDontSee('Nosso caminho');
