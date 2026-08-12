@@ -104,7 +104,6 @@ Default locale is `pt_BR`. Use Laravel's translation helpers (`__()`, `trans()`)
 ```
 ABACATEPAY_API_KEY=
 ABACATEPAY_WEBHOOK_SECRET=
-ABACATEPAY_WEBHOOK_PUBLIC_KEY=
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 ```
