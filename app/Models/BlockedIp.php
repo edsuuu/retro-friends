@@ -11,8 +11,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Override;
 
-#[Fillable(['ip', 'reason', 'blocked_by_user_id', 'expires_at'])]
-
 /**
  * @property int $id
  * @property string $ip
@@ -23,6 +21,7 @@ use Override;
  * @property \Illuminate\Support\Carbon $updated_at
  * @property-read User|null $blockedBy
  */
+#[Fillable(['ip', 'reason', 'blocked_by_user_id', 'expires_at'])]
 final class BlockedIp extends Model
 {
     /** @use HasFactory<BlockedIpFactory> */

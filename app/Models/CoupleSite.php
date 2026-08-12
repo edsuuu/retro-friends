@@ -9,6 +9,7 @@ use App\Enums\CoupleSiteType;
 use App\Models\Concerns\HasEncryptedRouteKey;
 use Database\Factories\CoupleSiteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,23 +18,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\Storage;
 use Override;
-
-#[Fillable([
-    'user_id',
-    'plan_id',
-    'type',
-    'title',
-    'people_names',
-    'main_date',
-    'message',
-    'content',
-    'slug',
-    'status',
-    'public_url',
-    'music_url',
-    'published_at',
-    'expires_at',
-])]
 
 /**
  * @property int $id
@@ -56,6 +40,22 @@ use Override;
  * @property-read Collection<int, CoupleSitePhoto> $photos
  * @property-read CoupleSitePhoto|null $coverPhoto
  */
+#[Fillable([
+    'user_id',
+    'plan_id',
+    'type',
+    'title',
+    'people_names',
+    'main_date',
+    'message',
+    'content',
+    'slug',
+    'status',
+    'public_url',
+    'music_url',
+    'published_at',
+    'expires_at',
+])]
 final class CoupleSite extends Model
 {
     use HasEncryptedRouteKey;
