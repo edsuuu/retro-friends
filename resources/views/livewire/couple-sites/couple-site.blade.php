@@ -267,9 +267,9 @@
                         </div>
 
                         <x-form.input id="title" label="Título da página" wire="title" live required
-                                      placeholder="{{ $this->placeholders['title'] }}"/>
+                                      :placeholder="$this->placeholders['title']"/>
                         <x-form.input id="people_names" label="Nomes das pessoas" wire="people_names" live
-                                      placeholder="{{ $this->placeholders['people_names'] }}"
+                                      :placeholder="$this->placeholders['people_names']"
                                       :required="$this->mode !== 'edit'"/>
 
                         <x-form.file-upload
@@ -296,7 +296,7 @@
 
                     <x-editor.section id="mensagem" icon="chat_bubble" title="Mensagem">
                         <x-form.textarea id="message" label="Mensagem personalizada" wire="message" live rows="5"
-                                         placeholder="{{ $this->placeholders['message'] }}"
+                                         :placeholder="$this->placeholders['message']"
                                          :required="$this->mode !== 'edit'"/>
                     </x-editor.section>
 
@@ -476,15 +476,19 @@
 
                         <div>
                             <x-form.input id="slug" label="Endereço da página" wire="slug" live
-                                          placeholder="{{ $this->placeholders['slug'] }}" required/>
+                                          :placeholder="$this->placeholders['slug']" required/>
                             <p class="mt-2 font-caption text-caption text-on-surface-variant">
                                 Sua página vai ficar em
-                                <span class="break-all text-primary">{{ url('/memorias/'.Str::slug($slug ?: $this->placeholders['slug'])) }}</span>
+                                <span class="break-all text-primary">{{ $this->publicUrlPreview }}</span>
                             </p>
                         </div>
                     </x-editor.section>
                 </div>
                 <div class="border-t border-outline-variant/20 px-6 py-4">
+                    @error('save')
+                    <p class="mb-3 font-caption text-caption text-error">{{ $message }}</p>
+                    @enderror
+
                     <div class="flex flex-col gap-2 sm:flex-row">
                         <x-ui.button
                                 variant="secondary"

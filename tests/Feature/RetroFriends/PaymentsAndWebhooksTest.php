@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\CoupleSiteStatus;
+use App\Enums\CoupleSiteType;
 use App\Enums\PaymentGateway;
 use App\Enums\PaymentStatus;
 use App\Livewire\Payments\Checkout;
@@ -11,6 +12,8 @@ use App\Models\Payment;
 use App\Models\PaymentWebhookLog;
 use App\Models\Plan;
 use App\Models\User;
+use App\Services\CoupleSites\CoupleSiteService;
+use App\Services\CoupleSites\DTO\CreateCoupleSiteData;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 
@@ -280,7 +283,9 @@ test('endereço ainda derivado do título é confirmado no checkout, sem trocar 
     $site = CoupleSite::factory()->for($user)->create(['title' => 'Festa da Ana', 'slug' => 'festa-da-ana']);
     $plan = Plan::factory()->create();
 
-    // Outra página já ocupa o endereço desejado.
+    // Outra página do MESMO usuário já ocupa o endereço desejado — de outro usuário não colide,
+    // porque o id externo do dono abre o slug.
+    CoupleSite::factory()->for($user)->create(['slug' => $user->external_id.'-aniversario-2026']);
     CoupleSite::factory()->create(['slug' => 'aniversario-2026']);
 
     $component = Livewire::actingAs($user)->test(Checkout::class, ['site' => $site, 'plan' => $plan]);
@@ -290,7 +295,7 @@ test('endereço ainda derivado do título é confirmado no checkout, sem trocar 
     $component->set('site_slug', 'aniversario-2026');
 
     expect($component->instance()->slugTaken())->toBeTrue()
-        ->and($component->instance()->slugSuggestion())->toBe('aniversario-2026-2');
+        ->and($component->instance()->slugSuggestion())->toBe($user->external_id.'-aniversario-2026-2');
 
     // Sem confirmar, o checkout não passa e a página mantém o endereço antigo.
     $component->call('submit')->assertHasErrors('site_slug');
@@ -299,7 +304,28 @@ test('endereço ainda derivado do título é confirmado no checkout, sem trocar 
 
     $component->call('useSuggestedSlug');
 
-    expect($component->get('site_slug'))->toBe('aniversario-2026-2');
+    expect($component->get('site_slug'))->toBe($user->external_id.'-aniversario-2026-2');
+});
+
+test('usuários diferentes podem usar o mesmo endereço', function (): void {
+    $ana = User::factory()->create();
+    $bia = User::factory()->create();
+
+    $service = resolve(CoupleSiteService::class);
+
+    $daAna = $service->create($ana, new CreateCoupleSiteData(
+        type: CoupleSiteType::Couple, title: 'Retrospectiva 2026', peopleNames: ['Ana'],
+        mainDate: null, message: null, musicUrl: null, slug: 'retrospectiva-2026', content: [],
+    ));
+
+    $daBia = $service->create($bia, new CreateCoupleSiteData(
+        type: CoupleSiteType::Couple, title: 'Retrospectiva 2026', peopleNames: ['Bia'],
+        mainDate: null, message: null, musicUrl: null, slug: 'retrospectiva-2026', content: [],
+    ));
+
+    expect($daAna->slug)->toBe($ana->external_id.'-retrospectiva-2026')
+        ->and($daBia->slug)->toBe($bia->external_id.'-retrospectiva-2026')
+        ->and($daAna->slug)->not->toBe($daBia->slug);
 });
 
 test('endereço escolhido pelo usuário no editor não é perguntado de novo', function (): void {

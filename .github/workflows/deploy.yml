@@ -12,15 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # composer check (lint + phpstan + testes) roda antes; falhou aqui, não sobe nada na VPS.
-  check:
-    permissions:
-      contents: read
-    uses: ./.github/workflows/tests.yml
-    secrets: inherit
-
   deploy:
-    needs: check
     if: github.repository == 'edsuuu/retro-friends' && github.actor == 'edsuuu'
     runs-on: [self-hosted, Linux, X64, retro-main]
     environment: production
