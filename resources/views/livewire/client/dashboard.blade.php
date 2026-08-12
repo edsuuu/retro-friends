@@ -4,16 +4,10 @@
             <h1 class="mb-2 break-words font-display-lg text-display-lg-mobile text-primary md:text-display-lg">Bem-vindo, {{ auth()->user()?->shortName() }}</h1>
             <p class="max-w-xl font-body-lg text-body-lg text-on-surface-variant">Aqui estão suas páginas criadas, rascunhos e links prontos para compartilhar.</p>
         </div>
-        <div class="flex w-full shrink-0 flex-col gap-2 sm:flex-row md:w-auto">
-            <x-ui.button variant="secondary" href="{{ route('tickets.index') }}" class="w-full justify-center md:w-auto">
-                <span class="material-symbols-outlined">support_agent</span>
-                Meus chamados
-            </x-ui.button>
-            <x-ui.button href="{{ route('pages.create') }}" class="w-full justify-center md:w-auto">
-                <span class="material-symbols-outlined">add</span>
-                Criar nova página
-            </x-ui.button>
-        </div>
+        <x-ui.button href="{{ route('pages.create') }}" class="w-full shrink-0 md:w-auto">
+            <span class="material-symbols-outlined">add</span>
+            Criar nova página
+        </x-ui.button>
     </header>
 
     <section class="mb-12 grid grid-cols-3 gap-3 md:gap-gutter">
