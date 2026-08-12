@@ -204,7 +204,7 @@ final class CoupleSite extends Component
         $desired = $desired !== '' ? $desired : $this->placeholders['slug'];
 
         return CoupleSiteModel::publicUrlFor(
-            $user->external_id,
+            $user->id,
             resolve(CoupleSiteService::class)->uniqueSlug($user, $desired, $this->site)
         );
     }

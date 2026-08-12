@@ -284,7 +284,7 @@ test('endereço ainda derivado do título é confirmado no checkout, sem trocar 
     $plan = Plan::factory()->create();
 
     // Outra página do MESMO usuário já ocupa o endereço desejado — de outro usuário não colide,
-    // porque o id externo do dono abre a URL.
+    // porque o id do dono abre a URL.
     CoupleSite::factory()->for($user)->create(['slug' => 'aniversario-2026']);
     CoupleSite::factory()->create(['slug' => 'aniversario-2026']);
 
@@ -314,16 +314,14 @@ test('usuários diferentes podem usar o mesmo endereço', function (): void {
     $service = resolve(CoupleSiteService::class);
 
     $daAna = $service->create($ana, new CreateCoupleSiteData(
-        type: CoupleSiteType::Couple, title: 'Retrospectiva 2026', peopleNames: ['Ana'],
-        mainDate: null, message: null, musicUrl: null, slug: 'retrospectiva-2026', content: [],
+        type: CoupleSiteType::Couple, title: 'Retrospectiva 2026', peopleNames: ['Ana'], slug: 'retrospectiva-2026', content: [],
     ));
 
     $daBia = $service->create($bia, new CreateCoupleSiteData(
-        type: CoupleSiteType::Couple, title: 'Retrospectiva 2026', peopleNames: ['Bia'],
-        mainDate: null, message: null, musicUrl: null, slug: 'retrospectiva-2026', content: [],
+        type: CoupleSiteType::Couple, title: 'Retrospectiva 2026', peopleNames: ['Bia'], slug: 'retrospectiva-2026', content: [],
     ));
 
-    // O slug se repete de propósito: quem separa as duas páginas é o id externo do dono na URL.
+    // O slug se repete de propósito: quem separa as duas páginas é o id do dono na URL.
     expect($daAna->slug)->toBe('retrospectiva-2026')
         ->and($daBia->slug)->toBe('retrospectiva-2026')
         ->and($daAna->publicLink())->not->toBe($daBia->publicLink());
