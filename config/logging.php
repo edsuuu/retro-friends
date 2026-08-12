@@ -72,6 +72,20 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => env('LOG_DAILY_DAYS', 14),
+            'permission' => 0664,
+            'replace_placeholders' => true,
+        ],
+
+        /*
+         * Tudo que entra e sai da gateway de pagamento. Arquivo próprio para o webhook não
+         * se perder no meio do laravel.log — aparece separado no Log Viewer.
+         */
+        'payments' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/payments.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'days' => env('LOG_PAYMENTS_DAYS', 30),
+            'permission' => 0664,
             'replace_placeholders' => true,
         ],
 

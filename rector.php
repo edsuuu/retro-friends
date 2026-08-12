@@ -3,9 +3,12 @@
 declare(strict_types=1);
 
 use Rector\Caching\ValueObject\Storage\FileCacheStorage;
+use Rector\CodeQuality\Rector\Empty_\SimplifyEmptyCheckOnEmptyArrayRector;
+use Rector\CodingStyle\Rector\FuncCall\CountArrayToEmptyArrayComparisonRector;
 use Rector\Config\RectorConfig;
 use Rector\Exception\Configuration\InvalidConfigurationException;
 use Rector\Php83\Rector\ClassMethod\AddOverrideAttributeToOverriddenMethodsRector;
+use Rector\Strict\Rector\Empty_\DisallowedEmptyRuleFixerRector;
 use Rector\TypeDeclaration\Rector\StmtsAwareInterface\DeclareStrictTypesRector;
 use RectorLaravel\Set\LaravelSetList;
 use RectorLaravel\Set\LaravelSetProvider;
@@ -55,6 +58,11 @@ try {
         ])
         ->withSkip([
             AddOverrideAttributeToOverriddenMethodsRector::class,
+
+            // O padrão do projeto para array vazio é empty()/count(), não "=== []".
+            SimplifyEmptyCheckOnEmptyArrayRector::class,
+            CountArrayToEmptyArrayComparisonRector::class,
+            DisallowedEmptyRuleFixerRector::class,
         ])
         ->withPreparedSets(
             deadCode: true,
@@ -67,6 +75,8 @@ try {
         ->withRules([
             DeclareStrictTypesRector::class,
         ]);
-} catch (InvalidConfigurationException $e) {
+} catch (InvalidConfigurationException $exception) {
+    error_log('[ERRO] configuração do Rector inválida: '.$exception->getMessage());
 
+    throw $exception;
 }

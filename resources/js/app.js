@@ -1,9 +1,13 @@
 import flatpickr from 'flatpickr';
 import { Portuguese } from 'flatpickr/dist/l10n/pt.js';
-import Collapse from '@alpinejs/collapse';
+import { GoogleAuth } from './google-auth.js';
+import { Lightbox } from './lightbox.js';
+import { Parallax } from './parallax.js';
 
 document.addEventListener('alpine:init', () => {
-    Alpine.plugin(Collapse);
+    Alpine.data('googleAuth', (config = {}) => new GoogleAuth(config));
+
+    Alpine.data('lightbox', (images = []) => new Lightbox(images));
 
     Alpine.directive('datepicker', (el, _bindings, { cleanup }) => {
         const fp = flatpickr(el, {
@@ -21,3 +25,8 @@ document.addEventListener('alpine:init', () => {
         cleanup(() => fp.destroy());
     });
 });
+
+Parallax.start();
+
+document.addEventListener('livewire:navigated', () => Parallax.start());
+document.addEventListener('livewire:init', () => Livewire.hook('morph.updated', () => Parallax.start()));

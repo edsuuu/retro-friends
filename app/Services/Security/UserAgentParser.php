@@ -11,7 +11,7 @@ final class UserAgentParser
      */
     public function parse(?string $userAgent): array
     {
-        if ($userAgent === null || $userAgent === '') {
+        if (is_null($userAgent) || $userAgent === '') {
             return ['browser' => null, 'platform' => null, 'device' => null, 'is_bot' => false];
         }
 

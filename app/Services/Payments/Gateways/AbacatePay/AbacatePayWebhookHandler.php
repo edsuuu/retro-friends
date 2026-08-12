@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\Payments\Gateways\AbacatePay;
 
-use App\Contracts\Payments\WebhookGatewayInterface;
 use App\Enums\PaymentGateway;
 use App\Enums\PaymentStatus;
+use App\Services\Payments\Contracts\WebhookGatewayInterface;
 use App\Services\Payments\PaymentStatusService;
 
 final readonly class AbacatePayWebhookHandler implements WebhookGatewayInterface

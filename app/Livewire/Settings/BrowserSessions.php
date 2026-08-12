@@ -101,11 +101,6 @@ final class BrowserSessions extends Component
         Flux::toast(variant: 'success', text: __('Outras sessões foram revogadas.'));
     }
 
-    public function render(): View
-    {
-        return view('livewire.settings.browser-sessions');
-    }
-
     /**
      * @return array{
      *     id: string,
@@ -231,5 +226,10 @@ final class BrowserSessions extends Component
     private function timestamp(mixed $value): int
     {
         return is_numeric($value) ? (int) $value : 0;
+    }
+
+    public function render(): View
+    {
+        return view('livewire.settings.browser-sessions');
     }
 }

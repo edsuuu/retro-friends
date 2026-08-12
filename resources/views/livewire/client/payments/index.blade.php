@@ -33,11 +33,13 @@
 	                            <td class="px-gutter py-4 font-body-md text-body-md text-on-surface">{{ $payment->formattedAmount() }}</td>
                             <td class="px-gutter py-4"><x-ui.status-badge :status="$payment->status" /></td>
                             <td class="px-gutter py-4 font-caption text-caption text-secondary">{{ $payment->paid_at?->format('d/m/Y') ?: '-' }}</td>
-                            <td class="px-gutter py-4 font-caption text-caption text-secondary">{{ $payment->expires_at?->format('d/m/Y') ?: '-' }}</td>
+                            {{-- A expiração é a da página, não a do checkout: Payment.expires_at
+                                 é a validade do PIX e nunca chega a ser preenchida. --}}
+                            <td class="px-gutter py-4 font-caption text-caption text-secondary">{{ $payment->coupleSite->expires_at?->format('d/m/Y') ?: 'Sem expiração' }}</td>
                         </tr>
                     @empty
                         <tr>
-	                            <td colspan="7" class="px-gutter py-12 text-center font-body-md text-body-md text-on-surface-variant">Nenhum pagamento encontrado.</td>
+	                       <td colspan="7" class="px-gutter py-12 text-center font-body-md text-body-md text-on-surface-variant">Nenhum pagamento encontrado.</td>
                         </tr>
                     @endforelse
                 </tbody>

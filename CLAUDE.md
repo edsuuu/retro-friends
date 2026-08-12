@@ -24,7 +24,7 @@ composer check          # lint + phpstan + test (full CI pipeline)
 
 ## Architecture Overview
 
-This is a Laravel 13 SaaS platform ("Eternize") where users create personalized couple sites. The core domain is: **User → CoupleSite → Plan → Payment**.
+This is a Laravel 13 SaaS platform ("Retro Friends") where users create personalized couple sites. The core domain is: **User → CoupleSite → Plan → Payment**.
 
 ### Service Layer
 
@@ -47,9 +47,14 @@ Key services:
 
 To add a new payment gateway: implement `GatewayClientInterface` and `WebhookGatewayInterface`, then rebind in `AppServiceProvider`.
 
-### DTOs
+### Contracts e DTOs
 
-Typed data transfer objects in `app/DTOs/` (or per-domain subfolders):
+Interfaces e DTOs moram junto do serviço que os usa — `app/Services/<Domínio>/Contracts/` e
+`app/Services/<Domínio>/DTO/` — não numa pasta global em `app/`.
+
+`app/Services/Payments/Contracts/`: `GatewayClientInterface`, `WebhookGatewayInterface`.
+
+`app/Services/<Domínio>/DTO/`:
 - `CreatePaymentData`, `PaymentResponseData`
 - `CreateCoupleSiteData`, `UpdateCoupleSiteData`
 
@@ -88,7 +93,7 @@ Filament 5.6 at `/admin`, restricted to users with "Administrador" role. Resourc
 
 ### Testing
 
-Tests use Pest 4 with SQLite in-memory database, sync queue, and array cache (see `phpunit.xml`). Feature tests are organized under `tests/Feature/Eternize/` for the core domain (payments, webhooks, public/client pages, Filament access).
+Tests use Pest 4 with SQLite in-memory database, sync queue, and array cache (see `phpunit.xml`). Feature tests are organized under `tests/Feature/RetroFriends/` for the core domain (payments, webhooks, public/client pages, Filament access).
 
 ### Localization
 

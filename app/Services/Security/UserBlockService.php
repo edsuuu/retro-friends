@@ -47,7 +47,7 @@ final readonly class UserBlockService
         /** @var list<string> $ips */
         $ips = $user->ipLogs()->pluck('ip')->map(fn (mixed $ip): string => is_string($ip) ? $ip : '')->filter()->unique()->values()->all();
 
-        if ($ips === []) {
+        if (empty($ips)) {
             return 0;
         }
 
@@ -66,7 +66,7 @@ final readonly class UserBlockService
         foreach ($newIps as $ip) {
             BlockedIp::query()->create([
                 'ip' => $ip,
-                'reason' => $reason !== null && $reason !== ''
+                'reason' => ! is_null($reason) && $reason !== ''
                     ? sprintf('Usuário #%d bloqueado: %s', $user->id, $reason)
                     : sprintf('Usuário #%d bloqueado', $user->id),
                 'blocked_by_user_id' => $blockerId,

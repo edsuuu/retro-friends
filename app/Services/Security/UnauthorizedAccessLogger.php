@@ -37,7 +37,7 @@ final readonly class UnauthorizedAccessLogger
         return UnauthorizedAccessLog::query()->create([
             'user_id' => Auth::id(),
             'ip' => $request->ip(),
-            'user_agent' => $userAgent !== null ? mb_substr($userAgent, 0, 1024) : null,
+            'user_agent' => is_null($userAgent) ? null : mb_substr($userAgent, 0, 1024),
             'browser' => $parsed['browser'],
             'platform' => $parsed['platform'],
             'device' => $parsed['device'],
@@ -48,15 +48,15 @@ final readonly class UnauthorizedAccessLogger
             'route_name' => $request->route() instanceof Route
                 ? $request->route()->getName()
                 : null,
-            'referer' => $request->header('referer') !== null
-                ? mb_substr((string) $request->header('referer'), 0, 2048)
-                : null,
+            'referer' => is_null($request->header('referer'))
+                ? null
+                : mb_substr((string) $request->header('referer'), 0, 2048),
             'reason' => $reason,
             'status_code' => $statusCode,
             'session_id' => $request->hasSession() ? $request->session()->getId() : null,
-            'country' => $request->header('CF-IPCountry') !== null
-                ? mb_substr((string) $request->header('CF-IPCountry'), 0, 2)
-                : null,
+            'country' => is_null($request->header('CF-IPCountry'))
+                ? null
+                : mb_substr((string) $request->header('CF-IPCountry'), 0, 2),
             'headers' => $this->sanitize($this->flattenHeaders($request->headers->all())),
             'query' => $this->sanitize($this->normalizeArray($request->query())),
             'payload' => $this->sanitize($this->normalizeArray($request->except(self::SENSITIVE_KEYS))),

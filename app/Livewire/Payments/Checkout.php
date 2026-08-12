@@ -4,23 +4,35 @@ declare(strict_types=1);
 
 namespace App\Livewire\Payments;
 
-use App\DTOs\Payments\CreatePaymentData;
+use App\Concerns\ProfileValidationRules;
 use App\Enums\CoupleSiteStatus;
 use App\Models\CoupleSite;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\User;
+use App\Services\CoupleSites\CoupleSiteService;
+use App\Services\Payments\DTO\CreatePaymentData;
 use App\Services\Payments\PaymentService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
+/**
+ * @property-read bool $nameLocked
+ * @property-read bool $slugPending
+ * @property-read bool $slugTaken
+ * @property-read string $slugSuggestion
+ */
 #[Title('Checkout')]
 final class Checkout extends Component
 {
+    use ProfileValidationRules;
+
     public CoupleSite $site;
 
     public Plan $plan;
@@ -29,11 +41,19 @@ final class Checkout extends Component
 
     public string $buyer_email = '';
 
+    public string $site_slug = '';
+
     public string $payment_method = 'pix';
 
     public bool $save_payment_details = false;
 
     public ?Payment $createdPayment = null;
+
+    public string $coupon = '';
+
+    public string $couponMessage = '';
+
+    public int $discountCents = 0;
 
     /**
      * @throws Throwable
@@ -51,40 +71,161 @@ final class Checkout extends Component
         $this->plan = $plan;
         $this->buyer_name = (string) $user->name;
         $this->buyer_email = (string) $user->email;
+        $this->site_slug = $site->slug;
     }
 
-    public function submit(PaymentService $paymentService): mixed
+    /**
+     * Nome completo já cadastrado não se discute aqui — é o da conta. Só quem entrou pelo
+     * Google com um nome solto precisa completar antes de pagar.
+     */
+    #[Computed]
+    public function nameLocked(): bool
+    {
+        $pattern = mb_substr(self::FULL_NAME_REGEX, mb_strlen('regex:'));
+
+        return preg_match($pattern, (string) Auth::user()?->name) === 1;
+    }
+
+    /**
+     * Endereço ainda derivado do título: o usuário nunca escolheu como quer a URL.
+     */
+    #[Computed]
+    public function slugPending(): bool
+    {
+        return preg_match(
+            '/^'.preg_quote(Str::slug($this->site->title), '/').'(-\d+)?$/',
+            $this->site->slug
+        ) === 1;
+    }
+
+    /**
+     * O endereço digitado já é de outra página. Antes isso era resolvido em silêncio pelo
+     * uniqueSlug(), que devolvia "-2" e o usuário só descobria a URL depois de pagar.
+     */
+    #[Computed]
+    public function slugTaken(): bool
+    {
+        $desired = Str::slug($this->site_slug);
+
+        return $desired !== '' && $desired !== $this->site->slug && CoupleSite::query()
+            ->where('slug', $desired)
+            ->whereKeyNot($this->site->getKey())
+            ->exists();
+    }
+
+    #[Computed]
+    public function slugSuggestion(): string
+    {
+        return resolve(CoupleSiteService::class)->uniqueSlug($this->site_slug, $this->site);
+    }
+
+    public function useSuggestedSlug(): void
+    {
+        $this->site_slug = $this->slugSuggestion;
+
+        unset($this->slugTaken, $this->slugSuggestion);
+    }
+
+    public function updatedSiteSlug(): void
+    {
+        unset($this->slugTaken, $this->slugSuggestion);
+    }
+
+    public function applyCoupon(): void
+    {
+        $code = mb_strtoupper(mb_trim($this->coupon));
+        $percent = config('coupons.'.$code);
+
+        if (! is_numeric($percent) || (int) $percent <= 0) {
+            $this->discountCents = 0;
+            $this->couponMessage = 'Cupom inválido.';
+
+            return;
+        }
+
+        $percent = min((int) $percent, 100);
+        $this->discountCents = (int) round($this->plan->price_cents * $percent / 100);
+        $this->couponMessage = $percent.'% de desconto aplicado (-'.$this->formatCents($this->discountCents).').';
+    }
+
+    public function totalCents(): int
+    {
+        return max($this->plan->price_cents - $this->discountCents, 0);
+    }
+
+    public function formattedTotal(): string
+    {
+        return $this->formatCents($this->totalCents());
+    }
+
+    public function formattedDiscount(): string
+    {
+        return $this->formatCents($this->discountCents);
+    }
+
+    /**
+     * Só entra na validação o que a tela deixou editar. E-mail vem sempre da conta; o nome,
+     * da conta já atualizada quando o usuário precisou completá-lo aqui.
+     */
+    public function submit(PaymentService $paymentService, CoupleSiteService $siteService): mixed
     {
         $user = Auth::user();
         abort_unless($user instanceof User, 403);
 
-        /** @var array{buyer_name: string, buyer_email: string, payment_method: string, save_payment_details: bool} $validated */
-        $validated = $this->validate([
-            'buyer_name' => ['required', 'string', 'max:120'],
-            'buyer_email' => ['required', 'email', 'max:255'],
+        $rules = [
             'payment_method' => ['required', 'in:pix,credit_card'],
             'save_payment_details' => ['boolean'],
-        ]);
+        ];
+
+        if (! $this->nameLocked) {
+            $rules['buyer_name'] = $this->nameRules();
+        }
+
+        if ($this->slugPending) {
+            $rules['site_slug'] = ['required', 'alpha_dash', 'max:120'];
+        }
+
+        /** @var array{payment_method: string, save_payment_details: bool} $validated */
+        $validated = $this->validate($rules);
+
+        if ($this->slugPending && $this->slugTaken) {
+            $this->addError('site_slug', 'Este endereço já pertence a outra página. Disponível: '.$this->slugSuggestion.'.');
+
+            return null;
+        }
+
+        if (! $this->nameLocked) {
+            $user->forceFill(['name' => $this->buyer_name])->save();
+        }
+
+        if ($this->slugPending) {
+            $siteService->updateSlug($this->site, $this->site_slug);
+        }
 
         $this->createdPayment = $paymentService->createPayment(new CreatePaymentData(
             buyer: $user,
             site: $this->site,
             plan: $this->plan,
-            buyerName: (string) $validated['buyer_name'],
-            buyerEmail: (string) $validated['buyer_email'],
+            buyerName: (string) $user->name,
+            buyerEmail: (string) $user->email,
             paymentMethod: (string) $validated['payment_method'],
             savePaymentDetails: (bool) $validated['save_payment_details'],
         ));
 
         $this->site->update(['status' => CoupleSiteStatus::PendingPayment]);
 
-        session()->flash('status', 'Checkout Abacate Pay criado. Conclua o pagamento para publicar sua página automaticamente.');
+        session()->flash('status', 'Conclua o pagamento para publicar sua página automaticamente.');
 
         if (filled($this->createdPayment->checkout_url)) {
             return redirect()->away((string) $this->createdPayment->checkout_url);
         }
 
         return null;
+    }
+
+    private function formatCents(int $cents): string
+    {
+        return 'R$ '.number_format($cents / 100, 2, ',', '.');
     }
 
     public function render(): View

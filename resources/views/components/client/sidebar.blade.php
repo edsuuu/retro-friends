@@ -1,14 +1,8 @@
-@php
-    $user = auth()->user();
-    $nameParts = explode(' ', $user->name ?? '');
-    $displayName = trim(implode(' ', array_slice($nameParts, 0, 2)));
-@endphp
-
 <div x-data="{ open: false }">
     {{-- Mobile top bar --}}
     <div class="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-outline-variant/20 bg-surface-container-low px-4 py-3 md:hidden">
         <div>
-            <a href="{{ route('dashboard') }}" class="font-headline-sm text-headline-sm text-primary" wire:navigate>Eternize</a>
+            <a href="{{ route('dashboard') }}" class="font-headline-sm text-headline-sm text-primary" wire:navigate>Retro Friends</a>
             <p class="font-label-md text-label-md text-secondary leading-none">Minhas memórias</p>
         </div>
         <button @click="open = true" type="button" aria-label="Abrir menu" class="cursor-pointer rounded-lg p-2 text-on-secondary-fixed-variant hover:bg-surface-container-highest">
@@ -45,7 +39,7 @@
     >
         <div class="mb-10 flex items-start justify-between">
             <div>
-                <a href="{{ route('dashboard') }}" class="font-headline-sm text-headline-sm text-primary" wire:navigate>Eternize</a>
+                <a href="{{ route('dashboard') }}" class="font-headline-sm text-headline-sm text-primary" wire:navigate>Retro Friends</a>
                 <p class="font-label-md text-label-md text-secondary">Minhas memórias</p>
             </div>
             <button @click="open = false" type="button" class="cursor-pointer rounded-lg p-1 text-on-secondary-fixed-variant hover:bg-surface-container-highest">
@@ -58,25 +52,12 @@
                 <span class="material-symbols-outlined">account_circle</span>
             </div>
             <div class="min-w-0 flex-1">
-                <p class="truncate font-label-md text-label-md text-primary">{{ $displayName }}</p>
+                <p class="truncate font-label-md text-label-md text-primary">{{ auth()->user()?->shortName() }}</p>
             </div>
             <x-theme-toggle class="h-9 w-9" />
         </div>
 
-        <nav class="flex-1 space-y-2">
-            <a @click="open = false" href="{{ route('dashboard') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('dashboard') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
-                <span class="material-symbols-outlined">dashboard</span>
-                Dashboard
-            </a>
-            <a @click="open = false" href="{{ route('client.payments') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('client.payments') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
-                <span class="material-symbols-outlined">payments</span>
-                Pagamentos
-            </a>
-            <a @click="open = false" href="{{ route('profile.edit') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('profile.edit', 'security.edit', 'appearance.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
-                <span class="material-symbols-outlined">settings</span>
-                Conta
-            </a>
-        </nav>
+        <x-client.nav-links />
 
         <div class="mt-auto space-y-4 border-t border-outline-variant/20 pt-gutter">
             <form method="POST" action="{{ route('logout') }}">
@@ -90,9 +71,9 @@
     </aside>
 
     {{-- Desktop sidebar --}}
-    <aside class="fixed left-0 top-0 z-40 hidden h-screen w-64 flex-col border-r border-outline-variant/20 bg-surface-container-low p-gutter md:flex">
+    <aside class="retro-sidebar-desktop fixed left-0 top-0 z-40 hidden h-screen w-64 flex-col border-r border-outline-variant/20 bg-surface-container-low p-gutter md:flex">
         <div class="mb-10">
-            <a href="{{ route('dashboard') }}" class="font-headline-sm text-headline-sm text-primary" wire:navigate>Eternize</a>
+            <a href="{{ route('dashboard') }}" class="font-headline-sm text-headline-sm text-primary" wire:navigate>Retro Friends</a>
             <p class="font-label-md text-label-md text-secondary">Minhas memórias</p>
         </div>
 
@@ -101,24 +82,11 @@
                 <span class="material-symbols-outlined">account_circle</span>
             </div>
             <div class="min-w-0 flex-1">
-                <p class="truncate font-label-md text-label-md text-primary">{{ $displayName }}</p>
+                <p class="truncate font-label-md text-label-md text-primary">{{ auth()->user()?->shortName() }}</p>
             </div>
         </div>
 
-        <nav class="flex-1 space-y-2">
-            <a href="{{ route('dashboard') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('dashboard') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
-                <span class="material-symbols-outlined">dashboard</span>
-                Dashboard
-            </a>
-            <a href="{{ route('client.payments') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('client.payments') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
-                <span class="material-symbols-outlined">payments</span>
-                Pagamentos
-            </a>
-            <a href="{{ route('profile.edit') }}" class="cursor-pointer flex items-center gap-3 rounded-lg px-4 py-3 font-label-md text-label-md {{ request()->routeIs('profile.edit', 'security.edit', 'appearance.edit') ? 'bg-primary-fixed/30 text-on-primary-fixed-variant dark:bg-primary/20 dark:text-white' : 'text-on-secondary-fixed-variant hover:bg-surface-container-highest' }}" wire:navigate>
-                <span class="material-symbols-outlined">settings</span>
-                Conta
-            </a>
-        </nav>
+        <x-client.nav-links />
 
         <div class="mt-auto space-y-4 border-t border-outline-variant/20 pt-gutter">
             <form method="POST" action="{{ route('logout') }}">

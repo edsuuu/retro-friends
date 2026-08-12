@@ -43,14 +43,6 @@ final class TwoFactorChallenge extends Component
     }
 
     /**
-     * Get the view / contents that represent the component.
-     */
-    public function render(): View
-    {
-        return view('livewire.auth.two-factor-challenge');
-    }
-
-    /**
      * Log in using the two-factor authentication code.
      */
     private function loginWithTwoFactorCode(): void
@@ -100,5 +92,13 @@ final class TwoFactorChallenge extends Component
 
             $this->addError('recovery_code', __('The provided recovery code was invalid.'));
         }
+    }
+
+    /**
+     * Get the view / contents that represent the component.
+     */
+    public function render(): View
+    {
+        return view('livewire.auth.two-factor-challenge');
     }
 }
