@@ -21,7 +21,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -189,18 +188,24 @@ final class CoupleSite extends Component
     }
 
     /**
-     * Mostra o endereço com o id externo do dono já na frente — é assim que o slug é gravado.
+     * Acompanha o que está sendo digitado: com o endereço em branco, o título é quem manda —
+     * é dele que o slug sai no save.
      */
     #[Computed]
     public function publicUrlPreview(): string
     {
         $user = Auth::user();
-        $slug = $this->slug !== '' ? $this->slug : $this->placeholders['slug'];
+
+        if (! $user instanceof User) {
+            return '';
+        }
+
+        $desired = $this->slug !== '' ? $this->slug : $this->title;
+        $desired = $desired !== '' ? $desired : $this->placeholders['slug'];
 
         return CoupleSiteModel::publicUrlFor(
-            $user instanceof User
-                ? resolve(CoupleSiteService::class)->uniqueSlug($user, $slug, $this->site)
-                : Str::slug($slug)
+            $user->external_id,
+            resolve(CoupleSiteService::class)->uniqueSlug($user, $desired, $this->site)
         );
     }
 

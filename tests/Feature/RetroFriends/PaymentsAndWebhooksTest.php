@@ -284,8 +284,8 @@ test('endereço ainda derivado do título é confirmado no checkout, sem trocar 
     $plan = Plan::factory()->create();
 
     // Outra página do MESMO usuário já ocupa o endereço desejado — de outro usuário não colide,
-    // porque o id externo do dono abre o slug.
-    CoupleSite::factory()->for($user)->create(['slug' => $user->external_id.'-aniversario-2026']);
+    // porque o id externo do dono abre a URL.
+    CoupleSite::factory()->for($user)->create(['slug' => 'aniversario-2026']);
     CoupleSite::factory()->create(['slug' => 'aniversario-2026']);
 
     $component = Livewire::actingAs($user)->test(Checkout::class, ['site' => $site, 'plan' => $plan]);
@@ -295,7 +295,7 @@ test('endereço ainda derivado do título é confirmado no checkout, sem trocar 
     $component->set('site_slug', 'aniversario-2026');
 
     expect($component->instance()->slugTaken())->toBeTrue()
-        ->and($component->instance()->slugSuggestion())->toBe($user->external_id.'-aniversario-2026-2');
+        ->and($component->instance()->slugSuggestion())->toBe('aniversario-2026-2');
 
     // Sem confirmar, o checkout não passa e a página mantém o endereço antigo.
     $component->call('submit')->assertHasErrors('site_slug');
@@ -304,7 +304,7 @@ test('endereço ainda derivado do título é confirmado no checkout, sem trocar 
 
     $component->call('useSuggestedSlug');
 
-    expect($component->get('site_slug'))->toBe($user->external_id.'-aniversario-2026-2');
+    expect($component->get('site_slug'))->toBe('aniversario-2026-2');
 });
 
 test('usuários diferentes podem usar o mesmo endereço', function (): void {
@@ -323,9 +323,10 @@ test('usuários diferentes podem usar o mesmo endereço', function (): void {
         mainDate: null, message: null, musicUrl: null, slug: 'retrospectiva-2026', content: [],
     ));
 
-    expect($daAna->slug)->toBe($ana->external_id.'-retrospectiva-2026')
-        ->and($daBia->slug)->toBe($bia->external_id.'-retrospectiva-2026')
-        ->and($daAna->slug)->not->toBe($daBia->slug);
+    // O slug se repete de propósito: quem separa as duas páginas é o id externo do dono na URL.
+    expect($daAna->slug)->toBe('retrospectiva-2026')
+        ->and($daBia->slug)->toBe('retrospectiva-2026')
+        ->and($daAna->publicLink())->not->toBe($daBia->publicLink());
 });
 
 test('endereço escolhido pelo usuário no editor não é perguntado de novo', function (): void {
