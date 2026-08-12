@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Illuminate\Support\Carbon;
 use App\Enums\CoupleSiteStatus;
 use App\Enums\CoupleSiteType;
 use App\Models\Concerns\HasEncryptedRouteKey;
@@ -17,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Override;
 
@@ -136,7 +136,15 @@ final class CoupleSite extends Model
 
     public function publicLink(): string
     {
-        return $this->public_url ?: url('/p/'.$this->slug);
+        return $this->public_url ?: self::publicUrlFor($this->slug);
+    }
+
+    /**
+     * Um lugar só monta o endereço público: o '/p/' antigo não existe como rota.
+     */
+    public static function publicUrlFor(string $slug): string
+    {
+        return route('public-sites.show', $slug);
     }
 
     /**

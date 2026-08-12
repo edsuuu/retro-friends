@@ -8,6 +8,10 @@
         Pagamentos
     </x-ui.nav-link>
 
+    <x-ui.nav-link :href="route('tickets.index')" icon="support_agent" :active="request()->routeIs('tickets.*')" @click="open = false">
+        Ajuda
+    </x-ui.nav-link>
+
     <x-ui.nav-link
         :href="route('profile.edit')"
         icon="settings"
