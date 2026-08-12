@@ -15,7 +15,7 @@ final class CoupleSitePublicationService
         $site->update([
             'plan_id' => $plan->id,
             'status' => CoupleSiteStatus::Active,
-            'public_url' => url('/p/'.$site->slug),
+            'public_url' => CoupleSite::publicUrlFor($site->slug),
             'published_at' => $site->published_at ?? now(),
             'expires_at' => $plan->duration_days ? now()->addDays($plan->duration_days) : null,
         ]);

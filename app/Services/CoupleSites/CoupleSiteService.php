@@ -24,7 +24,7 @@ final class CoupleSiteService
             'people_names' => $this->cleanPeopleNames($data->peopleNames),
             'main_date' => $data->mainDate,
             'message' => $this->cleanMessage($data->message),
-            'slug' => $this->uniqueSlug($data->slug ?: $data->title),
+            'slug' => $this->uniqueSlug($user, $data->slug ?: $data->title),
             'status' => CoupleSiteStatus::Draft,
             'music_url' => $data->musicUrl,
             'content' => $data->content,
@@ -51,8 +51,8 @@ final class CoupleSiteService
         }
 
         if (! is_null($data->slug) && $data->slug !== $site->slug) {
-            $attributes['slug'] = $this->uniqueSlug($data->slug, $site);
-            $attributes['public_url'] = url('/p/'.$attributes['slug']);
+            $attributes['slug'] = $this->uniqueSlug($site->user, $data->slug, $site);
+            $attributes['public_url'] = CoupleSite::publicUrlFor($attributes['slug']);
         }
 
         $site->update($attributes);
@@ -66,21 +66,25 @@ final class CoupleSiteService
      */
     public function updateSlug(CoupleSite $site, string $slug): CoupleSite
     {
-        $updated = $this->uniqueSlug($slug, $site);
+        $updated = $this->uniqueSlug($site->user, $slug, $site);
 
         if ($updated !== $site->slug) {
             $site->update([
                 'slug' => $updated,
-                'public_url' => url('/p/'.$updated),
+                'public_url' => CoupleSite::publicUrlFor($updated),
             ]);
         }
 
         return $site->refresh();
     }
 
-    public function uniqueSlug(string $value, ?CoupleSite $ignore = null): string
+    /**
+     * O id externo do dono abre o slug: sem ele, dois usuários que batizam a página igual
+     * disputam a mesma chave única. O sufixo numérico só resolve repetição do mesmo dono.
+     */
+    public function uniqueSlug(User $user, string $value, ?CoupleSite $ignore = null): string
     {
-        $base = Str::slug($value) ?: 'memoria';
+        $base = $this->normalizeSlug($user, $value);
         $slug = $base;
         $count = 2;
         $ignoreKey = $ignore?->getKey();
@@ -95,6 +99,14 @@ final class CoupleSiteService
         }
 
         return $slug;
+    }
+
+    /**
+     * O endereço que o usuário pediu, já com o prefixo do dono e sem desempate numérico.
+     */
+    public function normalizeSlug(User $user, string $value): string
+    {
+        return Str::start(Str::slug($value) ?: 'memoria', $user->external_id.'-');
     }
 
     /**
