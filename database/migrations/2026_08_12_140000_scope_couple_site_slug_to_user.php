@@ -25,6 +25,7 @@ return new class extends Migration
         CoupleSite::query()->with('user')->orderBy('id')->each(function (CoupleSite $site) use (&$taken): void {
             $slug = Str::after($site->slug, $site->user->external_id.'-');
             $slug = $slug !== '' ? $slug : 'memoria';
+
             $base = $slug;
             $count = 2;
 

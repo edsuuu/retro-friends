@@ -38,7 +38,7 @@ final class AppServiceProvider extends ServiceProvider
     /**
      * O upload temporário do Livewire tem regra própria: sem ajustá-la ela promete 5MB mesmo
      * quando o PHP aceita menos, e o arquivo maior estoura sem mensagem clara. O gate do Log
-     * Viewer abre em local para não exigir a role Administrador só para ler log.
+     * Viewer abre em local mesmo sem login, para não exigir a role Administrador só para ler log.
      */
     public function boot(): void
     {
@@ -57,7 +57,7 @@ final class AppServiceProvider extends ServiceProvider
         Route::model('plano', Plan::class);
         Route::model('ticket', Ticket::class);
 
-        Gate::define('viewLogViewer', fn (User $user): Response => App::environment('local') || $user->hasRole('Administrador')
+        Gate::define('viewLogViewer', fn (?User $user): Response => App::environment('local') || $user?->hasRole('Administrador')
             ? Response::allow()
             : Response::deny(__('This action is unauthorized.')));
     }

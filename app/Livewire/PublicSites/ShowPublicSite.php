@@ -13,11 +13,11 @@ final class ShowPublicSite extends Component
 {
     public CoupleSite $site;
 
-    public function mount(string $externalId, string $slug): void
+    public function mount(string $userId, string $slug): void
     {
         $this->site = CoupleSite::query()
             ->with(['photos', 'coverPhoto'])
-            ->whereRelation('user', 'external_id', $externalId)
+            ->where('user_id', $userId)
             ->where('slug', $slug)
             ->where('status', CoupleSiteStatus::Active->value)
             ->where(fn ($query) => $query

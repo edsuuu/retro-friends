@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'pages.landing')->name('home');
 
-Route::view('/{externalId}/memorias/{slug}', 'pages.public-site')
-    ->whereAlphaNumeric('externalId')
+Route::view('{userId}/memorias/{slug}', 'pages.public-site')
+    ->whereNumber('userId')
     ->name('public-sites.show');
 
 Route::view('/conta-bloqueada', 'pages.account-blocked')->name('account.blocked');

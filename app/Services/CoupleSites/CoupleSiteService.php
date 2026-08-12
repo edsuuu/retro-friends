@@ -52,7 +52,7 @@ final class CoupleSiteService
 
         if (! is_null($data->slug) && $data->slug !== $site->slug) {
             $attributes['slug'] = $this->uniqueSlug($site->user, $data->slug, $site);
-            $attributes['public_url'] = CoupleSite::publicUrlFor($site->user->external_id, $attributes['slug']);
+            $attributes['public_url'] = CoupleSite::publicUrlFor($site->user_id, $attributes['slug']);
         }
 
         $site->update($attributes);
@@ -71,7 +71,7 @@ final class CoupleSiteService
         if ($updated !== $site->slug) {
             $site->update([
                 'slug' => $updated,
-                'public_url' => CoupleSite::publicUrlFor($site->user->external_id, $updated),
+                'public_url' => CoupleSite::publicUrlFor($site->user_id, $updated),
             ]);
         }
 
@@ -79,8 +79,8 @@ final class CoupleSiteService
     }
 
     /**
-     * A colisão é só dentro do mesmo dono: o id externo dele já abre a URL, então o sufixo
-     * numérico resolve apenas duas páginas do mesmo usuário com o mesmo nome.
+     * A colisão é só dentro do mesmo dono: o id dele já abre a URL, então o sufixo numérico
+     * resolve apenas duas páginas do mesmo usuário com o mesmo nome.
      */
     public function uniqueSlug(User $user, string $value, ?CoupleSite $ignore = null): string
     {
