@@ -22,5 +22,4 @@
     <x-public.gallery :site="$site" :editable="$editable" variant="mosaico" />
     <x-public.timeline :site="$site" :editable="$editable" variant="alternado" />
     <x-public.share-actions :site="$site" />
-    <x-ui.footer />
 </div>

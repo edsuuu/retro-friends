@@ -13,6 +13,7 @@ return [
         ['tag' => 'Casal', 'title' => 'Nossa história de amor', 'image' => 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80'],
         ['tag' => 'Amizade', 'title' => 'Viagem de 10 anos', 'image' => 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80'],
         ['tag' => 'Aniversário', 'title' => 'Meus 30 anos', 'image' => 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1200&q=80'],
+        ['tag' => 'Casal', 'title' => 'Pedido de casamento', 'image' => 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80'],
         ['tag' => 'Retrospectiva', 'title' => 'Meu 2026', 'image' => 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80'],
     ],
 

@@ -68,12 +68,14 @@
             </div>
             <div class="grid auto-rows-[280px] grid-cols-1 gap-gutter md:grid-cols-12">
                 @foreach($examples as $example)
-                    {{-- Vitrine em xadrez: o primeiro e o último ocupam a faixa larga. --}}
+                    {{-- Vitrine em xadrez fechada: 8+4 na primeira faixa (o segundo bloco desce
+                         duas linhas), 4+4 na segunda e o último ocupando a largura toda. --}}
                     <article @class([
                         'group relative overflow-hidden rounded-xl',
-                        'md:col-span-8' => $loop->first || $loop->last,
+                        'md:col-span-8' => $loop->first,
                         'md:col-span-4 md:row-span-2' => $loop->index === 1,
-                        'md:col-span-4' => $loop->index === 2,
+                        'md:col-span-4' => in_array($loop->index, [2, 3], true),
+                        'md:col-span-12' => $loop->last,
                     ])>
                         <img src="{{ $example['image'] }}" alt="{{ $example['title'] }}" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
                         <div class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/65 to-transparent p-8">
