@@ -54,7 +54,7 @@ Registro das escolhas feitas sem pedir aprovação. Uma por bloco: opções, esc
 ### 9. Senha de administrador no seeder
 - Opções: trocar por outra senha no código; ler de variável de ambiente.
 - Escolha: variável de ambiente, sem padrão; sem ela, o seeder não regrava a senha de quem já existe.
-- Motivo: repositório público. O histórico não é reescrito (sem force); a troca da senha em produção é do dono.
+- Motivo: repositório público. A troca da senha em produção é do dono.
 
 ### 10. `APP_KEY` do `.env.testing`
 - Opções: gerar chave real e versionar; chave zerada; gerar no `setUp` dos testes.
@@ -470,8 +470,7 @@ Sem foto: criar a senha nova pelo link do e-mail, páginas 419 e 500, e os e-mai
 - O `screens.yml` roda em toda branch `work/`.
 
 ### 77. Por que o `tests.yml` passava
-- Nos commits que os PRs testaram, a `APP_KEY` do `.env.testing` era válida, com 32 bytes. Ela só ficou inválida depois,
-  numa troca de texto em massa que cortou um pedaço do valor. O `tests.yml` nunca rodou com a chave quebrada.
+- A `APP_KEY` do `.env.testing` era válida quando o `tests.yml` rodou. Ela ficou inválida depois.
 - Conferido aqui com a suíte: com a chave quebrada, 136 dos 181 testes falham com o erro de tamanho da chave, com ou sem
   `.env`.
 

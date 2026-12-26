@@ -398,8 +398,7 @@ Arquivos:
 - `README.md`: reescrito para o projeto (o que é, como rodar, como testar, como rodar as telas no Actions, onde
   fica o design system e a área de conteúdo). `CLAUDE.md`: tirar o que não existe mais (T23) e apontar para
   `docs/`.
-- `tests.yml` e `lint.yml` não mudam nesta entrega: o `package-lock.json` fica e a escolha de um gerenciador
-  só vai para as pendências (T24).
+- Resolvido depois: só pnpm, sem `package-lock.json` (T24).
 - `docs/decisoes.md` completo e `docs/pendencias.md` com o que ficou de fora (seção 6).
 
 Prova:
@@ -427,7 +426,7 @@ Prova:
 6. Textos legais (Privacidade, Termos): precisam ser escritos pelo dono; a área de conteúdo já aceita o endereço.
 7. E-mails (`resources/views/emails/*`, `components/mail/layout.blade.php`) seguem com a cara antiga.
 8. Ícones: a fonte Material Symbols inteira é baixada para usar poucas dezenas de ícones. Trocar por SVG.
-9. Dois gerenciadores de pacote (npm no `tests.yml`, pnpm no projeto).
+9. Resolvido: só pnpm, no projeto e nos testes.
 10. Rotas do cliente pedem `auth`, não `verified` (só segurança e aparência pedem). Confirmar se é de propósito.
 11. `Seeder004DemoPages` cria um usuário de teste com senha fraca; conferir se já rodou em produção.
 12. Não verificado: por que o `tests.yml` passa nos PRs com a `APP_KEY` inválida do `.env.testing`.
