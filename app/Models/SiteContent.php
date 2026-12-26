@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Database\Factories\SiteContentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
@@ -25,6 +27,9 @@ use Throwable;
 final class SiteContent extends Model implements AuditableContract
 {
     use Auditable;
+
+    /** @use HasFactory<SiteContentFactory> */
+    use HasFactory;
 
     private const string CACHE_KEY = 'site_content';
 

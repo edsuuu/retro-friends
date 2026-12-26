@@ -51,7 +51,7 @@ test('salvar um título muda a página inicial e grava só o que mudou', functio
 });
 
 test('campo em branco volta ao padrão', function (): void {
-    SiteContent::query()->create(['key' => 'landing.hero.title', 'value' => 'Título antigo']);
+    SiteContent::factory()->create(['key' => 'landing.hero.title', 'value' => 'Título antigo']);
     expect(SiteContent::value('landing.hero.title'))->toBe('Título antigo');
 
     $this->actingAs(siteContentUser('Administrador'));
@@ -66,7 +66,7 @@ test('campo em branco volta ao padrão', function (): void {
 });
 
 test('texto por tipo vale na página que ainda não tem o do cliente', function (): void {
-    SiteContent::query()->create(['key' => 'types.couple.gallery_title', 'value' => 'Fotos nossas']);
+    SiteContent::factory()->create(['key' => 'types.couple.gallery_title', 'value' => 'Fotos nossas']);
 
     expect(CoupleSite::example(CoupleSiteType::Couple, 'classico')->typeCopy('gallery_title'))->toBe('Fotos nossas')
         ->and(CoupleSite::example(CoupleSiteType::Friendship, 'classico')->typeCopy('gallery_title'))->toBe('Perrengues e risadas');
@@ -75,7 +75,7 @@ test('texto por tipo vale na página que ainda não tem o do cliente', function 
 test('o rodapé só mostra link com endereço', function (): void {
     $this->get(route('home'))->assertDontSee('Privacidade')->assertDontSee('href="#"', false);
 
-    SiteContent::query()->create(['key' => 'footer.links', 'value' => [
+    SiteContent::factory()->create(['key' => 'footer.links', 'value' => [
         ['label' => 'Privacidade', 'url' => 'https://example.com/privacidade'],
         ['label' => 'Termos', 'url' => null],
     ]]);
@@ -97,7 +97,7 @@ test('endereço que não é web nem e-mail é recusado', function (string $addre
 test('a conta bloqueada mostra o suporte quando ele foi configurado', function (): void {
     $this->get(route('account.blocked'))->assertOk()->assertDontSee('Falar com o suporte');
 
-    SiteContent::query()->create(['key' => 'footer.support', 'value' => 'https://example.com/suporte']);
+    SiteContent::factory()->create(['key' => 'footer.support', 'value' => 'https://example.com/suporte']);
 
     $this->get(route('account.blocked'))->assertSee('https://example.com/suporte');
 });
