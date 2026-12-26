@@ -29,6 +29,7 @@ const screens: Screen[] = [
     { name: 'cadastro', path: '/cadastro', darkEverywhere: true },
     { name: 'esqueci-minha-senha', path: '/esqueci-minha-senha' },
     { name: 'conta-bloqueada', path: '/conta-bloqueada' },
+    { name: 'codigo-dois-fatores', path: '/autenticacao-dois-fatores', account: 'dois-fatores', darkEverywhere: true },
     { name: 'erro-404', path: '/endereco-que-nao-existe', status: 404 },
     { name: 'modelos', path: '/modelos' },
     ...Object.entries(templates).flatMap(([type, names]) =>

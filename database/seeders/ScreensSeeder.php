@@ -21,6 +21,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
 use RuntimeException;
 use Throwable;
 
@@ -42,6 +43,10 @@ final class ScreensSeeder extends Seeder
         $password = Str::random(32);
         $client = $this->user('Cliente de Teste', 'cliente@example.com', $password, 'Cliente');
         $this->user('Administrador de Teste', 'administrador@example.com', $password, 'Administrador');
+
+        $protected = $this->user('Conta com Dois Fatores', 'dois-fatores@example.com', $password, 'Cliente');
+        resolve(EnableTwoFactorAuthentication::class)($protected);
+        $protected->forceFill(['two_factor_confirmed_at' => now()])->save();
 
         $screens = [];
 
@@ -74,6 +79,7 @@ final class ScreensSeeder extends Seeder
 
         Storage::disk('local')->put('screens.json', json_encode([
             'password' => $password,
+            'recoveryCode' => $protected->recoveryCodes()[0],
             'screens' => $screens,
         ], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
     }
