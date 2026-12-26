@@ -2,7 +2,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { seed, session, type Account } from './seed';
 
-type Screen = { name: string; path: string; account?: Account };
+type Screen = { name: string; path: string; account?: Account; open?: RegExp };
 
 const sizes = [
     { width: 320, height: 568 },
@@ -34,6 +34,8 @@ const screens: Screen[] = [
         path,
         account: name.startsWith('publica-') ? undefined : 'cliente',
     })),
+    // No celular o editor abre fechado: esta é a mesma tela com a gaveta aberta.
+    { name: 'editor-aberto', path: seed.screens.editor, account: 'cliente', open: /\bEditar$/ },
 ];
 
 // Nesta etapa os achados só ficam anotados no relatório; viram falha na etapa 5 do plano.
@@ -75,6 +77,37 @@ const sideScroll = (page: Page): Promise<string[]> =>
         return [`${document.documentElement.scrollWidth} px em ${limit} px`, ...wide];
     });
 
+// O target-size do axe cobra 24 px; a regra do projeto é 44 px, fora link no meio de um texto.
+const smallTargets = (page: Page): Promise<string[]> =>
+    page.evaluate(() =>
+        [...document.querySelectorAll('a[href], button, input, select, textarea, summary, [role="button"]')]
+            .filter((element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+            .filter((element) => getComputedStyle(element).display !== 'inline')
+            .map((element) => ({ element, box: element.getBoundingClientRect() }))
+            .filter(({ box }) => box.width > 0 && (box.width < 43.5 || box.height < 43.5))
+            .map(({ element, box }) => {
+                const label = element.getAttribute('aria-label') ?? element.getAttribute('title') ?? element.id;
+
+                return `${Math.round(box.width)}x${Math.round(box.height)} ${label || element.textContent?.trim().replace(/\s+/g, ' ')}`;
+            }),
+    );
+
+const smallTexts = (page: Page): Promise<string[]> =>
+    page.evaluate(() => {
+        const found = new Map<string, number>();
+
+        for (const element of document.body.querySelectorAll('*')) {
+            const hasText = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+            const size = parseFloat(getComputedStyle(element).fontSize);
+
+            if (hasText && size < 14 && element.checkVisibility()) {
+                found.set(`${size} px`, (found.get(`${size} px`) ?? 0) + 1);
+            }
+        }
+
+        return [...found].map(([size, count]) => `${size}: ${count} textos`);
+    });
+
 for (const screen of screens) {
     for (const { width, height } of sizes) {
         for (const theme of ['light', 'dark']) {
@@ -113,6 +146,16 @@ for (const screen of screens) {
 
                     await settle(page);
 
+                    if (screen.open) {
+                        const button = page.getByRole('button', { name: screen.open });
+
+                        if (await button.isVisible()) {
+                            // A música fixa no canto cobre o botão (T12), então o clique vai direto no elemento.
+                            await button.dispatchEvent('click');
+                            await expect(button).toBeHidden();
+                        }
+                    }
+
                     await page.screenshot({
                         path: `shots/${browserName}/${width}/${screen.name}${dark ? '-escuro' : ''}.png`,
                         fullPage: true,
@@ -121,6 +164,8 @@ for (const screen of screens) {
 
                     note('rolagem lateral', await sideScroll(page));
                     note('console', errors);
+                    note('menor que 44 px', await smallTargets(page));
+                    note('texto menor que 14 px', await smallTexts(page));
 
                     if (browserName !== 'chromium') {
                         return;
