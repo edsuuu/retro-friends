@@ -208,3 +208,71 @@ Achados que não estavam no plano, para as etapas 2 a 4:
   escuro e o texto se lê; a causa da medida errada não foi achada.
 - Ficam para as etapas 3 e 4: alvos de 20 a 43 px no painel, editor, prévia, checkout e chamado, e 38 a 41 px a
   mais de largura na retrospectiva pública em 320 px.
+
+## Etapa 3: telas públicas e área de conteúdo
+
+Migration nova, só uma: `2026_12_26_120000_create_site_contents_table`. Cria `site_contents` e não toca em tabela
+existente. Tabela vazia quer dizer "use o padrão de `config/site_content.php`".
+
+### 34. O que a tabela guarda
+- Escolha: uma linha por campo, e só do que difere do padrão. Campo em branco ou igual ao padrão apaga a linha.
+- Motivo: salvar o formulário sem mudar nada não congela o texto, e apagar o campo desfaz a edição.
+
+### 35. Textos por tipo valem para páginas publicadas
+- Escolha: o texto padrão de cada tipo aparece também na página que já está no ar, enquanto o cliente não escreveu
+  o dele. A tela do painel avisa. A quantidade de capítulos da linha do tempo é fixa ali.
+- Motivo: já era assim com o `config`. O texto do cliente fica preso à posição do capítulo; mudar a quantidade
+  trocaria o texto de lugar.
+
+### 36. Endereço salvo no painel
+- Escolha: só `https://`, `http://` ou `mailto:`.
+- Motivo: `javascript:` num link do rodapé rodaria no navegador de quem visita.
+
+### 37. Suporte na conta bloqueada
+- Escolha: sai do código o e-mail fixo, que era do domínio de outra marca. O botão aparece quando o endereço for
+  preenchido em Conteúdo do site, aba Rodapé e contato.
+- Motivo: não havia endereço certo para pôr no lugar, e inventar um mandaria o cliente para o vazio.
+
+### 38. Privacidade e Termos
+- Escolha: os rótulos ficam prontos no painel, sem endereço, e por isso não aparecem no rodapé.
+- Motivo: os links apontavam para `#`. O texto legal é do dono.
+
+### 39. Página inicial
+- Escolha: a dobra mostra o modelo Polaroid de verdade, reduzido, com o link para abri-lo inteiro. Saem o número de
+  dias inventado, a foto de banco e a linha "Páginas personalizadas para histórias reais".
+- "MAIS ESCOLHIDO" vira selo editável, com padrão "Recomendado". Continua no plano marcado como destaque.
+- "Exemplos" no menu vira "Modelos" e leva a `/modelos`. O endereço `/#exemplos` continua existindo.
+
+### 40. Miniatura de modelo
+- Escolha: a própria página, reduzida por CSS, com `inert`. Nada de foto gerada.
+- Motivo: nunca fica velha quando o modelo muda. O custo é o HTML de `/modelos`, com 12 páginas dentro.
+
+### 41. Demonstração
+- Escolha: `CoupleSite::example()` monta a página em memória, com os textos padrão e as ilustrações do tipo. A
+  barra no topo diz que é exemplo. Nada é gravado, e há teste para isso.
+
+### 42. Tela cheia da galeria
+- Escolha: cada foto é um botão que abre a janela do design system; setas do teclado trocam a foto. Sai o GSAP
+  desta parte, e com movimento reduzido a troca é direta.
+
+### 43. Música
+- Escolha: faixa logo abaixo da capa, em todas as larguras. O rótulo muda com o tipo e é editável.
+- Motivo: fixa no canto ela cobria o conteúdo no celular e brigava com o botão "Editar".
+- Convite, Cápsula e Relatório não mostravam a música e continuam assim: é regra de cada modelo.
+
+### 44. Cor de fundo do cliente
+- Escolha: a página usa a paleta clara ou escura conforme o brilho da cor escolhida, e não o tema de quem visita.
+- Motivo: no tema escuro, texto claro caía sobre fundo claro escolhido pelo cliente.
+
+### 45. Cartão de link
+- Escolha: título, descrição (a mensagem, até 160 letras) e a capa enviada pelo cliente. Sem capa, sem `og:image`.
+- Motivo: a ilustração de apoio é SVG, e os aplicativos de conversa não mostram SVG. O endereço da capa é
+  assinado e vence em 24 horas; quem busca a imagem depois disso não a encontra.
+
+### 46. Contraste da retrospectiva (item 33)
+- A causa apareceu: o modelo clássico usava branco fixo com texto do tema. Trocado por tokens.
+
+### 47. Testes ajustados
+- `LandingTest`: "Nossa história de amor" era título de um exemplo inventado da vitrine; agora confere o link do
+  modelo e o selo "Recomendado".
+- `PublicPagesTest`: o menu diz "Modelos" no lugar de "Exemplos".
