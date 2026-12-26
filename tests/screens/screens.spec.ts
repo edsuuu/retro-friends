@@ -437,6 +437,69 @@ for (const touch of [true, false]) {
     });
 }
 
+// Contraste, letra e rolagem do que não é tela inteira: janela do painel e e-mail.
+const expectReadable = async (page: Page, browserName: string, scope: string): Promise<void> => {
+    expectNone('rolagem lateral', await sideScroll(page));
+    expectNone('texto menor que 14 px', await smallTexts(page));
+
+    if (browserName !== 'chromium') {
+        return;
+    }
+
+    const { violations } = await new AxeBuilder({ page }).include(scope).options({ runOnly: ['color-contrast'] }).analyze();
+
+    for (const violation of violations) {
+        expectNone(violation.id, violation.nodes.map((node) => `${node.target.join(' ')}: ${node.any[0]?.message ?? ''}`));
+    }
+};
+
+const details = [
+    { name: 'conversa', path: '/admin/tickets', button: 'Conversa', text: 'Como eu troco a foto da capa?' },
+    { name: 'webhook', path: '/admin/payment-webhook-logs', button: 'Ver payload', text: 'evento_de_exemplo' },
+    { name: 'acesso', path: '/admin/user-ip-logs', button: 'Detalhes', text: 'Recife' },
+    { name: 'acesso-negado', path: '/admin/unauthorized-access-logs', button: 'Detalhes', text: 'ordem' },
+];
+
+for (const { width, height } of [sizes[1], sizes[2], sizes[4]]) {
+    for (const theme of ['light', 'dark'] as const) {
+        const suffix = theme === 'dark' ? '-escuro' : '';
+
+        test.describe(() => {
+            test.use({ viewport: { width, height }, storageState: session('administrador'), colorScheme: theme });
+
+            for (const { name, path, button, text } of details) {
+                test(`painel ${name} ${width}${suffix}`, async ({ page, browserName }) => {
+                    test.skip(theme === 'dark' && browserName !== 'chromium', 'tema escuro só no chromium');
+
+                    await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
+                    await page.goto(path, { waitUntil: 'networkidle' });
+                    // O registro semeado: a entrada dos próprios testes também anota acessos.
+                    const row = name.startsWith('acesso') ? page.getByRole('row').filter({ hasText: '203.0.113.7' }) : page.getByRole('row');
+                    await row.getByRole('button', { name: button }).first().click();
+
+                    const dialog = page.locator('.fi-modal-window:visible');
+                    await expect(dialog.getByText(text).first()).toBeVisible();
+                    await page.waitForLoadState('networkidle');
+                    await page.screenshot({ path: `shots/${browserName}/${width}/admin-janela-${name}${suffix}.jpg`, quality: 80, animations: 'disabled' });
+                    await expectReadable(page, browserName, '.fi-modal-window');
+                });
+            }
+        });
+    }
+
+    test.describe(() => {
+        test.use({ viewport: { width, height } });
+
+        for (const [name, html] of Object.entries(seed.emails)) {
+            test(`e-mail ${name} ${width}`, async ({ page, browserName }) => {
+                await page.setContent(html);
+                await page.screenshot({ path: `shots/${browserName}/${width}/email-${name}.jpg`, quality: 80, fullPage: true });
+                await expectReadable(page, browserName, 'body');
+            });
+        }
+    });
+}
+
 // Conta do administrador: a página criada aqui não aparece no painel fotografado do cliente.
 test.describe(() => {
     test.use({ viewport: { width: 375, height: 667 }, storageState: session('administrador') });
