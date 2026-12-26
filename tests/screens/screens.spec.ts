@@ -104,11 +104,11 @@ const smallTargets = (page: Page): Promise<string[]> =>
             }),
     );
 
-const smallTexts = (page: Page): Promise<string[]> =>
-    page.evaluate(() => {
+const smallTexts = (page: Page, scope = 'body'): Promise<string[]> =>
+    page.evaluate((selector) => {
         const found = new Map<string, number>();
 
-        for (const element of document.body.querySelectorAll('*')) {
+        for (const element of document.querySelectorAll(`${selector} *`)) {
             const hasText = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
             const size = parseFloat(getComputedStyle(element).fontSize);
 
@@ -118,7 +118,7 @@ const smallTexts = (page: Page): Promise<string[]> =>
         }
 
         return [...found].map(([size, count]) => `${size}: ${count} textos`);
-    });
+    }, scope);
 
 // Animação que ainda anda. O tokens.css corta tudo para 0,01 ms com movimento reduzido.
 const moving = (page: Page): Promise<string[]> =>
@@ -440,7 +440,7 @@ for (const touch of [true, false]) {
 // Contraste, letra e rolagem do que não é tela inteira: janela do painel e e-mail.
 const expectReadable = async (page: Page, browserName: string, scope: string): Promise<void> => {
     expectNone('rolagem lateral', await sideScroll(page));
-    expectNone('texto menor que 14 px', await smallTexts(page));
+    expectNone('texto menor que 14 px', await smallTexts(page, scope));
 
     if (browserName !== 'chromium') {
         return;
@@ -480,6 +480,8 @@ for (const { width, height } of [sizes[1], sizes[2], sizes[4]]) {
                     const dialog = page.locator('.fi-modal-window:visible');
                     await expect(dialog.getByText(text).first()).toBeVisible();
                     await page.waitForLoadState('networkidle');
+                    // Conteúdo comprido abre pelo começo, não rolado até o botão de fechar.
+                    await expect(dialog.getByRole('heading').first()).toBeInViewport();
                     await page.screenshot({ path: `shots/${browserName}/${width}/admin-janela-${name}${suffix}.jpg`, quality: 80, animations: 'disabled' });
                     await expectReadable(page, browserName, '.fi-modal-window');
                 });
