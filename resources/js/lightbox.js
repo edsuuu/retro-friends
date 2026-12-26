@@ -1,31 +1,12 @@
-import gsap from 'gsap';
-
 export class Lightbox {
     constructor(images = []) {
         this.images = images;
         this.index = 0;
-        this.open = false;
     }
 
     show(index) {
         this.index = index;
-        this.open = true;
-
-        this.$nextTick(() => {
-            gsap.fromTo(this.$refs.backdrop, { opacity: 0 }, { opacity: 1, duration: 0.25 });
-            gsap.fromTo(this.$refs.figure, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'power2.out' });
-        });
-    }
-
-    close() {
-        gsap.to(this.$refs.figure, { opacity: 0, scale: 0.96, duration: 0.2 });
-        gsap.to(this.$refs.backdrop, {
-            opacity: 0,
-            duration: 0.2,
-            onComplete: () => {
-                this.open = false;
-            },
-        });
+        this.$refs.dialog.showModal();
     }
 
     go(step) {
@@ -35,10 +16,13 @@ export class Lightbox {
 
         this.index = (this.index + step + this.images.length) % this.images.length;
 
-        gsap.fromTo(
-            this.$refs.figure,
-            { opacity: 0, x: step * 60 },
-            { opacity: 1, x: 0, duration: 0.35, ease: 'power2.out' },
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        this.$refs.photo.animate(
+            [{ opacity: 0, translate: `${step * 40}px` }, { opacity: 1, translate: '0px' }],
+            { duration: 240, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
         );
     }
 

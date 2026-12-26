@@ -20,3 +20,8 @@ test('regular user cannot access filament panel', function (): void {
 
     $this->actingAs($user)->get('/admin')->assertForbidden();
 });
+
+test('o painel do administrador usa a mesma entrada do site', function (): void {
+    $this->get('/admin')->assertRedirect(url('/admin/login'));
+    $this->get('/admin/login')->assertRedirect(route('login'));
+});

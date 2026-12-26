@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+<rect width="480" height="360" fill="#b3361a"/>
+  <path d="M0 0h480v30H0z" fill="#8c2812"/>
+  <!-- janela -->
+  <rect x="54" y="42" width="372" height="196" rx="26" fill="#fffdf8"/>
+  <clipPath id="j"><rect x="68" y="56" width="344" height="168" rx="16"/></clipPath>
+  <g clip-path="url(#j)">
+    <path d="M68 56h344v168H68z" fill="#a9d0c4"/>
+    <circle cx="338" cy="98" r="24" fill="#fff4df"/>
+    <path d="M110 104h70a16 16 0 0 0-20-22 24 24 0 0 0-42 8 9 9 0 0 0-8 14z" fill="#fffdf8"/>
+    <path d="M60 176l70-60 54 44 56-58 72 64 50-36 60 50v60H60z" fill="#4e8f79"/>
+    <path d="M60 196c90-30 200-26 360-4v40H60z" fill="#f2a516"/>
+    <path d="M60 212c120-18 240-16 360 0v20H60z" fill="#1f5c4a"/>
+    <path d="M108 196v-26h26v26zM104 172l17-16 17 16zM306 190v-22h22v22zM302 170l15-14 15 14z" fill="#fffdf8"/>
+    <path d="M206 224V96M366 224V96M206 104c50 18 110 18 160 0M68 114c50 10 90 6 138-10" fill="none" stroke="#1f1a17" stroke-width="4"/>
+  </g>
+  <path d="M234 56h12v168h-12z" fill="#fffdf8"/>
+  <!-- mesinha -->
+  <path d="M0 268h480v92H0z" fill="#ecd3a4"/><path d="M0 268h480v11H0z" fill="#fffdf8"/>
+  <!-- caderno aberto -->
+  <path d="M116 300l108-8 12 50-128 8zM224 292l108 8 8 50-104-8z" fill="#fffdf8"/><path d="M224 292l12 50" stroke="#d3b27c" stroke-width="5"/>
+  <path d="M132 311l78-6M130 322l84-6M128 333l88-6" stroke="#8a7d70" stroke-width="4" stroke-linecap="round"/>
+  <path d="M250 303l62 4 5 30-60-5z" fill="#2f6f8a"/><path d="M254 330l20-16 12 10 12-8 18 20z" fill="#ffe1a6"/>
+  <path d="M346 340l44-30" stroke="#b3361a" stroke-width="8" stroke-linecap="round"/><path d="M340 345l10-1-6-8z" fill="#1f1a17"/>
+  <!-- passagem e copo -->
+  <path d="M26 300l66-8 6 32-66 8z" fill="#f2a516"/><path d="M40 308l30-4M42 318l40-5" stroke="#1f1a17" stroke-width="4" stroke-linecap="round"/>
+  <path d="M410 252h46l-6 62h-34z" fill="#1f5c4a"/><path d="M406 244h54v13h-54z" fill="#fffdf8"/><path d="M412 276h42l-2 18h-38z" fill="#ecd3a4"/>
+</svg>

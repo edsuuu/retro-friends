@@ -210,7 +210,9 @@ final class Checkout extends Component
             savePaymentDetails: (bool) $validated['save_payment_details'],
         ));
 
-        $this->site->update(['status' => CoupleSiteStatus::PendingPayment]);
+        if (! $this->site->isPubliclyVisible()) {
+            $this->site->update(['status' => CoupleSiteStatus::PendingPayment]);
+        }
 
         session()->flash('status', 'Conclua o pagamento para publicar sua página automaticamente.');
 
@@ -228,6 +230,8 @@ final class Checkout extends Component
 
     public function render(): View
     {
-        return view('livewire.payments.checkout');
+        return view('livewire.payments.checkout', [
+            'publicUrl' => CoupleSite::publicUrlFor($this->site->user_id, Str::slug($this->site_slug) ?: '...'),
+        ]);
     }
 }

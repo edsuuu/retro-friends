@@ -1,81 +1,32 @@
-<main class="min-h-screen p-margin-mobile md:p-margin-desktop">
-    <header class="mb-12">
-        <h1 class="mb-2 font-display-lg text-display-lg-mobile text-primary md:text-display-lg">{{ __('Configurações') }}</h1>
-        <p class="max-w-xl font-body-lg text-body-lg text-on-surface-variant">{{ __('Gerencie suas informações de perfil e conta.') }}</p>
-    </header>
+<x-settings.shell>
+    <x-ui.card
+        x-data="{
+           theme: localStorage.getItem('theme') || 'light',
+           apply(value) {
+               const dark = value === 'dark' || (value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+               document.documentElement.classList.toggle('dark', dark);
+               document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+               try {
+                   localStorage.setItem('theme', value);
+                   localStorage.setItem('flux.appearance', dark ? 'dark' : 'light');
+               } catch (e) {}
+               window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme: value, dark } }));
+           },
+           init() {
+               this.$watch('theme', value => this.apply(value));
+           },
+        }"
+        x-on:theme-changed.window="theme = $event.detail.theme"
+    >
+        <fieldset>
+            <legend class="font-title text-subtitle">{{ __('Aparência') }}</legend>
+            <p class="mt-1 mb-6 text-ink-2">{{ __('Vale para o painel e para as telas do Retro Friends neste navegador.') }}</p>
 
-    <div class="flex items-start max-md:flex-col gap-10">
-        <aside class="w-full md:w-[240px]">
-            <x-settings.nav />
-        </aside>
-
-        <section class="flex-1 max-w-2xl">
-            <div class="keepsake-card rounded-2xl p-8"
-                 x-data="{
-                    theme: localStorage.getItem('theme') || 'light',
-                    apply(value) {
-                        const dark = value === 'dark' || (value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-                        document.documentElement.classList.toggle('dark', dark);
-                        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-                        try {
-                            localStorage.setItem('theme', value);
-                            localStorage.setItem('flux.appearance', dark ? 'dark' : 'light');
-                        } catch (e) {}
-                        window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme: value, dark } }));
-                    },
-                    init() {
-                        this.$watch('theme', value => this.apply(value));
-                    },
-                 }"
-                 x-on:theme-changed.window="theme = $event.detail.theme">
-                <h2 class="mb-2 font-headline-sm text-headline-sm text-primary">{{ __('Aparência') }}</h2>
-                <p class="mb-8 font-body-md text-body-md text-on-surface-variant">{{ __('Escolha como o Retro Friends aparece para você. O tema claro é o padrão; o escuro é opcional.') }}</p>
-
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <label class="cursor-pointer">
-                        <input type="radio" x-model="theme" value="light" class="peer sr-only">
-                        <div class="rounded-xl border-2 border-outline-variant/40 bg-surface-container-lowest p-4 transition-all hover:border-primary peer-checked:border-primary peer-checked:bg-primary-fixed/20">
-                            <div class="mb-3 flex items-center justify-center">
-                                <span class="material-symbols-outlined text-3xl text-primary">light_mode</span>
-                            </div>
-                            <div class="text-center">
-                                <div class="font-label-md text-label-md text-on-surface">{{ __('Claro') }}</div>
-                                <div class="font-caption text-caption text-on-surface-variant">{{ __('Padrão') }}</div>
-                            </div>
-                        </div>
-                    </label>
-
-                    <label class="cursor-pointer">
-                        <input type="radio" x-model="theme" value="dark" class="peer sr-only">
-                        <div class="rounded-xl border-2 border-outline-variant/40 bg-surface-container-lowest p-4 transition-all hover:border-primary peer-checked:border-primary peer-checked:bg-primary-fixed/20">
-                            <div class="mb-3 flex items-center justify-center">
-                                <span class="material-symbols-outlined text-3xl text-primary">dark_mode</span>
-                            </div>
-                            <div class="text-center">
-                                <div class="font-label-md text-label-md text-on-surface">{{ __('Escuro') }}</div>
-                                <div class="font-caption text-caption text-on-surface-variant">{{ __('Opcional') }}</div>
-                            </div>
-                        </div>
-                    </label>
-
-                    <label class="cursor-pointer">
-                        <input type="radio" x-model="theme" value="system" class="peer sr-only">
-                        <div class="rounded-xl border-2 border-outline-variant/40 bg-surface-container-lowest p-4 transition-all hover:border-primary peer-checked:border-primary peer-checked:bg-primary-fixed/20">
-                            <div class="mb-3 flex items-center justify-center">
-                                <span class="material-symbols-outlined text-3xl text-primary">desktop_windows</span>
-                            </div>
-                            <div class="text-center">
-                                <div class="font-label-md text-label-md text-on-surface">{{ __('Sistema') }}</div>
-                                <div class="font-caption text-caption text-on-surface-variant">{{ __('Segue o SO') }}</div>
-                            </div>
-                        </div>
-                    </label>
-                </div>
-
-                <p class="mt-6 font-caption text-caption text-on-surface-variant">
-                    {{ __('Sua escolha é salva neste navegador e aplicada em todas as páginas.') }}
-                </p>
+            <div class="grid gap-3 sm:grid-cols-3">
+                <x-form.choice type="radio" name="theme" value="light" x-model="theme" label="{{ __('Claro') }}" description="{{ __('Padrão') }}" />
+                <x-form.choice type="radio" name="theme" value="dark" x-model="theme" label="{{ __('Escuro') }}" description="{{ __('Melhor à noite') }}" />
+                <x-form.choice type="radio" name="theme" value="system" x-model="theme" label="{{ __('Sistema') }}" description="{{ __('Segue o aparelho') }}" />
             </div>
-        </section>
-    </div>
-</main>
+        </fieldset>
+    </x-ui.card>
+</x-settings.shell>

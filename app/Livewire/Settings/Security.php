@@ -267,7 +267,7 @@ final class Security extends Component
             $decrypted = decrypt((string) $user->two_factor_secret);
             $this->manualSetupKey = is_string($decrypted) ? $decrypted : '';
         } catch (Exception) {
-            $this->addError('setupData', 'Failed to fetch setup data.');
+            $this->addError('setupData', 'Não foi possível carregar o QR Code. Feche e tente de novo.');
 
             $this->reset('qrCodeSvg', 'manualSetupKey');
         }

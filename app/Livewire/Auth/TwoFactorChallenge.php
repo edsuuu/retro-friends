@@ -6,6 +6,7 @@ namespace App\Livewire\Auth;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 use Laravel\Fortify\Events\TwoFactorAuthenticationFailed;
 use Laravel\Fortify\Http\Requests\TwoFactorLoginRequest;
@@ -35,6 +36,20 @@ final class TwoFactorChallenge extends Component
             'recovery_code' => ['nullable', 'string'],
         ]);
 
+        $loginId = session()->get('login.id');
+        $throttleKey = 'two-factor|'.(is_scalar($loginId) ? (string) $loginId : '');
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $this->addError(
+                $this->recovery_code === '' ? 'code' : 'recovery_code',
+                __('auth.throttle', ['seconds' => RateLimiter::availableIn($throttleKey)]),
+            );
+
+            return;
+        }
+
+        RateLimiter::hit($throttleKey);
+
         if ($this->recovery_code !== '' && $this->recovery_code !== '0') {
             $this->loginWithRecoveryCode();
         } else {
@@ -59,7 +74,7 @@ final class TwoFactorChallenge extends Component
 
             $request->session()->forget('login.id');
 
-            $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+            $this->redirectIntended(default: route('dashboard', absolute: false));
         } else {
             event(new TwoFactorAuthenticationFailed($user));
 
@@ -86,7 +101,7 @@ final class TwoFactorChallenge extends Component
 
             $request->session()->forget('login.id');
 
-            $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+            $this->redirectIntended(default: route('dashboard', absolute: false));
         } else {
             event(new TwoFactorAuthenticationFailed($user));
 

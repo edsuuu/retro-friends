@@ -1,13 +1,18 @@
 @props(['site'])
 
-@if($site->music_url)
-    <a href="{{ $site->music_url }}" target="_blank" rel="noreferrer" class="fixed bottom-gutter left-gutter z-40 flex max-w-xs items-center gap-4 rounded-xl border border-primary-container/20 bg-white/90 p-4 shadow-lg backdrop-blur">
-        <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-primary-container text-on-primary-container">
-            <span class="material-symbols-outlined">music_note</span>
+{{-- O link vem do cliente: só http e https viram botão. --}}
+@if (Str::isUrl((string) $site->music_url, ['http', 'https']))
+    <aside aria-label="Música" class="border-y bg-card">
+        <div class="page-width flex min-h-16 flex-wrap items-center justify-between gap-x-4 py-2">
+            <p class="flex items-center gap-3 font-medium">
+                <span class="material-symbols-outlined !text-2xl text-stamp" aria-hidden="true">music_note</span>
+                {{ $site->typeCopy('music', 'Nossa música') }}
+            </p>
+
+            <a href="{{ $site->music_url }}" target="_blank" rel="noopener noreferrer" class="text-link">
+                Ouvir<span class="sr-only">, abre em outra aba</span>
+                <span class="material-symbols-outlined ml-1" aria-hidden="true">open_in_new</span>
+            </a>
         </div>
-        <div>
-            <div class="font-label-md text-label-md text-on-surface">Nossa música</div>
-            <div class="font-caption text-caption text-on-surface-variant">Abrir link externo</div>
-        </div>
-    </a>
+    </aside>
 @endif

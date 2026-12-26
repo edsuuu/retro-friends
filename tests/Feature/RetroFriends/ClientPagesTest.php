@@ -8,6 +8,7 @@ use App\Enums\PaymentGateway;
 use App\Enums\PaymentStatus;
 use App\Livewire\Client\Dashboard;
 use App\Livewire\CoupleSites\CoupleSite;
+use App\Livewire\CoupleSites\StartCoupleSite;
 use App\Models\CoupleSite as CoupleSiteModel;
 use App\Models\CoupleSitePhoto;
 use App\Models\Payment;
@@ -26,6 +27,44 @@ test('user cannot edit another users page', function (): void {
     $this->actingAs($other)
         ->get(route('pages.edit', $site))
         ->assertNotFound();
+});
+
+test('abrir o editor da página de outro não altera a página', function (): void {
+    $site = CoupleSiteModel::factory()->create([
+        'type' => CoupleSiteType::Birthday,
+        'content' => ['template' => 'confete'],
+    ]);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('pages.edit', $site))
+        ->assertNotFound();
+
+    expect($site->fresh()->content)->toBe(['template' => 'confete']);
+});
+
+test('erro ao salvar, enviar ou remover não mostra o detalhe da exceção', function (): void {
+    Storage::fake('local');
+
+    $user = User::factory()->create();
+    $site = CoupleSiteModel::factory()->for($user)->create(['content' => ['template' => 'couple.classico']]);
+    $photo = CoupleSitePhoto::factory()->for($site)->create(['disk' => 'local']);
+
+    $component = Livewire::actingAs($user)->test(CoupleSite::class, ['site' => $site]);
+
+    $fail = fn () => throw new RuntimeException('detalhe interno');
+    CoupleSiteModel::updating($fail);
+    CoupleSitePhoto::creating($fail);
+    CoupleSitePhoto::deleting($fail);
+
+    $component->set('title', 'Outro título')
+        ->call('update')
+        ->assertHasErrors('save')
+        ->set('photos', [UploadedFile::fake()->image('foto.jpg')])
+        ->assertHasErrors('photos')
+        ->call('deletePhoto', $photo->id)
+        ->assertHasErrors('delete');
+
+    expect($component->errors()->all())->each->not->toContain('detalhe interno');
 });
 
 test('create page livewire validates required fields', function (): void {
@@ -92,18 +131,163 @@ test('cor de fundo fora do formato hex não é renderizada', function (): void {
     expect($site->backgroundColor())->toBe('');
 });
 
-test('tela de criar cria o rascunho e manda para a edição', function (): void {
+test('tela de criar só cria o rascunho no envio e manda para a primeira etapa', function (): void {
     $user = User::factory()->create();
 
-    expect(CoupleSiteModel::query()->where('user_id', $user->id)->count())->toBe(0);
+    $this->actingAs($user)->get(route('pages.create'))->assertOk()->assertSee('Criar rascunho');
 
-    Livewire::actingAs($user)->test(CoupleSite::class, ['site' => CoupleSiteModel::factory()->for($user)->create()])
-        ->call('setText', 'gallery.title', 'Nossos rolês');
+    expect(CoupleSiteModel::query()->count())->toBe(0);
 
-    $draft = CoupleSiteModel::query()->where('user_id', $user->id)->sole();
+    $component = Livewire::actingAs($user)->test(StartCoupleSite::class)
+        ->set('type', CoupleSiteType::Friendship->value)
+        ->call('save')
+        ->assertHasErrors(['title' => 'required']);
 
-    expect($draft->status)->toBe(CoupleSiteStatus::Draft)
-        ->and($draft->content['gallery__title'])->toBe('Nossos rolês');
+    expect(CoupleSiteModel::query()->count())->toBe(0);
+
+    $component->set('title', 'Dez anos de amizade')->call('save')->assertHasNoErrors();
+
+    $draft = CoupleSiteModel::query()->sole();
+
+    expect($draft->user_id)->toBe($user->id)
+        ->and($draft->status)->toBe(CoupleSiteStatus::Draft)
+        ->and($draft->type)->toBe(CoupleSiteType::Friendship)
+        ->and($draft->title)->toBe('Dez anos de amizade')
+        ->and((string) $component->effects['redirect'])->toStartWith(url('/paginas/editar').'/')->toEndWith('/modelo');
+
+    $this->get((string) $component->effects['redirect'])->assertOk()->assertSee('Dez anos de amizade');
+});
+
+test('cada etapa abre para o dono e não existe para outra pessoa', function (string $step, string $label): void {
+    $site = CoupleSiteModel::factory()->create();
+
+    $this->actingAs($site->user)
+        ->get(route('pages.edit', [$site, $step]))
+        ->assertOk()
+        ->assertSeeHtml('<h1 class="mt-6 font-title text-title">'.$label.'</h1>');
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('pages.edit', [$site, $step]))
+        ->assertNotFound();
+})->with([
+    ['modelo', 'Modelo'],
+    ['capa', 'Capa'],
+    ['fotos', 'Fotos'],
+    ['momentos', 'Momentos'],
+    ['publicar', 'Publicar'],
+]);
+
+test('editar sem etapa abre o modelo e etapa desconhecida não existe', function (): void {
+    $site = CoupleSiteModel::factory()->create();
+
+    $this->actingAs($site->user)
+        ->get(route('pages.edit', $site))
+        ->assertOk()
+        ->assertSee('Tipo da página');
+
+    $this->get(route('pages.edit', $site).'/inventada')->assertNotFound();
+});
+
+test('trocar de etapa grava o que está na tela, e apagar um campo apaga no banco', function (): void {
+    $site = CoupleSiteModel::factory()->create([
+        'message' => 'Texto antigo',
+        'main_date' => '2020-01-10',
+        'music_url' => 'https://example.com/musica',
+    ]);
+
+    $component = Livewire::actingAs($site->user)
+        ->test(CoupleSite::class, ['site' => $site, 'step' => 'capa'])
+        ->set('title', 'Título novo')
+        ->set('message', '')
+        ->set('main_date', '')
+        ->set('music_url', '')
+        ->call('goToStep', 'fotos')
+        ->assertHasNoErrors();
+
+    expect((string) $component->effects['redirect'])->toEndWith('/fotos')
+        ->and($site->fresh())
+        ->title->toBe('Título novo')
+        ->message->toBeNull()
+        ->main_date->toBeNull()
+        ->music_url->toBeNull();
+});
+
+test('apagar a música e salvar tira o link da página no ar', function (): void {
+    $site = CoupleSiteModel::factory()->create([
+        'status' => CoupleSiteStatus::Active,
+        'published_at' => now(),
+        'expires_at' => null,
+        'music_url' => 'https://example.com/musica',
+    ]);
+
+    Livewire::actingAs($site->user)
+        ->test(CoupleSite::class, ['site' => $site, 'step' => 'publicar'])
+        ->set('music_url', '')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($site->fresh()->music_url)->toBeNull();
+});
+
+test('página no ar não troca de plano pelo editor', function (): void {
+    $plan = Plan::query()->create(['name' => 'Lembrança', 'price_cents' => 2900, 'duration_days' => 365, 'photo_limit' => 5, 'features' => [], 'is_active' => true]);
+    $larger = Plan::query()->create(['name' => 'Eternidade', 'price_cents' => 9900, 'duration_days' => null, 'photo_limit' => null, 'features' => [], 'is_active' => true]);
+    $site = CoupleSiteModel::factory()->create([
+        'status' => CoupleSiteStatus::Active,
+        'published_at' => now(),
+        'expires_at' => null,
+        'plan_id' => $plan->id,
+    ]);
+
+    Livewire::actingAs($site->user)
+        ->test(CoupleSite::class, ['site' => $site, 'step' => 'publicar'])
+        ->call('choosePlan', $larger->id);
+
+    expect($site->fresh()->plan_id)->toBe($plan->id);
+});
+
+test('campo inválido segura a etapa e não chega à página no ar', function (): void {
+    $site = CoupleSiteModel::factory()->create([
+        'status' => CoupleSiteStatus::Active,
+        'published_at' => now(),
+        'expires_at' => null,
+        'music_url' => 'https://example.com/musica',
+    ]);
+
+    Livewire::actingAs($site->user)
+        ->test(CoupleSite::class, ['site' => $site, 'step' => 'publicar'])
+        ->set('music_url', 'javascript:alert(1)')
+        ->call('goToStep', 'capa')
+        ->assertHasErrors('music_url')
+        ->assertNoRedirect()
+        ->call('save')
+        ->assertHasErrors('music_url');
+
+    expect($site->fresh()->music_url)->toBe('https://example.com/musica');
+});
+
+test('salvar sem plano avisa, e com plano oferece o pagamento', function (): void {
+    $site = CoupleSiteModel::factory()->create(['plan_id' => null]);
+    $plan = Plan::query()->create(['name' => 'Lembrança', 'price_cents' => 2900, 'duration_days' => 365, 'photo_limit' => 5, 'features' => [], 'is_active' => true]);
+
+    Livewire::actingAs($site->user)
+        ->test(CoupleSite::class, ['site' => $site, 'step' => 'publicar'])
+        ->call('save')
+        ->assertHasErrors('plan')
+        ->assertSet('showPaymentModal', false)
+        ->call('choosePlan', $plan->id)
+        ->call('save')
+        ->assertHasNoErrors()
+        ->assertSet('showPaymentModal', true);
+});
+
+test('sem plano o limite de fotos não é prometido', function (): void {
+    $site = CoupleSiteModel::factory()->create(['plan_id' => null]);
+
+    $this->actingAs($site->user)
+        ->get(route('pages.edit', [$site, 'fotos']))
+        ->assertSee('Escolha um plano para ver o limite de fotos')
+        ->assertDontSee('Fotos ilimitadas no seu plano');
 });
 
 test('cada tipo tem três modelos e o inexistente cai no clássico', function (): void {
@@ -675,4 +859,18 @@ test('página já publicada salva e volta para a prévia, sem falar de pagamento
         ->call('save')
         ->assertSet('showPaymentModal', false)
         ->assertRedirectContains('/paginas/previa/');
+});
+
+test('a etapa de fotos mostra os mesmos lugares da galeria do modelo', function (): void {
+    foreach (config('public_site.templates') as $type => $models) {
+        foreach (array_keys($models) as $model) {
+            $site = CoupleSiteModel::factory()->create(['type' => $type, 'content' => ['template' => $type.'.'.$model]]);
+            $html = (string) $this->actingAs($site->user)->get(route('pages.edit', [$site, 'fotos']))->assertOk()->getContent();
+
+            [$form, $page] = explode('<section class="editor-page"', $html, 2);
+            $slots = fn (string $part): int => mb_substr_count($part, "pickPhoto('gallery', ");
+
+            expect($slots($form))->toBe($slots($page), $type.'.'.$model);
+        }
+    }
 });

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+<rect width="480" height="360" fill="#24495a"/>
+  <path d="M0 0h480v90H0z" fill="#1b2f3c"/>
+  <g fill="#fff4df"><circle cx="60" cy="38" r="2.5"/><circle cx="142" cy="60" r="2"/><circle cx="188" cy="26" r="3"/><circle cx="252" cy="52" r="2"/><circle cx="300" cy="22" r="2.5"/><circle cx="352" cy="50" r="2"/><circle cx="432" cy="30" r="3"/><circle cx="222" cy="88" r="2"/><circle cx="326" cy="84" r="2.5"/></g>
+  <path d="M0 230c60-30 160-40 240-36s180 6 240 36v40H0z" fill="#1c4a3e"/>
+  <g fill="#12332a"><path d="M30 110l-34 150h68z"/><path d="M78 80l-38 180h76z"/><path d="M128 120l-30 140h60z"/><path d="M360 104l-32 156h64z"/><path d="M408 70l-40 190h80z"/><path d="M458 112l-34 150h68z"/></g>
+  <path d="M0 252h480v108H0z" fill="#4a3d36"/>
+  <ellipse cx="240" cy="304" rx="170" ry="40" fill="#6b4a38"/>
+  <!-- barraca -->
+  <path d="M96 268l74-110 90 110z" fill="#f2a516"/>
+  <path d="M170 158l90 110h34L186 150z" fill="#c67f0c"/>
+  <path d="M146 268l24-60 26 60z" fill="#1f1a17"/>
+  <path d="M170 158l-14-14M170 158l14-14" stroke="#1f1a17" stroke-width="5" stroke-linecap="round"/>
+  <!-- bandeirinhas -->
+  <path d="M176 152c60 34 130 30 192-26" fill="none" stroke="#fffdf8" stroke-width="3"/>
+  <path d="M200 164l20 6-14 16zM238 173l22 1-12 18zM280 171l21-5-7 20zM320 158l18-10-2 21z" fill="#b3361a"/>
+  <!-- fogueira -->
+  <circle cx="306" cy="268" r="66" fill="#f2a516" opacity=".18"/>
+  <path d="M306 196c26 30 40 46 34 74-4 18-16 26-34 26s-32-8-34-28c-2-18 10-24 14-40 10 6 14 12 14 20 10-14 14-30 6-52z" fill="#e2573a"/>
+  <path d="M308 236c14 18 18 28 14 40-3 10-8 14-16 14s-16-6-16-16c0-14 14-18 18-38z" fill="#ffe1a6"/>
+  <path d="M258 302l94-18M260 284l92 20" stroke="#8d4a3f" stroke-width="13" stroke-linecap="round"/>
+  <!-- troncos para sentar e canecas -->
+  <path d="M70 316h104" stroke="#8d4a3f" stroke-width="26" stroke-linecap="round"/><circle cx="176" cy="316" r="9" fill="#ecd3a4"/>
+  <path d="M356 332h84" stroke="#8d4a3f" stroke-width="26" stroke-linecap="round"/><circle cx="354" cy="332" r="9" fill="#ecd3a4"/>
+  <path d="M92 282h22v22H92zM388 298h22v22h-22z" fill="#fffdf8"/><path d="M92 288h22M388 304h22" stroke="#b3361a" stroke-width="5"/>
+  <path d="M114 287c10-1 10 12 0 12M410 303c10-1 10 12 0 12" fill="none" stroke="#fffdf8" stroke-width="4"/>
+  <!-- violão -->
+  <path d="M438 250l-28-96" stroke="#8d4a3f" stroke-width="9"/><path d="M402 140l14-4 4 22-14 4z" fill="#1f1a17"/>
+  <path d="M420 238c20-8 34 4 34 16 14 4 18 30-2 38-20 6-38-4-36-22-12-8-10-26 4-32z" fill="#e58a5c"/><circle cx="437" cy="262" r="8" fill="#1f1a17"/>
+</svg>

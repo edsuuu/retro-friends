@@ -13,14 +13,14 @@ export default defineConfig({
             // Fontes baixadas no build e servidas pelo próprio domínio: a página pública
             // não depende do Google Fonts responder no navegador de quem abriu o link.
             fonts: [
+                bunny('Bricolage Grotesque', {
+                    weights: [600, 800],
+                }),
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
                 }),
-                bunny('Inter', {
-                    weights: [400, 500, 600, 700],
-                }),
-                bunny('Playfair Display', {
-                    weights: [600, 700],
+                bunny('DM Mono', {
+                    weights: [400, 500],
                 }),
                 bunny('Material Symbols Outlined', {
                     weights: [400],

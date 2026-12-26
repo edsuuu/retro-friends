@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Models\User;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GoogleProvider;
+use Laravel\Socialite\Two\User as GoogleUser;
+
 beforeEach(function (): void {
     config()->set('services.google', [
         'client_id' => 'client-id',
@@ -40,3 +45,19 @@ it('volta para o login com mensagem quando o redirecionamento falha', function (
     $response->assertRedirect(route('login'));
     $response->assertSessionHas('google_error');
 });
+
+it('pede o código de quem tem dois fatores também na entrada com o Google', function (bool $popup): void {
+    $user = User::factory()->withTwoFactor()->create(['google_id' => 'google-123']);
+    $provider = Mockery::mock(GoogleProvider::class);
+    $provider->shouldReceive('redirectUrl', 'stateless')->andReturnSelf();
+    $provider->shouldReceive('user')->andReturn((new GoogleUser)->map(['id' => 'google-123', 'email' => $user->email]));
+    Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
+
+    $response = $this->withSession(['google_auth_popup' => $popup])->get(route('auth.google.callback'));
+
+    $popup
+        ? $response->assertViewHas('payload.redirect', route('two-factor.login'))
+        : $response->assertRedirect(route('two-factor.login'));
+    $response->assertSessionHas('login.id', $user->id);
+    $this->assertGuest();
+})->with([true, false]);

@@ -1,7 +1,8 @@
 @props(['site', 'editable' => false])
 
 <div
-    {{ $attributes->class(["retro-editing" => $editable]) }}
+    {{ $attributes->class(['public-page', 'page-editing' => $editable, 'page-over-photo' => $site->usesImageAsPageBackground()]) }}
+    @if ($site->backgroundTheme()) data-theme="{{ $site->backgroundTheme() }}" @endif
     @style([
         'background-color: '.$site->backgroundColor() => $site->backgroundColor() !== '',
         'background-image: url('.$site->coverImageUrl().'); background-size: cover; background-position: center; background-attachment: fixed' => $site->usesImageAsPageBackground(),

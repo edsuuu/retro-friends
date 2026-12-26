@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+  <rect width="480" height="360" fill="#f3b27a"/>
+  <rect width="480" height="96" fill="#e58a5c"/>
+  <rect y="96" width="480" height="46" fill="#ee9f6a"/>
+  <circle cx="322" cy="176" r="52" fill="#ffe1a6"/>
+  <path d="M0 184c40-22 74-26 112-12 30-24 78-20 128 26H0z" fill="#8d4a3f"/>
+  <rect y="194" width="480" height="82" fill="#1f5c4a"/>
+  <path d="M272 206h102M288 220h72M264 234h110M296 248h54" stroke="#ffe1a6" stroke-width="6" stroke-linecap="round"/>
+  <path d="M34 214h58M120 232h46M58 252h40M402 226h52" stroke="#2f7863" stroke-width="5" stroke-linecap="round"/>
+  <path d="M0 270c90-14 170 10 262 2s150-12 218 0v88H0z" fill="#ecd3a4"/>
+  <path d="M0 270c90-14 170 10 262 2s150-12 218 0v9c-70-12-128-8-218 0S90 265 0 279z" fill="#fffdf8"/>
+  <!-- guarda-sol -->
+  <path d="M158 160l22 146" stroke="#1f1a17" stroke-width="6" stroke-linecap="round"/>
+  <path d="M66 190c8-52 46-84 92-91 47-7 92 14 113 60z" fill="#fffdf8"/>
+  <path d="M66 190c8-52 46-84 92-91-34 24-48 54-46 84zM158 99c47-7 92 14 113 60l-54 8c-6-32-24-55-59-68z" fill="#b3361a"/>
+  <!-- casal sentado, de costas -->
+  <ellipse cx="256" cy="326" rx="86" ry="10" fill="#d3b27c"/>
+  <path d="M206 324c-4-38 2-66 26-68 25-2 32 28 30 68z" fill="#f2a516"/>
+  <circle cx="233" cy="236" r="18" fill="#6e3b2a"/>
+  <path d="M214 240c-3-20 7-30 20-30 14 0 23 11 19 28 3 12 2 22-3 26-9-6-28-6-34 2-3-7-4-17-2-26z" fill="#2b1a14"/>
+  <path d="M252 324c-3-42 6-72 31-72s34 30 29 72z" fill="#fffdf8"/>
+  <path d="M250 290h61M251 306h61" stroke="#1f5c4a" stroke-width="6"/>
+  <circle cx="281" cy="231" r="19" fill="#a8653f"/>
+  <path d="M261 232c-2-18 8-25 20-25s23 8 20 25c-6 4-11 5-20 5s-15-1-20-5z" fill="#1f1a17"/>
+  <!-- gaivotas -->
+  <path d="M388 74c8-10 16-10 20 0 5-10 13-9 20 0M352 112c6-8 12-8 15 0 4-8 10-7 15 0" fill="none" stroke="#5b2a20" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

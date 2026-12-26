@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+<rect width="480" height="360" fill="#1b2f3c"/>
+  <path d="M0 120h480v120H0z" fill="#24495a"/>
+  <path d="M0 190h480v80H0z" fill="#2f6f8a"/>
+  <g fill="#fff4df"><circle cx="173" cy="46" r="2.2"/><circle cx="341" cy="20" r="1.6"/><circle cx="428" cy="145" r="1.6"/><circle cx="195" cy="157" r="1.6"/><circle cx="267" cy="62" r="1.6"/><circle cx="52" cy="119" r="2.2"/><circle cx="43" cy="69" r="1.6"/><circle cx="290" cy="116" r="1.6"/><circle cx="431" cy="152" r="1.6"/><circle cx="122" cy="169" r="3"/><circle cx="306" cy="23" r="3"/><circle cx="307" cy="109" r="1.6"/><circle cx="121" cy="19" r="3"/><circle cx="447" cy="42" r="2.2"/><circle cx="222" cy="44" r="3"/><circle cx="68" cy="154" r="2.2"/><circle cx="294" cy="182" r="1.6"/><circle cx="60" cy="156" r="3"/><circle cx="335" cy="56" r="2.2"/><circle cx="57" cy="148" r="3"/><circle cx="40" cy="152" r="1.6"/><circle cx="324" cy="60" r="2.2"/><circle cx="356" cy="144" r="2.2"/><circle cx="405" cy="88" r="2.2"/><circle cx="307" cy="124" r="2.2"/><circle cx="161" cy="71" r="1.6"/><circle cx="365" cy="70" r="1.6"/><circle cx="302" cy="84" r="3"/><circle cx="261" cy="95" r="3"/><circle cx="237" cy="81" r="3"/><circle cx="45" cy="38" r="3"/><circle cx="222" cy="50" r="2.2"/><circle cx="85" cy="133" r="2.2"/><circle cx="28" cy="179" r="1.6"/><circle cx="399" cy="150" r="3"/><circle cx="412" cy="88" r="2.2"/><circle cx="363" cy="97" r="3"/><circle cx="262" cy="156" r="2.2"/><circle cx="43" cy="31" r="2.2"/><circle cx="250" cy="186" r="3"/><circle cx="41" cy="23" r="3"/><circle cx="367" cy="87" r="3"/><circle cx="303" cy="182" r="2.2"/><circle cx="153" cy="106" r="3"/><circle cx="185" cy="13" r="2.2"/><circle cx="189" cy="51" r="3"/></g>
+  <path d="M352 44a40 40 0 1 0 38 56 32 32 0 1 1-38-56z" fill="#ffe1a6"/>
+  <path d="M96 40l64 26" stroke="#fffdf8" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <path d="M0 250c50-50 96-46 140-14 40-56 92-46 128-4 52-54 132-44 212 14v114H0z" fill="#1c4a3e"/>
+  <path d="M0 316c120-54 340-60 480-8v52H0z" fill="#12332a"/>
+  <!-- manta e casal de costas -->
+  <path d="M150 312l180-4 22 30-226 4z" fill="#b3361a"/>
+  <path d="M142 320l200-4M134 332l214-4" stroke="#fffdf8" stroke-width="3" opacity=".7"/>
+  <path d="M184 322c-4-44 6-70 30-70s34 26 32 70z" fill="#f2a516"/>
+  <circle cx="216" cy="232" r="18" fill="#a8653f"/>
+  <path d="M197 236c-3-20 6-30 19-30s22 10 19 30c-8 5-30 5-38 0z" fill="#1f1a17"/>
+  <path d="M238 322c-3-42 6-66 28-66s33 24 30 66z" fill="#fffdf8"/>
+  <circle cx="260" cy="236" r="17" fill="#6e3b2a"/>
+  <path d="M242 242c-4-20 5-30 18-30s22 10 18 28c4 14 4 26 0 32-8-6-28-6-36 0-4-8-4-20 0-30z" fill="#2b1a14"/>
+  <!-- lanterna -->
+  <circle cx="344" cy="306" r="34" fill="#ffe1a6" opacity=".25"/>
+  <path d="M334 292h20v28h-20z" fill="#ffe1a6"/>
+  <path d="M330 286h28v7h-28zM330 319h28v7h-28z" fill="#1f1a17"/>
+  <path d="M336 286c0-12 16-12 16 0" fill="none" stroke="#1f1a17" stroke-width="4"/>
+</svg>

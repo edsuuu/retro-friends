@@ -29,8 +29,7 @@
                 <tr>
                     <td style="padding:0 24px;">
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff;border:1px solid #d4c3bd;border-radius:12px;">
-                            {{-- Faixa em primary-container: é o acento pêssego que o keepsake-card
-                                 usa no app. Sombra não sobrevive ao Gmail, então a barra faz esse papel. --}}
+                            {{-- Sombra não sobrevive ao Gmail; a faixa de cor no topo separa o cartão do fundo. --}}
                             <tr>
                                 <td bgcolor="#e5b8a8" style="height:6px;line-height:6px;font-size:0;border-radius:12px 12px 0 0;">&nbsp;</td>
                             </tr>

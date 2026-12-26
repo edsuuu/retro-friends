@@ -26,13 +26,15 @@
             align-items: center;
             justify-content: center;
             background-color: #FEA94C;
-            color: #fff;
+            gap: 12px;
+            color: #1f1a17;
             font-size: 14px;
             font-weight: 600;
             line-height: 1;
         }
 
-        .sandbox-bar span { position: absolute; left: 24px; font-size: 12px; }
+        .sandbox-bar span { padding: 3px 6px; border: 1.5px solid currentColor; border-radius: 4px; }
+        @media (max-width: 400px) { .sandbox-bar span { display: none; } }
 
         /* Quem se prende no topo da tela (sidebar, topbar) começa abaixo da faixa. */
         .fixed.top-0, .fixed.inset-0, .fi-sidebar, .fi-topbar { top: var(--sandbox-bar); }

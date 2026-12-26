@@ -10,7 +10,6 @@ use App\Models\CoupleSitePhoto;
 use App\Models\Plan;
 use App\Models\User;
 use App\Services\CoupleSites\CoupleSiteService;
-use App\Services\CoupleSites\DTO\CreateCoupleSiteData;
 use App\Services\CoupleSites\DTO\UpdateCoupleSiteData;
 use App\Services\FileService;
 use App\Services\Media\CoupleSitePhotoService;
@@ -24,15 +23,15 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\WithFileUploads;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Throwable;
 
 /**
- * @property-read bool $isEditing
  * @property-read array<string, string> $placeholders
- * @property-read string $mode
  * @property-read CoupleSiteModel $previewSite
  * @property-read Collection<int, Plan> $plans
  * @property-read int|null $photoLimit
@@ -42,6 +41,27 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final class CoupleSite extends Component
 {
     use WithFileUploads;
+
+    /** @var array<string, string> */
+    public const array STEPS = [
+        'modelo' => 'Modelo',
+        'capa' => 'Capa',
+        'fotos' => 'Fotos',
+        'momentos' => 'Momentos',
+        'publicar' => 'Publicar',
+    ];
+
+    /** @var array<string, string> */
+    private const array FIELD_STEPS = [
+        'type' => 'modelo',
+        'title' => 'capa',
+        'people_names' => 'capa',
+        'message' => 'capa',
+        'background_image' => 'capa',
+        'main_date' => 'momentos',
+        'music_url' => 'publicar',
+        'slug' => 'publicar',
+    ];
 
     /** @var array<int, string> */
     private const array REMOVABLE_SECTIONS = ['gallery', 'timeline', 'counter'];
@@ -73,7 +93,10 @@ final class CoupleSite extends Component
         'background_as_page',
     ];
 
-    public ?CoupleSiteModel $site = null;
+    public CoupleSiteModel $site;
+
+    #[Locked]
+    public string $step = 'modelo';
 
     public bool $showPaymentModal = false;
 
@@ -107,34 +130,24 @@ final class CoupleSite extends Component
     public ?int $pickingIndex = null;
 
     /**
-     * Sem site, a tela de criar vira a de editar: nasce um rascunho e a URL passa a ter o id.
+     * @throws Throwable
      */
-    public function mount(CoupleSiteService $siteService, ?CoupleSiteModel $site = null): void
+    public function mount(CoupleSiteModel $site, string $step = 'modelo'): void
     {
-        $isNewDraft = ! $site instanceof CoupleSiteModel;
-        $site ??= $this->startDraft($siteService);
+        throw_if($site->user_id !== Auth::id() || ! array_key_exists($step, self::STEPS), NotFoundHttpException::class);
 
-        if ($site instanceof CoupleSiteModel && $isNewDraft) {
-            $this->redirectRoute('pages.edit', $site, navigate: true);
+        $this->step = $step;
+        $this->content = $site->content ?? [];
+        $this->normalizeTemplate($site);
+        $this->site = $site->load(['photos']);
 
-            return;
-        }
-
-        if ($site instanceof CoupleSiteModel) {
-            $this->content = $site->content ?? [];
-            $this->normalizeTemplate($site);
-            throw_if($site->user_id !== Auth::id(), NotFoundHttpException::class);
-            $site->load(['photos']);
-            $this->site = $site;
-
-            $this->type = $site->type->value;
-            $this->title = $site->title;
-            $this->people_names = implode(', ', $site->people_names ?? []);
-            $this->main_date = $site->main_date?->format('Y-m-d');
-            $this->message = (string) $site->message;
-            $this->music_url = $site->music_url;
-            $this->slug = $site->slug;
-        }
+        $this->type = $site->type->value;
+        $this->title = $site->title;
+        $this->people_names = implode(', ', $site->people_names ?? []);
+        $this->main_date = $site->main_date?->format('Y-m-d');
+        $this->message = (string) $site->message;
+        $this->music_url = $site->music_url;
+        $this->slug = $site->slug;
     }
 
     /** @return array<string, string> */
@@ -175,18 +188,6 @@ final class CoupleSite extends Component
         };
     }
 
-    #[Computed]
-    public function isEditing(): bool
-    {
-        return $this->site instanceof CoupleSiteModel;
-    }
-
-    #[Computed]
-    public function mode(): string
-    {
-        return $this->isEditing ? 'edit' : 'create';
-    }
-
     /**
      * Acompanha o que está sendo digitado: com o endereço em branco, o título é quem manda —
      * é dele que o slug sai no save.
@@ -211,7 +212,7 @@ final class CoupleSite extends Component
 
     public function updated(string $property): void
     {
-        if (! $this->site instanceof CoupleSiteModel || ! str_starts_with($property, 'content')) {
+        if (! str_starts_with($property, 'content')) {
             return;
         }
 
@@ -233,7 +234,7 @@ final class CoupleSite extends Component
     #[Computed]
     public function photoLimit(): ?int
     {
-        return $this->site?->plan?->photoLimit();
+        return $this->site->plan?->photoLimit();
     }
 
     #[Computed]
@@ -243,12 +244,12 @@ final class CoupleSite extends Component
             return null;
         }
 
-        return max($this->photoLimit - ($this->site?->photos->count() ?? 0), 0);
+        return max($this->photoLimit - $this->site->photos->count(), 0);
     }
 
     public function choosePlan(int $planId): void
     {
-        if (! $this->site instanceof CoupleSiteModel || $this->plans->doesntContain('id', $planId)) {
+        if ($this->site->isPubliclyVisible() || $this->plans->doesntContain('id', $planId)) {
             return;
         }
 
@@ -296,9 +297,8 @@ final class CoupleSite extends Component
     public function updatedBackgroundImage(FileService $fileService): void
     {
         $user = Auth::user();
-        $site = $this->site;
 
-        if (! $site instanceof CoupleSiteModel || ! $user instanceof User || is_null($this->background_image)) {
+        if (! $user instanceof User || is_null($this->background_image)) {
             return;
         }
 
@@ -306,9 +306,9 @@ final class CoupleSite extends Component
             'background_image' => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.config()->integer('uploads.max_kilobytes')],
         ], [], ['background_image' => 'imagem de fundo']);
 
-        $this->processBackgroundImage($fileService, $user, $site);
+        $this->processBackgroundImage($fileService, $user, $this->site);
 
-        $site->refresh();
+        $this->site->refresh();
 
         unset($this->previewSite);
     }
@@ -374,13 +374,7 @@ final class CoupleSite extends Component
 
     public function assignPhoto(int $photoId): void
     {
-        $site = $this->site;
-
-        if (is_null($this->pickingSection) || is_null($this->pickingIndex) || ! $site instanceof CoupleSiteModel) {
-            return;
-        }
-
-        if ($site->photos->doesntContain('id', $photoId)) {
+        if (is_null($this->pickingSection) || is_null($this->pickingIndex) || $this->site->photos->doesntContain('id', $photoId)) {
             return;
         }
 
@@ -404,19 +398,11 @@ final class CoupleSite extends Component
 
         $this->{$field} = $value;
 
-        $site = $this->site;
-
-        if (! $site instanceof CoupleSiteModel) {
-            return;
-        }
-
-        $site->update(match ($field) {
+        $this->site->update(match ($field) {
             'people_names' => ['people_names' => $this->splitNames($value)],
             'title' => ['title' => $value],
             default => ['message' => $value],
         });
-
-        $this->site = $site;
 
         unset($this->previewSite);
     }
@@ -445,7 +431,7 @@ final class CoupleSite extends Component
 
         unset($this->previewSite);
 
-        $this->site?->update(['content' => $this->content]);
+        $this->site->update(['content' => $this->content]);
     }
 
     /**
@@ -455,15 +441,12 @@ final class CoupleSite extends Component
     #[Computed]
     public function previewSite(): CoupleSiteModel
     {
-        $original = $this->site;
-        $site = $original instanceof CoupleSiteModel ? $original->replicate() : new CoupleSiteModel();
+        $original = $this->site->loadMissing(['photos', 'coverPhoto', 'files']);
 
-        if ($original instanceof CoupleSiteModel) {
-            $original->loadMissing(['photos', 'coverPhoto', 'files']);
-            $site->setRelation('photos', $original->photos);
-            $site->setRelation('coverPhoto', $original->coverPhoto);
-            $site->setRelation('files', $original->files);
-        }
+        $site = $original->replicate();
+        $site->setRelation('photos', $original->photos);
+        $site->setRelation('coverPhoto', $original->coverPhoto);
+        $site->setRelation('files', $original->files);
 
         $site->fill([
             'type' => $this->type,
@@ -479,106 +462,64 @@ final class CoupleSite extends Component
     }
 
     /**
+     * Cada etapa é um endereço: o que está na tela é gravado antes de sair dela.
+     */
+    public function goToStep(CoupleSiteService $siteService, string $step): void
+    {
+        if (! array_key_exists($step, self::STEPS)) {
+            return;
+        }
+
+        $this->validateStep();
+        $this->storeDraft($siteService);
+
+        $this->redirectRoute('pages.edit', [$this->site, $step], navigate: true);
+    }
+
+    public function leave(CoupleSiteService $siteService): void
+    {
+        $this->validateStep();
+        $this->storeDraft($siteService);
+
+        $this->redirectRoute('dashboard', navigate: true);
+    }
+
+    /**
      * Grava o que já existe sem exigir a página completa — o status continua rascunho.
      */
     public function saveDraft(CoupleSiteService $siteService): void
     {
-        $site = $this->site;
-
-        if (! $site instanceof CoupleSiteModel) {
-            return;
-        }
-
-        $siteService->update($site, new UpdateCoupleSiteData(
-            type: CoupleSiteType::from($this->type),
-            title: $this->title,
-            peopleNames: $this->splitNames($this->people_names),
-            mainDate: filled($this->main_date) ? Date::parse($this->main_date) : null,
-            message: $this->message !== '' ? $this->message : null,
-            musicUrl: $this->music_url,
-            slug: $this->slug !== '' ? $this->slug : null,
-            content: $this->content,
-        ));
-
-        $this->site = $site->refresh();
-
-        unset($this->previewSite);
+        $this->validateStep();
+        $this->storeDraft($siteService);
 
         session()->flash('status', 'Rascunho salvo.');
     }
 
     /**
      * Faltando campo para publicar o trabalho não se perde: o rascunho é gravado antes de a
-     * validação estourar.
+     * validação estourar. Página no ar não: o campo com erro apareceria para quem abre o link.
      */
     public function save(CoupleSiteService $siteService, CoupleSitePhotoService $photoService, FileService $fileService): void
     {
         try {
             $this->validate($this->rules());
         } catch (ValidationException $validationException) {
-            $this->saveDraft($siteService);
+            if (! $this->site->isPubliclyVisible()) {
+                $this->storeDraft($siteService);
+            }
 
             throw $validationException;
         }
 
-        if ($this->isEditing) {
-            $this->update($siteService, $photoService, $fileService);
-
-            return;
-        }
-
-        $user = Auth::user();
-        abort_unless($user instanceof User, 403);
-
-        /** @var array{type: string, title: string, people_names?: string|null, main_date?: string|null, message?: string|null, music_url?: string|null, slug?: string|null} $validated */
-        $validated = $this->validate($this->rules());
-
-        try {
-            $site = DB::transaction(function () use ($siteService, $photoService, $fileService, $user, $validated): CoupleSiteModel {
-                $site = $siteService->create($user, new CreateCoupleSiteData(
-                    type: CoupleSiteType::from((string) $validated['type']),
-                    title: (string) $validated['title'],
-                    peopleNames: $this->splitNames($validated['people_names'] ?? ''),
-                    mainDate: filled($validated['main_date'] ?? null) ? Date::parse((string) $validated['main_date']) : null,
-                    message: filled($validated['message'] ?? null) ? (string) $validated['message'] : null,
-                    musicUrl: filled($validated['music_url'] ?? null) ? (string) $validated['music_url'] : null,
-                    slug: filled($validated['slug'] ?? null) ? (string) $validated['slug'] : null,
-                    content: $this->content,
-                ));
-
-                $this->processBackgroundImage($fileService, $user, $site);
-                $this->processGalleryPhotos($photoService, $site);
-
-                return $site;
-            });
-
-            $this->site = $site;
-            $this->offerPayment('Página criada com sucesso.');
-        } catch (Exception $exception) {
-            Log::channel('daily')->error('[ERRO] falha ao criar a página do casal', [
-                'exception' => $exception,
-                'message' => $exception->getMessage(),
-                'file' => $exception->getFile(),
-                'line' => $exception->getLine(),
-                'user_id' => $user->id,
-            ]);
-            $this->addError('save', 'Erro ao criar página: '.$exception->getMessage());
-        }
+        $this->update($siteService, $photoService, $fileService);
     }
 
-    /**
-     * Sem plano escolhido não há checkout: a prévia é onde os planos ficam listados.
-     */
     public function goToPayment(): void
     {
-        if (! $this->site instanceof CoupleSiteModel) {
-            return;
-        }
-
         $plan = $this->site->plan;
 
         if (! $plan instanceof Plan) {
-            $this->redirectRoute('pages.preview', $this->site, navigate: true);
+            $this->offerPayment('');
 
             return;
         }
@@ -593,19 +534,15 @@ final class CoupleSite extends Component
 
     public function update(CoupleSiteService $siteService, CoupleSitePhotoService $photoService, FileService $fileService): void
     {
-        assert($this->site instanceof CoupleSiteModel);
-
         $user = Auth::user();
         abort_unless($user instanceof User, 403);
 
         /** @var array{type: string, title: string, people_names?: string|null, main_date?: string|null, message?: string|null, music_url?: string|null, slug?: string|null} $validated */
         $validated = $this->validate($this->rules());
 
-        $currentSite = $this->site;
-
         try {
-            DB::transaction(function () use ($siteService, $photoService, $fileService, $validated, $user, $currentSite): void {
-                $site = $siteService->update($currentSite, new UpdateCoupleSiteData(
+            DB::transaction(function () use ($siteService, $photoService, $fileService, $validated, $user): void {
+                $site = $siteService->update($this->site, new UpdateCoupleSiteData(
                     type: CoupleSiteType::from((string) $validated['type']),
                     title: (string) $validated['title'],
                     peopleNames: $this->splitNames($validated['people_names'] ?? ''),
@@ -627,10 +564,10 @@ final class CoupleSite extends Component
                 'message' => $exception->getMessage(),
                 'file' => $exception->getFile(),
                 'line' => $exception->getLine(),
-                'site_id' => $this->site?->id,
+                'site_id' => $this->site->id,
                 'user_id' => Auth::id(),
             ]);
-            $this->addError('save', 'Erro ao salvar página: '.$exception->getMessage());
+            $this->addError('save', 'Não foi possível salvar a página. Tente de novo em alguns instantes.');
         }
     }
 
@@ -645,7 +582,7 @@ final class CoupleSite extends Component
 
     public function uploadPhotosAutomatically(CoupleSitePhotoService $photoService): void
     {
-        if (! $this->site instanceof CoupleSiteModel || empty($this->photos)) {
+        if (empty($this->photos)) {
             return;
         }
 
@@ -691,19 +628,13 @@ final class CoupleSite extends Component
                 'site_id' => $this->site->id,
                 'user_id' => Auth::id(),
             ]);
-            $this->addError('photos', 'Erro ao fazer upload: '.$exception->getMessage());
+            $this->addError('photos', 'Não foi possível enviar as fotos. Tente de novo em alguns instantes.');
         }
     }
 
     public function movePhoto(int $photoId, int $direcao): void
     {
-        $site = $this->site;
-
-        if (! $site instanceof CoupleSiteModel) {
-            return;
-        }
-
-        $photos = $site->photos()->orderBy('sort_order')->orderBy('id')->get();
+        $photos = $this->site->photos()->orderBy('sort_order')->orderBy('id')->get();
         $current = $photos->search(fn (CoupleSitePhoto $photo): bool => $photo->id === $photoId);
 
         if ($current === false) {
@@ -722,17 +653,13 @@ final class CoupleSite extends Component
         $photo->update(['sort_order' => $ordemVizinho]);
         $vizinho->update(['sort_order' => $ordemFoto]);
 
-        $site->load('photos');
+        $this->site->load('photos');
 
         unset($this->previewSite);
     }
 
     public function deletePhoto(int|string $photoId): void
     {
-        abort_unless($this->isEditing, 403);
-
-        assert($this->site instanceof CoupleSiteModel);
-
         abort_if($this->site->user_id !== Auth::id(), 403);
 
         try {
@@ -754,7 +681,7 @@ final class CoupleSite extends Component
                 'site_id' => $this->site->id,
                 'user_id' => Auth::id(),
             ]);
-            $this->addError('delete', 'Erro ao remover foto: '.$exception->getMessage());
+            $this->addError('delete', 'Não foi possível remover a foto. Tente de novo em alguns instantes.');
         }
     }
 
@@ -764,14 +691,54 @@ final class CoupleSite extends Component
      */
     private function offerPayment(string $message): void
     {
-        if ($this->site?->isPubliclyVisible() === true) {
+        if ($this->site->isPubliclyVisible()) {
             session()->flash('status', $message);
             $this->redirectRoute('pages.preview', $this->site, navigate: true);
 
             return;
         }
 
-        $this->showPaymentModal = true;
+        $this->showPaymentModal = $this->site->plan instanceof Plan;
+
+        if (! $this->showPaymentModal) {
+            $this->addError('plan', 'Página salva. Escolha um plano para ir ao pagamento.');
+        }
+    }
+
+    /**
+     * Só os campos da etapa na tela. Rascunho aceita obrigatório vazio; página no ar, não.
+     *
+     * @throws ValidationException
+     */
+    private function validateStep(): void
+    {
+        $rules = array_intersect_key($this->rules(), array_flip(array_keys(self::FIELD_STEPS, $this->step, true)));
+
+        foreach (['title', 'slug'] as $field) {
+            if (array_key_exists($field, $rules) && ! $this->site->isPubliclyVisible()) {
+                $rules[$field][0] = 'nullable';
+            }
+        }
+
+        if (! empty($rules)) {
+            $this->validate($rules);
+        }
+    }
+
+    private function storeDraft(CoupleSiteService $siteService): void
+    {
+        $this->site = $siteService->update($this->site, new UpdateCoupleSiteData(
+            type: CoupleSiteType::from($this->type),
+            title: $this->title,
+            peopleNames: $this->splitNames($this->people_names),
+            mainDate: filled($this->main_date) ? Date::parse($this->main_date) : null,
+            message: filled($this->message) ? $this->message : null,
+            musicUrl: filled($this->music_url) ? $this->music_url : null,
+            slug: $this->slug !== '' ? $this->slug : null,
+            content: $this->content,
+        ));
+
+        unset($this->previewSite);
     }
 
     /**
@@ -814,7 +781,7 @@ final class CoupleSite extends Component
 
         unset($this->previewSite);
 
-        $this->site?->update(['content' => $this->content]);
+        $this->site->update(['content' => $this->content]);
     }
 
     /**
@@ -832,23 +799,6 @@ final class CoupleSite extends Component
         $this->content['template'] = $resolvido;
 
         $site->update(['content' => $this->content]);
-    }
-
-    /**
-     * A tela de criação já nasce com um rascunho salvo, para o trabalho não se perder ao fechar.
-     */
-    private function startDraft(CoupleSiteService $siteService): ?CoupleSiteModel
-    {
-        $user = Auth::user();
-
-        if (! $user instanceof User) {
-            return null;
-        }
-
-        return $siteService->create($user, new CreateCoupleSiteData(
-            type: CoupleSiteType::from($this->type),
-            title: '',
-        ));
     }
 
     private function processBackgroundImage(FileService $fileService, User $user, CoupleSiteModel $site): void
@@ -872,19 +822,17 @@ final class CoupleSite extends Component
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<string, array<int, string>>
      */
     private function rules(): array
     {
         return [
             'type' => ['required', 'in:couple,friendship,retrospective,birthday'],
             'title' => ['required', 'string', 'max:120'],
-            'people_names' => $this->isEditing ? ['nullable', 'string', 'max:255'] : ['required', 'string', 'max:255'],
-            'main_date' => $this->isEditing || $this->previewSite->sectionHidden('counter')
-                ? ['nullable', 'date']
-                : ['required', 'date'],
-            'message' => $this->isEditing ? ['nullable', 'string', 'max:5000'] : ['required', 'string', 'max:5000'],
-            'music_url' => $this->isEditing ? ['nullable', 'url', 'max:255'] : ['required', 'url', 'max:255'],
+            'people_names' => ['nullable', 'string', 'max:255'],
+            'main_date' => ['nullable', 'date'],
+            'message' => ['nullable', 'string', 'max:5000'],
+            'music_url' => ['nullable', 'url', 'max:255'],
             'slug' => ['required', 'alpha_dash', 'max:120'],
             'background_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.config()->integer('uploads.max_kilobytes')],
             'photos' => ['array', 'max:'.($this->remainingPhotos ?? 100)],
@@ -903,6 +851,9 @@ final class CoupleSite extends Component
 
         /** @var array<string, array<string, string>> $configured */
         $configured = (array) config('public_site.templates');
+
+        // O tipo escolhido vem primeiro; os outros continuam à mão.
+        $configured = array_intersect_key($configured, [$this->type => true]) + $configured;
 
         foreach ($configured as $type => $templates) {
             $groups[] = [
@@ -925,11 +876,35 @@ final class CoupleSite extends Component
 
     public function render(): View
     {
+        $steps = array_keys(self::STEPS);
+        $position = (int) array_search($this->step, $steps, true);
+        $previousStep = $steps[$position - 1] ?? null;
+        $nextStep = $steps[$position + 1] ?? null;
+
         return view('livewire.couple-sites.couple-site', [
+            'steps' => array_map(fn (string $step): array => [
+                'key' => $step,
+                'label' => self::STEPS[$step],
+                'href' => route('pages.edit', [$this->site, $step]),
+            ], $steps),
+            'position' => $position + 1,
+            'backAction' => is_null($previousStep) ? 'leave' : sprintf("goToStep('%s')", $previousStep),
+            'nextAction' => is_null($nextStep) ? null : sprintf("goToStep('%s')", $nextStep),
+            'stepNames' => self::STEPS,
+            'fieldSteps' => self::FIELD_STEPS,
+            'isPublished' => $this->site->isPubliclyVisible(),
             'types' => CoupleSiteType::cases(),
-            'photoPositions' => CoupleSiteModel::PHOTO_POSITIONS,
+            'photoPositions' => array_combine(CoupleSiteModel::PHOTO_POSITIONS, [
+                'Alto, à esquerda', 'Alto, no centro', 'Alto, à direita',
+                'Meio, à esquerda', 'Centro', 'Meio, à direita',
+                'Baixo, à esquerda', 'Baixo, no centro', 'Baixo, à direita',
+            ]),
+            'pickedPhotoId' => is_null($this->pickingSection)
+                ? null
+                : $this->previewSite->sectionPhotoId($this->pickingSection, (int) $this->pickingIndex),
+            // O modelo clássico mostra a galeria em mosaico de 4; os outros, em grade de 8.
+            'gallerySlots' => str_ends_with($this->previewSite->templateComponent(), '.classico') ? 4 : 8,
             'templateGroups' => $this->templateGroups(),
-            'maxMegabytes' => config('uploads.max_megabytes'),
         ]);
     }
 }

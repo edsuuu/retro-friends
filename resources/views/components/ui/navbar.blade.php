@@ -1,44 +1,34 @@
 @props(['context' => 'public'])
 
-<header @class([
-    'absolute inset-x-0 top-0 z-50 bg-background md:bg-[linear-gradient(90deg,var(--color-surface-container-lowest)_0_50%,var(--color-background)_50%_100%)]' => $context === 'auth',
-    'sticky top-0 z-50 border-b border-outline-variant/20 bg-background/85 backdrop-blur-md' => $context !== 'auth',
-])>
-    <nav class="retro-container flex items-center justify-between py-base">
-        <a href="{{ route('home') }}" class="font-headline-md text-headline-md text-primary" wire:navigate>
-            Retro Friends
-        </a>
+<header class="sticky top-0 z-50 border-b bg-paper">
+    <nav aria-label="Menu principal" class="page-width flex min-h-16 items-center justify-between gap-2">
+        <a href="{{ route('home') }}" class="brand" wire:navigate>Retro Friends</a>
 
         @if ($context === 'checkout')
-            <div class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
-                <span class="material-symbols-outlined">lock</span>
-                Checkout seguro
-                <x-theme-toggle class="ml-2" />
+            <div class="flex items-center gap-2 font-medium text-ink-2">
+                <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+                <span class="max-sm:sr-only">Checkout seguro</span>
+                <x-theme-toggle />
             </div>
+        @elseif ($context === 'auth')
+            <x-theme-toggle />
         @else
-            <div class="hidden items-center gap-gutter md:flex">
-                <a href="{{ url('/#exemplos') }}" class="font-label-md text-label-md text-on-surface-variant hover:text-primary" wire:navigate>Exemplos</a>
-                <a href="{{ url('/#planos') }}" class="font-label-md text-label-md text-on-surface-variant hover:text-primary" wire:navigate>Planos</a>
-                <a href="{{ url('/#faq') }}" class="font-label-md text-label-md text-on-surface-variant hover:text-primary" wire:navigate>FAQ</a>
+            <div class="hidden items-center lg:flex">
+                <a href="{{ route('templates.index') }}" class="nav-item" wire:navigate>Modelos</a>
+                <a href="{{ url('/#planos') }}" class="nav-item" wire:navigate>Planos</a>
+                <a href="{{ url('/#faq') }}" class="nav-item" wire:navigate>Perguntas</a>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1 sm:gap-3">
                 <x-theme-toggle />
 
+                {{-- No celular cabe um botão só, e quem já tem conta não acha a entrada em outro lugar. --}}
                 @auth
-                    <a href="{{ route('dashboard') }}" class="hidden font-label-md text-label-md text-primary hover:text-on-primary-container sm:inline-flex" wire:navigate>Painel</a>
-                    @unless ($context === 'auth')
-                        <a href="{{ route('dashboard') }}" class="rounded-lg bg-primary-container px-5 py-3 font-label-md text-label-md text-on-primary-container hover:bg-primary hover:text-on-primary" wire:navigate>
-                            Criar minha página
-                        </a>
-                    @endunless
+                    <x-ui.button variant="secondary" href="{{ route('dashboard') }}">Painel</x-ui.button>
+                    <x-ui.button href="{{ route('dashboard') }}" class="max-sm:hidden">Criar minha página</x-ui.button>
                 @else
-                    @unless ($context === 'auth')
-                        <a href="{{ route('login') }}" class="hidden font-label-md text-label-md text-primary sm:inline-flex" wire:navigate>Entrar</a>
-                    @endunless
-                    <a href="{{ route('register') }}" class="rounded-lg bg-primary-container px-5 py-3 font-label-md text-label-md text-on-primary-container hover:bg-primary hover:text-on-primary" wire:navigate>
-                        Criar minha página
-                    </a>
+                    <x-ui.button variant="secondary" href="{{ route('login') }}">Entrar</x-ui.button>
+                    <x-ui.button href="{{ route('register') }}" class="max-sm:hidden">Criar minha página</x-ui.button>
                 @endauth
             </div>
         @endif

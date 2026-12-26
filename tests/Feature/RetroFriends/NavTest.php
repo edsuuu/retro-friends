@@ -14,10 +14,10 @@ test('nav de configuracoes marca a pagina atual em cada tela', function (): void
     }
 });
 
-test('sidebar do cliente lista os tres destinos', function (): void {
+test('menu do cliente lista os quatro destinos', function (): void {
     $user = User::factory()->create();
 
     $this->actingAs($user)->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('Dashboard')->assertSee('Pagamentos')->assertSee('Conta');
+        ->assertSee('Páginas')->assertSee('Pagamentos')->assertSee('Ajuda')->assertSee('Conta');
 });

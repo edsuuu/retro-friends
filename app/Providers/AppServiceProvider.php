@@ -60,6 +60,8 @@ final class AppServiceProvider extends ServiceProvider
         Gate::define('viewLogViewer', fn (?User $user): Response => App::environment('local') || $user?->hasRole('Administrador')
             ? Response::allow()
             : Response::deny(__('This action is unauthorized.')));
+
+        Gate::define('viewDesignSystem', fn (?User $user): bool => ! app()->isProduction() || $user?->hasRole('Administrador') === true);
     }
 
     /**

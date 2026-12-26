@@ -125,4 +125,17 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Senha dos administradores criados pelo seeder
+    |--------------------------------------------------------------------------
+    |
+    | Vazia, o seeder cria cada administrador que falta com uma senha aleatória
+    | (use "Esqueceu sua senha?" para definir a sua) e não toca na senha de quem
+    | já existe. Preenchida, ela é gravada a cada execução do seeder.
+    |
+    */
+
+    'admin_seed_password' => env('ADMIN_SEED_PASSWORD'),
+
 ];

@@ -11,10 +11,10 @@
                 min-height: 100vh;
                 align-items: center;
                 justify-content: center;
-                font-family: Inter, system-ui, sans-serif;
-                font-size: 14px;
-                color: #4b4453;
-                background: #fdf7fb;
+                font-family: system-ui, sans-serif;
+                font-size: 16px;
+                color: #1f1a17;
+                background: #f6f1e7;
             }
         </style>
     </head>

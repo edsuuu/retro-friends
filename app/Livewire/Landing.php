@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
+use App\Enums\CoupleSiteType;
+use App\Models\CoupleSite;
 use App\Models\Plan;
+use App\Models\SiteContent;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Title;
@@ -22,21 +25,24 @@ final class Landing extends Component
     }
 
     /**
-     * @return array<int, array{tag: string, title: string, image: string}>
+     * @return array<int, array{label: string, url: string, image: string}>
      */
-    private function examples(): array
+    private function types(): array
     {
-        /** @var array<int, array{tag: string, title: string, image: string}> $examples */
-        $examples = (array) config('public_site.landing_examples');
-
-        return $examples;
+        return array_map(fn (CoupleSiteType $type): array => [
+            'label' => $type->label(),
+            'url' => route('templates.index').'#'.$type->value,
+            'image' => config()->string('public_site.photos.'.$type->value.'.0'),
+        ], CoupleSiteType::cases());
     }
 
     public function render(): View
     {
         return view('livewire.landing', [
+            'content' => SiteContent::value('landing'),
+            'example' => CoupleSite::example(CoupleSiteType::Couple, 'polaroid'),
+            'types' => $this->types(),
             'plans' => $this->plans(),
-            'examples' => $this->examples(),
         ]);
     }
 }

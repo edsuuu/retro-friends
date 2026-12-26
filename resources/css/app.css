@@ -1,6 +1,6 @@
 @import 'tailwindcss';
+@import './tokens.css';
 @import '../../vendor/livewire/flux/dist/flux.css';
-@import 'flatpickr/dist/flatpickr.min.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -11,130 +11,31 @@
 
 [x-cloak] { display: none !important; }
 
-@theme {
-    --font-sans: 'Inter', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-display-lg: 'Playfair Display', ui-serif, Georgia, serif;
-    --font-display-lg-mobile: 'Playfair Display', ui-serif, Georgia, serif;
-    --font-headline-md: 'Playfair Display', ui-serif, Georgia, serif;
-    --font-headline-sm: 'Playfair Display', ui-serif, Georgia, serif;
-    --font-body-lg: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-body-md: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-label-md: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-caption: 'Inter', ui-sans-serif, system-ui, sans-serif;
+/* O Flux (código de dois fatores) e a paginação do Laravel usam estes nomes; aqui eles apontam para
+   os tokens de tokens.css. */
+@theme inline {
+    --radius-lg: var(--round-control);
+    --radius-xl: var(--round-card);
+    --radius-2xl: var(--round-card);
 
-    /* Escala reduzida: os títulos caem mais que o texto corrido, que tem piso de leitura. */
-    --text-display-lg: 38px;
-    --text-display-lg--line-height: 1.15;
-    --text-display-lg--font-weight: 700;
-    --text-display-lg-mobile: 28px;
-    --text-display-lg-mobile--line-height: 1.25;
-    --text-display-lg-mobile--font-weight: 700;
-    --text-headline-md: 25px;
-    --text-headline-md--line-height: 1.3;
-    --text-headline-md--font-weight: 600;
-    --text-headline-sm: 20px;
-    --text-headline-sm--line-height: 1.4;
-    --text-headline-sm--font-weight: 600;
-    --text-body-lg: 16px;
-    --text-body-lg--line-height: 1.6;
-    --text-body-md: 14px;
-    --text-body-md--line-height: 1.6;
-    --text-label-md: 13px;
-    --text-label-md--line-height: 1.2;
-    --text-label-md--font-weight: 600;
-    --text-caption: 12px;
-    --text-caption--line-height: 1.4;
+    --shadow-sm: var(--shadow-1);
+    --shadow-md: var(--shadow-2);
+    --shadow-lg: var(--shadow-2);
 
-    --spacing-section-gap: 120px;
-    --spacing-margin-desktop: 64px;
-    --spacing-margin-mobile: 20px;
-    --spacing-gutter: 24px;
-    --spacing-container-max: 1200px;
-    --spacing-base: 8px;
-
-    --color-background: #fbf9f8;
-    --color-on-background: #1b1c1b;
-    --color-surface: #fbf9f8;
-    --color-surface-dim: #dbdad9;
-    --color-surface-bright: #fbf9f8;
-    --color-surface-container-lowest: #ffffff;
-    --color-surface-container-low: #f5f3f2;
-    --color-surface-container: #efedec;
-    --color-surface-container-high: #e9e8e7;
-    --color-surface-container-highest: #e4e2e1;
-    --color-on-surface: #1b1c1b;
-    --color-on-surface-variant: #504440;
-    --color-outline: #82746f;
-    --color-outline-variant: #d4c3bd;
-    --color-primary: #795649;
-    --color-on-primary: #ffffff;
-    --color-primary-container: #e5b8a8;
-    --color-on-primary-container: #69483b;
-    --color-primary-fixed: #ffdbce;
-    --color-primary-fixed-dim: #eabdac;
-    --color-on-primary-fixed: #2d150b;
-    --color-on-primary-fixed-variant: #5f3f33;
-    --color-secondary: #5f5e5e;
-    --color-secondary-container: #e4e2e1;
-    --color-tertiary: #72594f;
-    --color-tertiary-container: #dcbbb0;
-    --color-error: #ba1a1a;
-    --color-error-container: #ffdad6;
-    --color-on-error-container: #93000a;
-
-    --color-zinc-50: #fafafa;
-    --color-zinc-100: #f5f5f5;
-    --color-zinc-200: #e5e5e5;
-    --color-zinc-300: #d4d4d4;
-    --color-zinc-400: #a3a3a3;
-    --color-zinc-500: #737373;
-    --color-zinc-600: #525252;
-    --color-zinc-700: #404040;
-    --color-zinc-800: #262626;
-    --color-zinc-900: #171717;
-    --color-zinc-950: #0a0a0a;
-
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
-    --color-accent-foreground: var(--color-white);
-}
-
-@layer theme {
-    .dark {
-        --color-background: #14110f;
-        --color-on-background: #ebe0db;
-        --color-surface: #14110f;
-        --color-surface-dim: #14110f;
-        --color-surface-bright: #3a3431;
-        --color-surface-container-lowest: #0e0c0a;
-        --color-surface-container-low: #1d1a17;
-        --color-surface-container: #221e1b;
-        --color-surface-container-high: #2c2825;
-        --color-surface-container-highest: #37322f;
-        --color-on-surface: #ebe0db;
-        --color-on-surface-variant: #d4c3bd;
-        --color-outline: #9c8b85;
-        --color-outline-variant: #504440;
-        --color-primary: #ffb59a;
-        --color-on-primary: #4d2615;
-        --color-primary-container: #5f3f33;
-        --color-on-primary-container: #ffdbce;
-        --color-primary-fixed: #ffdbce;
-        --color-primary-fixed-dim: #eabdac;
-        --color-on-primary-fixed: #2d150b;
-        --color-on-primary-fixed-variant: #5f3f33;
-        --color-secondary: #d4c3bd;
-        --color-secondary-container: #4d4543;
-        --color-tertiary: #e7bdaf;
-        --color-tertiary-container: #58423a;
-        --color-error: #ffb4ab;
-        --color-error-container: #93000a;
-        --color-on-error-container: #ffdad6;
-
-        --color-accent: var(--color-zinc-50);
-        --color-accent-content: var(--color-zinc-50);
-        --color-accent-foreground: var(--color-zinc-900);
-    }
+    --color-zinc-50: #fffdf8;
+    --color-zinc-100: #f6f1e7;
+    --color-zinc-200: #ece4d4;
+    --color-zinc-300: #d8cdbb;
+    --color-zinc-400: #a99c8c;
+    --color-zinc-500: #6f6358;
+    --color-zinc-600: #5a4f47;
+    --color-zinc-700: #40372f;
+    --color-zinc-800: #2b2520;
+    --color-zinc-900: #1e1a17;
+    --color-zinc-950: #151210;
+    --color-accent: var(--stamp);
+    --color-accent-content: var(--stamp);
+    --color-accent-foreground: var(--on-stamp);
 }
 
 @layer base {
@@ -144,7 +45,7 @@
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: color-mix(in srgb, var(--line) 40%, transparent);
     }
 }
 
@@ -162,26 +63,42 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
 
-/* \[:where(&)\]:size-4 {
-    @apply size-4;
-} */
-
 @layer base {
-    /* Reserva a calha da barra de rolagem: sem isso, abrir um modal tira a barra e a
-       página inteira dá um pulo para o lado. */
-    html {
-        scrollbar-gutter: stable;
+    /* Quem chega pelo Tab não para atrás da barra fixa de baixo. */
+    :root {
+        scroll-padding-bottom: calc(var(--tabbar) + var(--space-4));
+    }
+
+    /* Reserva a calha da barra de rolagem na área do cliente: as janelas de lá travam a rolagem, e
+       sem isso a página dá um pulo para o lado. Fora dela a calha viraria uma faixa vazia. */
+    @media (min-width: 64rem) {
+        :root:has(.side-nav) {
+            scrollbar-gutter: stable;
+        }
+    }
+
+    @media (max-width: 63.99rem) {
+        :root:has(dialog[open]) {
+            overflow: hidden;
+        }
     }
 
     body {
-        @apply bg-background text-on-background antialiased;
+        background: var(--grain) var(--paper);
+        @apply font-sans text-body text-ink antialiased;
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
     }
 
     a,
     button,
     summary,
     [role='button'] {
-        @apply cursor-pointer transition-colors duration-300;
+        @apply cursor-pointer transition-colors;
     }
 
     button:disabled {
@@ -207,175 +124,737 @@ select:focus[data-flux-control] {
 }
 
 @layer components {
-    .retro-container {
-        @apply mx-auto w-full max-w-container-max px-margin-mobile md:px-margin-desktop;
+    .page-width {
+        @apply mx-auto w-full max-w-[80rem] px-edge 2xl:max-w-[92rem];
     }
 
-    .keepsake-card {
-        @apply border border-primary-container/20 bg-surface-container-lowest shadow-[0px_12px_32px_rgba(45,45,45,0.04)];
+    /* Botão. O primário tem o filete interno de um carimbo e afunda ao ser apertado. */
+    .btn {
+        @apply inline-flex min-h-12 min-w-tap items-center justify-center gap-2 rounded-control border border-transparent px-5 py-2.5 text-center text-base leading-tight font-semibold;
+        transition:
+            background-color var(--fast) var(--curve),
+            border-color var(--fast) var(--curve),
+            box-shadow var(--fast) var(--curve),
+            transform var(--fast) var(--curve);
     }
 
-    .retro-input {
-        @apply block w-full bg-transparent px-0 py-3 text-body-md text-on-surface placeholder:text-caption placeholder:text-outline/70 outline-hidden focus:ring-0 transition-all duration-300;
-        border-top: none !important;
-        border-left: none !important;
-        border-right: none !important;
-        border-bottom: 1px solid var(--color-primary) !important;
-        box-shadow: none !important;
-        opacity: 0.6;
+    .btn:active:not(:disabled) {
+        transform: translateY(1px) scale(0.985);
     }
 
-    /* Campo travado: caixa fechada nos quatro lados, sem foco e sem clique.
-       Só via .retro-locked: o Livewire marca readonly/disabled em todo input do form
-       enquanto o wire:submit está em voo, e [readonly] aqui fazia o campo piscar
-       "travado" a cada envio. */
-    .retro-locked {
-        @apply block w-full rounded-lg px-3 py-2.5 font-body-md text-body-md text-on-surface;
-        border: 1px solid var(--color-outline-variant) !important;
-        cursor: not-allowed;
-        opacity: 0.75;
-        pointer-events: none;
-        box-shadow: none !important;
+    .btn-icon {
+        @apply w-12 shrink-0 p-0;
     }
 
-    /* Erro pinta a linha de baixo de vermelho, inclusive no foco. */
-    .retro-input[aria-invalid='true'],
-    .retro-input[aria-invalid='true']:focus {
-        border-bottom-color: var(--color-error) !important;
+    .btn-primary {
+        @apply bg-stamp text-on-stamp;
+        box-shadow:
+            inset 0 0 0 3px var(--stamp),
+            inset 0 0 0 4px color-mix(in srgb, var(--on-stamp) 45%, transparent);
     }
 
-    .retro-field:has(.retro-input[aria-invalid='true'])::after {
-        @apply bg-error;
+    .btn-primary:hover {
+        --stamp-hover: color-mix(in srgb, var(--stamp) 86%, var(--ink));
+        background-color: var(--stamp-hover);
+        box-shadow:
+            inset 0 0 0 3px var(--stamp-hover),
+            inset 0 0 0 4px color-mix(in srgb, var(--on-stamp) 70%, transparent);
     }
 
-    .retro-input:focus {
-        border-bottom-color: var(--color-primary) !important;
-        box-shadow: none !important;
-        outline: none !important;
-        opacity: 1;
+    .btn-secondary {
+        @apply border-line bg-card text-ink hover:border-ink hover:bg-paper-2;
     }
 
-    /* Input não aceita pseudo-elemento, então a linha de foco mora no wrapper e cresce
-       do centro para os dois lados por cima da borda de 1px. */
-    .retro-field {
-        @apply relative;
+    .btn-ghost {
+        @apply bg-transparent text-stamp underline decoration-1 underline-offset-4 hover:bg-paper-2 hover:decoration-2;
     }
 
-    .retro-field::after {
-        content: '';
-        @apply pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-center scale-x-0 bg-primary transition-transform duration-300 ease-out;
+    .btn-ghost:has(.material-symbols-outlined) {
+        @apply no-underline;
     }
 
-    .retro-field:focus-within::after {
-        @apply scale-x-100;
+    .btn-danger {
+        @apply bg-danger text-on-stamp;
     }
 
-    .retro-label {
-        @apply mb-2 block font-label-md text-label-md text-on-surface-variant;
+    .btn-danger:hover {
+        background-color: color-mix(in srgb, var(--danger) 86%, var(--ink));
     }
 
-    .retro-section-title {
-        @apply font-headline-md text-headline-md text-on-surface;
+    .btn:disabled {
+        @apply border-line bg-paper-2 text-ink-2 shadow-none no-underline;
+        transform: none;
     }
 
-    .retro-btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 font-label-md text-label-md transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-60;
+    .btn-ghost:disabled {
+        @apply border-transparent bg-transparent;
+        opacity: 0.45;
     }
 
-    .retro-btn-primary {
-        @apply bg-primary-container text-on-primary-container shadow-sm hover:bg-primary hover:text-on-primary;
+    .spinner {
+        @apply size-4 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent;
     }
 
-    .retro-btn-secondary {
-        @apply border border-outline text-on-surface hover:bg-surface-container-high;
+    /* Campo: caixa fechada de 48 px. Letra de 16 px ou mais, para o iPhone não dar zoom no toque. */
+    .field-label {
+        @apply mb-2 block text-base leading-tight font-medium text-ink;
     }
 
-    .retro-btn-ghost {
-        @apply text-primary hover:bg-primary-container/20;
+    .field-control {
+        @apply block min-h-12 w-full rounded-control border border-line bg-card px-3.5 py-2.5 text-base text-ink placeholder:text-ink-2 placeholder:opacity-100 hover:border-ink;
+        transition: border-color var(--fast) var(--curve);
     }
 
-    .retro-btn-danger {
-        @apply bg-error text-on-primary hover:opacity-90;
+    .field-control:focus {
+        @apply border-stamp;
+        /* O Safari não conta o campo de data como foco de teclado; o contorno vale em todo foco. */
+        outline: 2px solid var(--stamp);
+        outline-offset: 0;
+    }
+
+    /* O Safari do iPhone desenha a data com largura própria. */
+    .field-control[type='date'] {
+        @apply min-w-0 appearance-none;
+    }
+
+    .field-control[aria-invalid='true'] {
+        @apply border-danger;
+        box-shadow: inset 0 0 0 1px var(--danger);
+    }
+
+    /* Campo travado. Só via classe: o Livewire marca readonly e disabled em todo campo enquanto o
+       envio está no ar, e [readonly] aqui faria o campo piscar "travado" a cada envio. */
+    .field-locked {
+        @apply block min-h-12 w-full cursor-not-allowed rounded-control border border-dashed border-line bg-paper-2 px-3.5 py-2.5 text-base text-ink-2 hover:border-line;
+        overflow-wrap: anywhere;
+    }
+
+    .field-help {
+        @apply mt-2 text-small text-ink-2;
+    }
+
+    .field-error {
+        @apply mt-2 flex items-start gap-1.5 text-small font-medium text-danger;
+    }
+
+    .field-drop {
+        @apply flex cursor-pointer flex-col items-center justify-center gap-2 rounded-control border border-dashed border-line bg-card px-6 py-8 text-center hover:border-stamp hover:bg-paper-2;
+    }
+
+    .field-drop:focus-within {
+        outline: 2px solid var(--stamp);
+        outline-offset: 2px;
+    }
+
+    .field-drop-over {
+        @apply border-solid border-stamp bg-paper-2;
+    }
+
+    /* Código de dois fatores: o Flux desenha casas de 32 x 40 px, com "w-8!". O !important daqui vence
+       o dele porque esta camada vem antes. */
+    [data-flux-otp] {
+        @apply grid! w-full! max-w-88 grid-cols-6 gap-1! sm:gap-2!;
+    }
+
+    [data-flux-otp] [data-flux-input] {
+        @apply w-full!;
+    }
+
+    [data-flux-otp] input {
+        @apply h-12! border-line! bg-card! text-lg! font-semibold text-ink!;
+    }
+
+    /* Rádio e caixa de seleção em cartão: a área inteira responde ao toque. */
+    .choice {
+        @apply flex min-h-12 cursor-pointer items-start gap-3 rounded-control border border-line bg-card px-3.5 py-3 text-base leading-snug text-ink hover:border-ink;
+        transition: border-color var(--fast) var(--curve);
+    }
+
+    .choice input {
+        @apply mt-px size-5 shrink-0 cursor-pointer;
+        accent-color: var(--stamp);
+    }
+
+    .choice:has(:checked) {
+        @apply border-stamp;
+        background-color: color-mix(in srgb, var(--stamp) 8%, var(--card));
+        box-shadow: inset 0 0 0 1px var(--stamp);
+    }
+
+    .choice:has(:disabled) {
+        @apply cursor-not-allowed border-dashed border-line bg-paper-2 text-ink-2;
+    }
+
+    /* Papel */
+    .card {
+        @apply border bg-card shadow-short;
+        border-color: color-mix(in srgb, var(--line) 40%, transparent);
+    }
+
+    .card {
+        @apply rounded-card p-5 md:p-8;
+    }
+
+    /* Foto na moldura, com legenda e data carimbada na borda de papel. */
+    .photo-frame {
+        @apply rounded-photo border bg-card p-2.5 shadow-lift;
+        border-color: color-mix(in srgb, var(--line) 40%, transparent);
+        rotate: calc(var(--tilt) * var(--turn, 0));
+    }
+
+    .photo-frame img {
+        @apply block w-full rounded-photo object-cover;
+    }
+
+    .photo-frame figcaption {
+        @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 pt-2.5 pb-1 text-base leading-snug text-ink;
+    }
+
+    .date-stamp {
+        @apply inline-block rounded-photo border-[1.5px] border-current px-1.5 font-mono text-small font-medium whitespace-nowrap text-stamp;
+        rotate: calc(var(--tilt) * -2);
+    }
+
+    /* Tom: uma cor por aviso ou selo. O fundo é opaco para o contraste não depender de onde ele cai. */
+    [data-tone] {
+        --tone: var(--ink-2);
+    }
+
+    [data-tone='success'] {
+        --tone: var(--ok);
+    }
+
+    [data-tone='warning'] {
+        --tone: var(--warn);
+    }
+
+    [data-tone='danger'] {
+        --tone: var(--danger);
+    }
+
+    .badge {
+        @apply inline-flex items-center rounded-photo border px-2 py-0.5 text-small font-medium whitespace-nowrap;
+        border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+        background-color: color-mix(in srgb, var(--tone) 12%, var(--card));
+        color: var(--tone);
+    }
+
+    .notice {
+        @apply flex items-start gap-3 rounded-control border p-4 text-left text-base leading-normal text-ink;
+        border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+        background-color: color-mix(in srgb, var(--tone) 12%, var(--card));
+        overflow-wrap: anywhere;
+    }
+
+    .notice > .material-symbols-outlined {
+        color: var(--tone);
+        font-size: 1.5rem;
+    }
+
+    /* Janela nativa: no celular sobe do rodapé, no resto fica no centro. */
+    .modal {
+        @apply mx-auto mt-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-card border bg-card p-0 text-ink shadow-lift sm:my-auto sm:max-w-lg sm:rounded-card;
+        border-color: color-mix(in srgb, var(--line) 40%, transparent);
+    }
+
+    .modal::backdrop {
+        background-color: rgb(21 18 16 / 0.6);
+    }
+
+    .modal[open] {
+        animation: rise var(--mid) var(--curve);
+    }
+
+    /* Passos: uma faixa. Em tela estreita, cinco partes iguais só com o número: o nome da etapa
+       atual é o título da tela. */
+    .steps {
+        @apply flex gap-2;
+    }
+
+    .steps > li {
+        @apply min-w-0 flex-1;
+    }
+
+    @media (min-width: 40rem) {
+        .steps > li {
+            @apply flex-auto;
+        }
+    }
+
+    .step {
+        @apply flex min-h-tap flex-col gap-2 border-t-4 pt-2 text-base leading-tight text-ink-2;
+        border-color: color-mix(in srgb, var(--line) 45%, transparent);
+    }
+
+    .step-number {
+        @apply font-mono text-small;
+    }
+
+    .step[data-state='done'] {
+        @apply border-film text-ink;
+    }
+
+    .step[data-state='current'] {
+        @apply border-stamp font-semibold text-ink;
+    }
+
+    /* Faixa de botões que filtram: no celular ela rola sozinha, sem empurrar a tela. */
+    .chips {
+        @apply -mx-edge flex gap-2 overflow-x-auto overscroll-x-contain px-edge py-1;
+        scrollbar-width: none;
+    }
+
+    .chip {
+        @apply inline-flex min-h-tap shrink-0 items-center gap-1.5 rounded-control border border-line bg-card px-4 text-base font-medium whitespace-nowrap text-ink hover:border-ink;
+    }
+
+    .chip:is([aria-pressed='true'], [aria-current='page']) {
+        @apply border-stamp font-semibold;
+        background-color: color-mix(in srgb, var(--stamp) 8%, var(--card));
+        box-shadow: inset 0 0 0 1px var(--stamp);
+    }
+
+    /* Escolha com figura: o cartão inteiro responde ao toque. */
+    .type-card {
+        @apply relative cursor-pointer rounded-control border border-line bg-card p-1.5 hover:border-ink sm:p-3;
+    }
+
+    .type-card input {
+        @apply absolute top-3.5 left-3.5 size-6 cursor-pointer sm:top-5 sm:left-5;
+        accent-color: var(--stamp);
+    }
+
+    .type-card:has(:checked) {
+        @apply border-stamp;
+        box-shadow: inset 0 0 0 1px var(--stamp);
+    }
+
+    .type-card:has(:focus-visible) {
+        outline: 2px solid var(--stamp);
+        outline-offset: 2px;
+    }
+
+    /* Foto pequena que é botão: lugar da galeria e foto do acervo. */
+    .slot-button {
+        @apply relative flex aspect-square min-h-tap w-full items-center justify-center overflow-hidden rounded-photo border border-dashed border-line bg-card text-ink-2 hover:border-stamp;
+    }
+
+    .slot-button img {
+        @apply absolute inset-0 size-full object-cover;
+    }
+
+    .slot-button[aria-pressed='true'] {
+        outline: 3px solid var(--stamp);
+        outline-offset: 1px;
+    }
+
+    .slot-number {
+        @apply absolute bottom-0 left-0 rounded-tr-photo bg-card px-1.5 font-mono text-small text-ink;
+    }
+
+    .crop-button {
+        @apply size-11 rounded-photo border border-line bg-card hover:border-stamp;
+    }
+
+    .crop-button[aria-pressed='true'] {
+        @apply border-stamp bg-stamp;
+    }
+
+    /* Editor: no celular a etapa ocupa a tela e "Ver página" troca pela página. A partir de 1024 px
+       os dois ficam lado a lado, e só a página rola com a janela. */
+    .editor-form {
+        @apply space-y-8 px-edge py-5;
+    }
+
+    .editor-bar {
+        @apply fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col items-center gap-2 border-t bg-card px-edge;
+        height: var(--editor-bar);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .editor-bar .btn {
+        @apply px-1 whitespace-nowrap max-[22.4rem]:text-[0.9375rem];
+    }
+
+    @media (max-width: 63.99rem) {
+        .editor:not([data-preview]) .editor-page,
+        .editor[data-preview] .editor-form,
+        :root:has(.editor) .tabbar,
+        :root:has(.editor[data-preview]) .client-header {
+            display: none !important;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .editor-form,
+        .editor-bar {
+            left: var(--rail);
+            width: var(--editor-panel);
+            transition: left var(--mid) var(--curve);
+        }
+
+        .editor-form {
+            @apply fixed overflow-y-auto overscroll-contain border-r bg-card px-6 py-6;
+            top: var(--sandbox-bar, 0px);
+            bottom: var(--editor-bar);
+        }
+
+        .editor-bar {
+            @apply right-auto border-r px-6;
+        }
+
+        .editor-page {
+            margin-left: var(--editor-panel);
+        }
+    }
+
+    .accordion {
+        @apply border-b;
+    }
+
+    .accordion > summary {
+        @apply flex min-h-14 list-none items-center justify-between gap-4 py-4 text-lg leading-snug font-semibold text-ink hover:text-stamp;
+    }
+
+    .accordion > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .accordion > summary > .material-symbols-outlined {
+        transition: rotate var(--mid) var(--curve);
+    }
+
+    .accordion[open] > summary > .material-symbols-outlined {
+        rotate: 180deg;
+    }
+
+    .brand {
+        @apply inline-flex min-h-tap items-center font-title text-xl font-extrabold tracking-tight whitespace-nowrap text-ink;
+    }
+
+    /* Link fora de parágrafo, com altura de toque. */
+    .text-link {
+        @apply inline-flex min-h-tap min-w-tap items-center font-medium text-stamp underline decoration-1 underline-offset-4 hover:decoration-2;
+    }
+
+    .skip-link {
+        @apply fixed top-2 left-2 z-[100] -translate-y-24 rounded-control bg-ink px-4 py-3 font-semibold text-paper focus:translate-y-0;
+    }
+
+    .nav-item {
+        @apply flex min-h-12 items-center gap-3 rounded-control px-4 py-2.5 text-base font-medium text-ink-2 hover:bg-card hover:text-ink;
+    }
+
+    .nav-item[aria-current='page'] {
+        @apply bg-card font-semibold text-ink shadow-short;
+    }
+
+    .nav-item[aria-current='page'] .material-symbols-outlined {
+        @apply text-stamp;
+    }
+
+    /* Casca do cliente: barra embaixo no celular, lateral a partir de 1024 px. --rail e --tabbar
+       dizem quanto cada uma ocupa, para o que é fixo na tela desviar. O estado do menu vem da
+       classe no <html>, aplicada antes da primeira pintura. */
+    .side-nav {
+        z-index: 45;
+        transition:
+            translate var(--mid) var(--curve),
+            visibility var(--mid);
+    }
+
+    .sidebar-hidden .side-nav {
+        visibility: hidden;
+        translate: -100%;
     }
 
     .sidebar-toggle {
         position: fixed;
         top: 1rem;
-        left: 17rem;
-        transition: left 300ms;
+        left: 12.25rem;
+        z-index: 46;
+        transition: left var(--mid) var(--curve);
     }
 
     .sidebar-hidden .sidebar-toggle {
-        left: 1rem;
+        left: 0.5rem;
     }
 
-    /* Estado do menu vem da classe no <html>, aplicada antes da primeira pintura. */
-    @media (min-width: 768px) {
-        .retro-sidebar-desktop {
-            transition: transform 300ms ease;
+    .app-content {
+        margin-left: var(--rail);
+        padding-bottom: var(--tabbar);
+        transition: margin var(--mid) var(--curve);
+    }
+
+    .tabbar {
+        @apply fixed inset-x-0 bottom-0 z-40 flex justify-around border-t bg-card;
+        height: var(--tabbar);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .tabbar a {
+        @apply flex min-w-14 flex-col items-center justify-center gap-0.5 border-t-3 border-transparent px-1 text-small leading-none font-medium text-ink-2;
+    }
+
+    .tabbar a[aria-current='page'] {
+        @apply border-stamp font-semibold text-ink;
+    }
+
+    .tabbar a .material-symbols-outlined {
+        font-size: 1.5rem;
+    }
+
+    .tabbar a[aria-current='page'] .material-symbols-outlined {
+        @apply text-stamp;
+    }
+
+    /* Página do cliente (os 12 modelos). O nome e a mensagem são texto livre: palavra comprida
+       quebra em vez de empurrar a tela. As colunas seguem a largura da página, não a da janela:
+       no editor ela divide a tela com o menu e o formulário. */
+    .public-page {
+        @apply @container text-ink;
+        overflow-wrap: anywhere;
+    }
+
+    /* As mesmas medidas de tokens.css, com a largura da página (cqi) no lugar da janela (vw). */
+    .public-page > * {
+        --size-subtitle: clamp(1.25rem, 1.125rem + 0.625cqi, 1.625rem);
+        --size-title: clamp(1.75rem, 1.417rem + 1.667cqi, 2.75rem);
+        --size-hero: clamp(2.25rem, 1.5rem + 3.75cqi, 4.5rem);
+    }
+
+    .page-section {
+        padding-block: clamp(3rem, 2rem + 4cqi, 6rem);
+    }
+
+    /* Foto da capa atrás da página inteira: a seção sem cor própria vira papel para o texto se ler. */
+    .page-over-photo .page-section {
+        background-color: color-mix(in srgb, var(--paper) 92%, transparent);
+    }
+
+    /* Texto sobre a foto da capa: o escuro cobre a altura do texto, não a foto toda. */
+    .cover-scrim {
+        @apply text-on-album;
+        background-image: linear-gradient(to top, rgb(21 18 16 / 0.92), rgb(21 18 16 / 0.72) 60%, transparent);
+    }
+
+    /* Carta pautada: a linha do papel e a linha do texto têm o mesmo passo. */
+    .letter {
+        --rule: 2.25rem;
+
+        @apply rounded-photo border bg-card pr-5 pl-9 text-subtitle font-normal shadow-lift @3xl:pr-10 @3xl:pl-20;
+        padding-block: var(--rule);
+        line-height: var(--rule);
+        background-image:
+            linear-gradient(to right, transparent 1.25rem, color-mix(in srgb, var(--stamp) 45%, transparent) 1.25rem calc(1.25rem + 1px), transparent calc(1.25rem + 1px)),
+            repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px), color-mix(in srgb, var(--line) 35%, transparent) calc(var(--rule) - 1px) var(--rule));
+    }
+
+    @container (min-width: 48rem) {
+        .letter {
+            background-position:
+                2.5rem 0,
+                0 0;
+        }
+    }
+
+    /* Bilhete colado no mural. */
+    .sticky-note {
+        @apply rounded-photo p-6 text-subtitle font-normal text-ink shadow-lift @3xl:p-8;
+        background-color: color-mix(in srgb, var(--date) 28%, var(--card));
+        rotate: calc(var(--tilt) * var(--turn, 0));
+    }
+
+    /* Tira de filme: a perfuração é o fundo, a foto corre para o lado. */
+    .film-strip {
+        --hole: 1.75rem;
+
+        @apply overflow-x-auto overscroll-x-contain;
+        padding-block: calc(var(--hole) + 0.5rem);
+        background:
+            repeating-linear-gradient(to right, transparent 0 0.5rem, #f1e9dc 0.5rem 1.25rem, transparent 1.25rem var(--hole)) 0 0.5rem / auto 0.75rem repeat-x,
+            repeating-linear-gradient(to right, transparent 0 0.5rem, #f1e9dc 0.5rem 1.25rem, transparent 1.25rem var(--hole)) 0 calc(100% - 0.5rem) / auto 0.75rem repeat-x,
+            #000;
+    }
+
+    .confetti {
+        height: 5.5rem;
+        background: url('/images/confetti.svg') center top / 480px auto repeat-x;
+    }
+
+    /* Número com rótulo: em lista no celular, em colunas a partir de 672 px de página. */
+    .stats {
+        @apply grid divide-y border-y @2xl:auto-cols-fr @2xl:grid-flow-col @2xl:divide-x @2xl:divide-y-0;
+    }
+
+    .stats,
+    .stats > * {
+        border-color: color-mix(in srgb, currentColor 28%, transparent);
+    }
+
+    .stats > div {
+        @apply flex items-baseline justify-between gap-4 py-3 @2xl:flex-col-reverse @2xl:justify-end @2xl:gap-1 @2xl:px-6 @2xl:py-6 @2xl:first:pl-0;
+    }
+
+    .stats dt {
+        @apply @2xl:text-lg;
+    }
+
+    .stats dd {
+        @apply font-mono leading-none font-medium whitespace-nowrap;
+        font-size: clamp(1.75rem, 1rem + 2.6cqi, 3.5rem);
+    }
+
+    /* Foto da galeria na borda de papel. */
+    .photo-tile {
+        --rim: 0.5rem;
+
+        @apply relative rounded-photo border bg-card shadow-short;
+        border-color: color-mix(in srgb, var(--line) 40%, transparent);
+        /* Quem manda no tamanho é a grade, não a foto: no Safari a foto alargava a tela de 320 px. */
+        contain: size;
+    }
+
+    .photo-tile > :is(img, button:not(.photo-action)) {
+        @apply absolute min-h-0;
+        inset: var(--rim);
+        width: calc(100% - 2 * var(--rim));
+        height: calc(100% - 2 * var(--rim));
+    }
+
+    .photo-tile img {
+        @apply size-full rounded-photo object-cover;
+    }
+
+    .photo-empty {
+        @apply flex size-full min-h-32 flex-col items-center justify-center gap-2 rounded-photo border-2 border-dashed border-line p-2 text-base font-medium text-ink hover:border-stamp hover:text-stamp;
+    }
+
+    /* Botão em cima da foto, só no editor. Com mouse aparece ao passar por cima; no toque fica
+       sempre visível, porque lá não existe passar por cima. */
+    .photo-action {
+        @apply inline-flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-control px-3 text-base leading-tight font-semibold text-on-album;
+        background-color: rgb(21 18 16 / 0.86);
+        transition: opacity var(--fast) var(--curve);
+    }
+
+    .photo-action:hover {
+        background-color: rgb(21 18 16);
+    }
+
+    @media (hover: hover) {
+        .photo-slot:not(:hover, :focus-within) .photo-action {
+            opacity: 0;
+        }
+    }
+
+    /* Texto que se edita na própria página. */
+    .editable {
+        @apply cursor-text rounded-photo;
+        outline: 2px dashed transparent;
+        outline-offset: 4px;
+    }
+
+    .editable:hover,
+    .editable:focus {
+        outline-color: currentColor;
+    }
+
+    /* Modelo de verdade em miniatura: a página inteira, desenhada maior que a moldura e reduzida. */
+    .template-thumb {
+        --zoom: 0.75;
+
+        @apply pointer-events-none rounded-photo bg-paper;
+        /* O tamanho é só o da moldura: a página de dentro não estica a grade. */
+        contain: strict;
+    }
+
+    .template-thumb > div {
+        width: calc(100% / var(--zoom));
+        transform: scale(var(--zoom));
+        transform-origin: 0 0;
+    }
+
+    @media (min-width: 48rem) {
+        .template-thumb {
+            --zoom: 0.36;
         }
 
-        /* Desliza para fora pela esquerda em vez de sumir de uma vez. */
-        .sidebar-hidden .retro-sidebar-desktop {
-            transform: translateX(-100%);
+        .template-thumb-lg {
+            --zoom: 0.6;
         }
+    }
 
-        /* A margem mora aqui, e não no md:ml-64: utilities vence components na cascata
-           por camada, então o override nunca pegaria. */
-        .app-content {
-            margin-left: 16rem;
-        }
+    /* Entrada: as fotos da folha do álbum se revelam uma depois da outra. */
+    .album-sheet {
+        @apply bg-album;
+        background-image: var(--grain);
+    }
 
-        .sidebar-hidden .app-content {
-            margin-left: 0;
-        }
+    .develop img {
+        animation: develop calc(var(--slow) * 2) var(--curve) both;
+        animation-delay: calc(var(--mid) * var(--order, 0));
+    }
+
+    .slide-demo {
+        animation: slide var(--slow) var(--curve) both;
     }
 
     /* O movimento vem do GSAP ScrollTrigger; background-attachment: fixed quebra
        dentro de contêiner com overflow e no iOS. */
-    .retro-parallax {
+    .parallax {
         background-size: cover;
         background-position: center 50%;
         background-repeat: no-repeat;
     }
 
     /* No editor o rodapé público não faz sentido. */
-    .retro-editing footer {
+    .page-editing footer {
         display: none;
     }
+}
 
-    .retro-accordion {
-        @apply overflow-hidden rounded-lg border border-outline-variant/30;
+:root {
+    --rail: 0px;
+    --tabbar: 0px;
+    --editor-panel: 26.25rem;
+    --editor-bar: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+:root:has(.tabbar) {
+    --tabbar: calc(4rem + env(safe-area-inset-bottom));
+}
+
+:root:has(.editor-bar) {
+    --tabbar: var(--editor-bar);
+}
+
+@media (min-width: 64rem) {
+    :root:has(.side-nav) {
+        --rail: 16rem;
+        --tabbar: 0px;
     }
 
-    .retro-accordion > summary,
-    .retro-accordion-summary {
-        @apply flex w-full cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-left font-label-md text-label-md text-on-surface transition-colors hover:bg-surface-container;
+    :root.sidebar-hidden:has(.side-nav) {
+        --rail: 3.75rem;
     }
+}
 
-    .retro-accordion:has(> [x-show]:not([style*='display: none'])) > .retro-accordion-summary {
-        @apply border-b border-outline-variant/30;
+@keyframes rise {
+    from {
+        opacity: 0;
+        translate: 0 1.5rem;
     }
+}
 
-    .retro-chip {
-        @apply inline-flex items-center gap-2 rounded-full bg-primary-container/20 px-3 py-1 font-caption text-caption text-on-primary-container;
+@keyframes slide {
+    from {
+        translate: calc(-100% + 2.5rem);
     }
+}
 
-    .memory-timeline-line::before {
-        content: '';
-        @apply absolute bottom-0 top-0 left-1/2 hidden w-px -translate-x-1/2 bg-primary-container md:block;
-    }
-
-    .subtle-pattern {
-        background-image: radial-gradient(circle at 1px 1px, rgba(121, 86, 73, 0.12) 1px, transparent 0);
-        background-size: 28px 28px;
-    }
-
-    .dark .subtle-pattern {
-        background-image: radial-gradient(circle at 1px 1px, rgba(255, 181, 154, 0.10) 1px, transparent 0);
-    }
-
-    .dark .keepsake-card {
-        @apply border-outline-variant/40 bg-surface-container-low shadow-[0px_12px_32px_rgba(0,0,0,0.35)];
+@keyframes develop {
+    from {
+        filter: brightness(1.6) contrast(0.4) saturate(0.1);
     }
 }

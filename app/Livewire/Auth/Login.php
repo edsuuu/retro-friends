@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Livewire\Auth;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Title;
@@ -20,7 +23,9 @@ final class Login extends Component
     public bool $remember = false;
 
     /**
-     * Handle the authentication attempt.
+     * Não usa Auth::attempt: ele abriria a sessão antes do código de quem tem dois fatores.
+     *
+     * @throws ValidationException
      */
     public function login(): void
     {
@@ -29,15 +34,38 @@ final class Login extends Component
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
+        $throttleKey = 'login|'.Str::transliterate(Str::lower($this->email)).'|'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            throw ValidationException::withMessages([
+                'email' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($throttleKey)]),
+            ]);
+        }
+
+        $valid = Auth::validate(['email' => $this->email, 'password' => $this->password]);
+        $user = Auth::getLastAttempted();
+
+        if (! $valid || ! $user instanceof User) {
+            RateLimiter::hit($throttleKey);
+
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),
             ]);
         }
 
-        session()->regenerate();
+        RateLimiter::clear($throttleKey);
+        session()->forget('auth_method');
 
-        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+        if ($user->hasEnabledTwoFactorAuthentication()) {
+            session()->put(['login.id' => $user->id, 'login.remember' => $this->remember]);
+            $this->redirectRoute('two-factor.login');
+
+            return;
+        }
+
+        Auth::login($user, $this->remember);
+
+        $this->redirectIntended(default: route('dashboard', absolute: false));
     }
 
     /**

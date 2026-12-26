@@ -21,9 +21,22 @@
             })();
         </script>
 
-        <title>
-            {{ filled($title ?? null) ? $title.' - '.config('app.name', 'Laravel') : config('app.name', 'Laravel') }}
-        </title>
+        {{-- Quem só sabe o título depois de buscar no banco (página pública, modelo) manda por section. --}}
+        <title>@hasSection('title')@yield('title') - {{ config('app.name') }}@else{{ filled($title) ? $title.' - '.config('app.name') : config('app.name') }}@endif</title>
+        <meta property="og:title" content="@yield('title', $title ?? config('app.name'))">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="{{ config('app.name') }}">
+        <meta property="og:url" content="{{ url()->current() }}">
+
+        @if (filled($description) || $__env->hasSection('description'))
+            <meta name="description" content="@yield('description', $description)">
+            <meta property="og:description" content="@yield('description', $description)">
+        @endif
+
+        @hasSection('image')
+            <meta property="og:image" content="@yield('image')">
+            <meta name="twitter:card" content="summary_large_image">
+        @endif
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -32,44 +45,24 @@
         @fonts
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-        <!-- @fluxAppearance -->
 
         @livewireStyles
     </head>
-    <body @class(['flex min-h-screen flex-col bg-background text-on-background', 'overflow-hidden' => $layout === 'auth'])>
+    <body class="flex min-h-dvh flex-col">
+        <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
+
         <x-ui.sandbox-banner />
 
-        @if($layout === 'sidebar')
-            <x-sidebar />
-        @elseif($layout === 'client')
-            <div class="sidebar-panel">
-                <x-client.sidebar />
-            </div>
-
-            <button
-                type="button"
-                onclick="document.documentElement.classList.toggle('sidebar-hidden'); localStorage.setItem('sidebar', document.documentElement.classList.contains('sidebar-hidden') ? 'hidden' : 'shown')"
-                class="sidebar-toggle z-40 hidden h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-primary md:inline-flex"
-                aria-label="Mostrar ou ocultar o menu"
-            >
-                <span class="material-symbols-outlined">menu</span>
-            </button>
-        @elseif(in_array($layout, ['navbar', 'checkout'], true))
+        @if (in_array($layout, ['navbar', 'checkout', 'auth'], true))
             <x-ui.navbar :context="$layout" />
-        @elseif($layout === 'public')
-            {{-- No navbar for public share page --}}
         @endif
 
-        @if($layout === 'auth')
-            {{-- flex-1 em vez de h-dvh: com a faixa de sandbox no topo, altura cheia estouraria a tela. --}}
-            <div class="app-shell relative min-h-0 w-full flex-1 overflow-hidden">
-                <x-ui.navbar :context="$layout" />
-                {{ $slot }}
-            </div>
+        @if ($layout === 'client')
+            <x-client.shell>
+                <div id="conteudo" tabindex="-1" class="outline-none">{{ $slot }}</div>
+            </x-client.shell>
         @else
-            <div @class(['app-shell min-w-0 flex-1 transition-[margin] duration-300', 'md:ml-64' => $layout === 'sidebar', 'app-content pt-14 md:pt-0' => $layout === 'client'])>
-                {{ $slot }}
-            </div>
+            <div id="conteudo" tabindex="-1" @class(['min-w-0 flex-1 outline-none', 'flex flex-col' => $layout === 'auth'])>{{ $slot }}</div>
         @endif
 
         @livewireScripts

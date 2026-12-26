@@ -1,29 +1,28 @@
-@props(['plan', 'highlight' => false])
+{{-- Com "badge", o plano ganha o selo e a borda de destaque. --}}
+@props(['plan', 'badge' => null])
 
-<article @class([
-    'keepsake-card relative flex h-full flex-col rounded-xl p-8',
-    'scale-[1.02] border-2 border-primary-container shadow-[0px_20px_48px_rgba(45,45,45,0.08)]' => $highlight,
-])>
-    @if ($highlight)
-        <span class="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-primary-container px-4 py-1 font-caption text-caption text-on-primary-container">MAIS ESCOLHIDO</span>
-    @endif
+<article {{ $attributes->class(['card relative flex h-full flex-col', '!border-2 !border-stamp shadow-lift' => $badge]) }}>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="font-title text-subtitle">{{ $plan->name }}</h3>
 
-    <span class="mb-4 font-label-md text-label-md uppercase tracking-wider text-primary">{{ $plan->name }}</span>
-    <div class="mb-8 flex items-end gap-2">
-        <span class="font-headline-md text-headline-md text-on-surface">{{ $plan->formattedPrice() }}</span>
-        <span class="pb-1 font-caption text-caption text-on-surface-variant">pagamento único</span>
+        @if ($badge)
+            <span class="rounded-photo bg-stamp px-2.5 py-1 text-small font-semibold text-on-stamp">{{ $badge }}</span>
+        @endif
     </div>
 
-    <ul class="mb-8 space-y-3">
+    <p class="mt-4 font-title text-title whitespace-nowrap">{{ $plan->formattedPrice() }}</p>
+    <p class="text-ink-2">pagamento único</p>
+
+    <ul class="my-6 space-y-3 border-t pt-6">
         @foreach ($plan->displayFeatures() as $feature)
-            <li class="flex items-center gap-3 font-body-md text-body-md text-on-surface-variant">
-                <span class="material-symbols-outlined text-primary">check_circle</span>
+            <li class="flex items-start gap-3">
+                <span class="material-symbols-outlined mt-0.5 !text-xl text-film" aria-hidden="true">check</span>
                 {{ $feature }}
             </li>
         @endforeach
     </ul>
 
-    <x-ui.button class="mt-auto w-full" href="{{ route('dashboard') }}">
-        Escolher plano
+    <x-ui.button class="mt-auto w-full" :variant="$badge ? 'primary' : 'secondary'" href="{{ route('dashboard') }}">
+        Escolher plano<span class="sr-only"> {{ $plan->name }}</span>
     </x-ui.button>
 </article>

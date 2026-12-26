@@ -16,3 +16,11 @@ test('authenticated users can visit the dashboard', function (): void {
     $response = $this->get(route('dashboard'));
     $response->assertOk();
 });
+
+test('nome curto não termina em preposição', function (string $name, string $short): void {
+    expect(User::factory()->make(['name' => $name])->shortName())->toBe($short);
+})->with([
+    ['Cliente de Teste', 'Cliente'],
+    ['Ana Lima Souza', 'Ana Lima'],
+    ['Ana', 'Ana'],
+]);

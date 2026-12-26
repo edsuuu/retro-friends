@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+<rect width="480" height="360" fill="#1f5c4a"/>
+  <path d="M0 40h480M0 120h480M0 200h480M0 280h480" stroke="#17483a" stroke-width="5"/>
+  <!-- toalha -->
+  <path d="M40 60l360-34 44 262-376 42z" fill="#fffdf8"/>
+  <path d="M112 53l28 270M184 46l28 268M256 39l28 267M328 32l28 266M48 114l356-36M57 168l356-38M66 222l356-40M74 276l356-42" stroke="#e58a5c" stroke-width="12" opacity=".45"/>
+  <!-- pizza -->
+  <circle cx="248" cy="188" r="122" fill="#d3b27c"/>
+  <circle cx="246" cy="184" r="114" fill="#e9a15a"/>
+  <circle cx="246" cy="184" r="98" fill="#ffd98a"/>
+  <g fill="#b3361a"><circle cx="196" cy="138" r="13"/><circle cx="246" cy="120" r="13"/><circle cx="292" cy="150" r="13"/><circle cx="206" cy="196" r="13"/><circle cx="254" cy="176" r="13"/><circle cx="300" cy="206" r="13"/><circle cx="236" cy="238" r="13"/><circle cx="180" cy="232" r="13"/><circle cx="284" cy="250" r="13"/></g>
+  <g fill="#1f1a17"><circle cx="222" cy="158" r="5"/><circle cx="270" cy="204" r="5"/><circle cx="176" cy="176" r="5"/><circle cx="268" cy="138" r="5"/><circle cx="210" cy="218" r="5"/><circle cx="322" cy="178" r="5"/><circle cx="254" cy="214" r="5"/><circle cx="236" cy="96" r="5"/><circle cx="208" cy="258" r="5"/></g>
+  <path d="M246 184L346 128a114 114 0 0 1 14 56z" fill="#d3b27c"/>
+  <path d="M246 70v228M144 132l204 104M148 244l98-60" stroke="#c98a3c" stroke-width="4"/>
+  <!-- fatia no prato -->
+  <circle cx="414" cy="86" r="50" fill="#fffdf8"/><circle cx="414" cy="86" r="38" fill="#ece4d4"/>
+  <path d="M390 100l54-34a60 60 0 0 1 6 34z" fill="#ffd98a"/><path d="M444 66a60 60 0 0 1 6 34" fill="none" stroke="#e9a15a" stroke-width="9"/><circle cx="428" cy="90" r="7" fill="#b3361a"/>
+  <!-- copos vistos de cima -->
+  <circle cx="72" cy="104" r="34" fill="#fffdf8"/><circle cx="72" cy="104" r="27" fill="#f2a516"/><circle cx="64" cy="96" r="8" fill="#ffe1a6"/>
+  <circle cx="92" cy="288" r="34" fill="#fffdf8"/><circle cx="92" cy="288" r="27" fill="#8c2812"/><circle cx="84" cy="280" r="8" fill="#e2573a"/>
+  <circle cx="400" cy="272" r="34" fill="#fffdf8"/><circle cx="400" cy="272" r="27" fill="#2f6f8a"/><path d="M390 262h16v16h-16z" fill="#a9d0c4"/>
+  <!-- cartas -->
+  <path d="M120 312l30-12 18 42-30 12z" fill="#fffdf8" stroke="#1f1a17" stroke-width="2"/><path d="M150 308l32 2-4 44-32-2z" fill="#b3361a" stroke="#fffdf8" stroke-width="3"/>
+</svg>
