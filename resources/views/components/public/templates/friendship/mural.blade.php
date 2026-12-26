@@ -6,12 +6,12 @@
             <x-public.editable-text tag="p" :site="$site" :editable="$editable" field="section.title" :default="$site->typeCopy('eyebrow')" class="block font-semibold text-stamp" />
             <x-public.editable-text tag="h1" :site="$site" :editable="$editable" column="title" :value="$site->title" default="Nossa turma" class="block max-w-5xl font-title text-hero" />
 
-            <div class="mt-8 grid gap-8 md:mt-12 lg:grid-cols-12 lg:gap-10">
-                <div class="photo-frame lg:col-span-7" style="--turn: -1">
+            <div class="mt-8 grid gap-8 @3xl:mt-12 @5xl:grid-cols-12 @5xl:gap-10">
+                <div class="photo-frame @5xl:col-span-7" style="--turn: -1">
                     <x-public.cover :site="$site" :editable="$editable" class="aspect-[4/3] rounded-photo" />
                 </div>
 
-                <div class="flex flex-col gap-6 lg:col-span-5 lg:justify-center">
+                <div class="flex flex-col gap-6 @5xl:col-span-5 @5xl:justify-center">
                     <div class="sticky-note" style="--turn: 1.5">
                         <x-public.editable-text tag="p" :site="$site" :editable="$editable" column="message" :value="$site->message" :default="$site->typeCopy('message')" class="block whitespace-pre-wrap" />
                     </div>

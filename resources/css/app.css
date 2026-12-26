@@ -555,9 +555,10 @@ select:focus[data-flux-control] {
     }
 
     /* Página do cliente (os 12 modelos). O nome e a mensagem são texto livre: palavra comprida
-       quebra em vez de empurrar a tela. */
+       quebra em vez de empurrar a tela. As colunas seguem a largura da página, não a da janela:
+       no editor ela divide a tela com o menu e o formulário. */
     .public-page {
-        @apply text-ink;
+        @apply @container text-ink;
         overflow-wrap: anywhere;
     }
 
@@ -580,7 +581,7 @@ select:focus[data-flux-control] {
     .letter {
         --rule: 2.25rem;
 
-        @apply rounded-photo border bg-card pr-5 pl-9 text-subtitle font-normal shadow-lift md:pr-10 md:pl-20;
+        @apply rounded-photo border bg-card pr-5 pl-9 text-subtitle font-normal shadow-lift @3xl:pr-10 @3xl:pl-20;
         padding-block: var(--rule);
         line-height: var(--rule);
         background-image:
@@ -588,7 +589,7 @@ select:focus[data-flux-control] {
             repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px), color-mix(in srgb, var(--line) 35%, transparent) calc(var(--rule) - 1px) var(--rule));
     }
 
-    @media (min-width: 48rem) {
+    @container (min-width: 48rem) {
         .letter {
             background-position:
                 2.5rem 0,
@@ -598,7 +599,7 @@ select:focus[data-flux-control] {
 
     /* Bilhete colado no mural. */
     .sticky-note {
-        @apply rounded-photo p-6 text-subtitle font-normal text-ink shadow-lift md:p-8;
+        @apply rounded-photo p-6 text-subtitle font-normal text-ink shadow-lift @3xl:p-8;
         background-color: color-mix(in srgb, var(--date) 28%, var(--card));
         rotate: calc(var(--tilt) * var(--turn, 0));
     }
@@ -620,9 +621,9 @@ select:focus[data-flux-control] {
         background: url('/images/confetti.svg') center top / 480px auto repeat-x;
     }
 
-    /* Número com rótulo: em lista no celular, em colunas a partir de 640 px. */
+    /* Número com rótulo: em lista no celular, em colunas a partir de 672 px de página. */
     .stats {
-        @apply grid divide-y border-y sm:auto-cols-fr sm:grid-flow-col sm:divide-x sm:divide-y-0;
+        @apply grid divide-y border-y @2xl:auto-cols-fr @2xl:grid-flow-col @2xl:divide-x @2xl:divide-y-0;
     }
 
     .stats,
@@ -631,11 +632,11 @@ select:focus[data-flux-control] {
     }
 
     .stats > div {
-        @apply flex items-baseline justify-between gap-4 py-3 sm:flex-col-reverse sm:justify-end sm:gap-1 sm:px-6 sm:py-6 sm:first:pl-0;
+        @apply flex items-baseline justify-between gap-4 py-3 @2xl:flex-col-reverse @2xl:justify-end @2xl:gap-1 @2xl:px-6 @2xl:py-6 @2xl:first:pl-0;
     }
 
     .stats dt {
-        @apply sm:text-lg;
+        @apply @2xl:text-lg;
     }
 
     .stats dd {
@@ -645,10 +646,19 @@ select:focus[data-flux-control] {
 
     /* Foto da galeria na borda de papel. */
     .photo-tile {
-        @apply relative rounded-photo border bg-card p-2 shadow-short;
+        --rim: 0.5rem;
+
+        @apply relative rounded-photo border bg-card shadow-short;
         border-color: color-mix(in srgb, var(--line) 40%, transparent);
         /* Quem manda no tamanho é a grade, não a foto: no Safari a foto alargava a tela de 320 px. */
         contain: size;
+    }
+
+    .photo-tile > :is(img, button:not(.photo-action)) {
+        @apply absolute min-h-0;
+        inset: var(--rim);
+        width: calc(100% - 2 * var(--rim));
+        height: calc(100% - 2 * var(--rim));
     }
 
     .photo-tile img {

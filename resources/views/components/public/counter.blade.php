@@ -5,7 +5,7 @@
 @else
     <section @class(['page-section', 'bg-paper-2' => $variant === 'faixa'])>
         <div class="retro-container">
-            <div class="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-10">
+            <div class="mb-6 flex flex-wrap items-end justify-between gap-4 @3xl:mb-10">
                 <div>
                     <x-public.editable-text tag="p" :site="$site" :editable="$editable" field="counter.eyebrow" :default="$site->typeCopy('counter_eyebrow', 'Nossa jornada')" class="block font-semibold text-stamp" />
                     <h2 class="font-title text-title">

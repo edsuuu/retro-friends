@@ -388,8 +388,10 @@
 </div>
                         @endverbatim</x-design.demo>
 
-                        <x-design.demo title="Número com rótulo" note="Lista no celular, colunas a partir de 640 px. O rótulo escolhe singular ou plural.">@verbatim
-<x-public.stats :items="[[1, 'pessoa|pessoas'], [30, 'dia|dias'], [720, 'hora|horas']]" />
+                        <x-design.demo title="Número com rótulo" note="Lista em página estreita, colunas a partir de 672 px. O rótulo escolhe singular ou plural.">@verbatim
+<div class="@container">
+    <x-public.stats :items="[[1, 'pessoa|pessoas'], [30, 'dia|dias'], [720, 'hora|horas']]" />
+</div>
                         @endverbatim</x-design.demo>
 
                         <div class="grid gap-10 md:grid-cols-2 md:gap-x-6">
@@ -407,7 +409,7 @@
                         </div>
 
                         <x-design.demo title="Botão em cima da foto" note="No editor. Com mouse aparece ao passar por cima; no toque fica sempre visível.">@verbatim
-<div class="photo-tile photo-slot max-w-sm">
+<div class="photo-tile photo-slot aspect-[4/3] max-w-sm">
     <img src="/images/placeholders/amizade-pizza.svg" alt="Ilustração de uma pizza na mesa">
     <button type="button" class="photo-action absolute right-4 bottom-4">
         <span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>

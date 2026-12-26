@@ -22,7 +22,7 @@
             </button>
         </div>
     @else
-        <button type="button" class="block size-full cursor-zoom-in" x-on:click="show({{ $index }})" aria-label="Ampliar foto {{ $index + 1 }}: {{ $photo['caption'] }}">
+        <button type="button" class="cursor-zoom-in" x-on:click="show({{ $index }})" aria-label="Ampliar foto {{ $index + 1 }}: {{ $photo['caption'] }}">
             <img src="{{ $photo['url'] }}" alt="" loading="lazy" style="object-position: {{ $site->sectionPhotoPosition('gallery', $photo['slot']) }}">
         </button>
     @endif

@@ -5,7 +5,7 @@
         <x-public.cover :site="$site" :editable="$editable" class="flex min-h-[min(100svh,64rem)] items-end bg-album">
             <div class="absolute inset-0 bg-[rgb(21_18_16/0.45)]"></div>
 
-            <div class="cover-scrim relative z-10 w-full pt-32 pb-12 md:pb-20">
+            <div class="cover-scrim relative z-10 w-full pt-32 pb-12 @3xl:pb-20">
                 <div class="retro-container">
                     <p class="text-subtitle">Cápsula do tempo</p>
                     <x-public.editable-text tag="h1" :site="$site" :editable="$editable" column="title" :value="$site->title" default="O ano em revisão" class="mt-1 block max-w-5xl font-title text-hero" />

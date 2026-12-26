@@ -20,9 +20,9 @@
     </section>
 
     <section class="page-section !pt-0">
-        <div class="retro-container grid gap-6 lg:grid-cols-12 lg:gap-12">
-            <h2 class="font-title text-title lg:col-span-4">O resumo</h2>
-            <x-public.editable-text tag="p" :site="$site" :editable="$editable" column="message" :value="$site->message" :default="$site->typeCopy('message')" class="block text-subtitle font-normal whitespace-pre-wrap lg:col-span-8" />
+        <div class="retro-container grid gap-6 @5xl:grid-cols-12 @5xl:gap-12">
+            <h2 class="font-title text-title @5xl:col-span-4">O resumo</h2>
+            <x-public.editable-text tag="p" :site="$site" :editable="$editable" column="message" :value="$site->message" :default="$site->typeCopy('message')" class="block text-subtitle font-normal whitespace-pre-wrap @5xl:col-span-8" />
         </div>
     </section>
 

@@ -4,22 +4,22 @@
     <x-public.section-restore :editable="$editable" section="timeline" label="Linha do tempo" />
 @else
     <section class="page-section bg-paper-2">
-        <div @class(['retro-container', 'lg:grid lg:grid-cols-12 lg:gap-12' => $variant === 'lista'])>
-            <div @class(['mb-8 md:mb-12', 'lg:col-span-4' => $variant === 'lista'])>
+        <div @class(['retro-container', '@5xl:grid @5xl:grid-cols-12 @5xl:gap-12' => $variant === 'lista'])>
+            <div @class(['mb-8 @3xl:mb-12', '@5xl:col-span-4' => $variant === 'lista'])>
                 <x-public.editable-text tag="p" :site="$site" :editable="$editable" field="timeline.eyebrow" :default="$site->typeCopy('timeline_eyebrow', 'Linha do tempo')" class="block font-semibold text-stamp" />
                 <x-public.editable-text tag="h2" :site="$site" :editable="$editable" field="timeline.title" :default="$site->typeCopy('timeline_title', 'Capítulos')" class="mb-4 block font-title text-title" />
 
                 <x-public.section-remove :editable="$editable" section="timeline" label="Remover linha do tempo" />
             </div>
 
-            <ol @class(['space-y-12 md:space-y-16' => $variant !== 'lista', 'divide-y border-y lg:col-span-8' => $variant === 'lista'])>
+            <ol @class(['space-y-12 @3xl:space-y-16' => $variant !== 'lista', 'divide-y border-y @5xl:col-span-8' => $variant === 'lista'])>
                 @foreach ($site->timelineItems() as $index => $item)
                     <li wire:key="timeline-{{ $index }}" @class([
-                        'grid items-center gap-6 md:grid-cols-2 md:gap-12 lg:gap-16' => $variant !== 'lista',
-                        'grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-4 py-6 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-8 sm:py-8' => $variant === 'lista',
+                        'grid items-center gap-6 @3xl:grid-cols-2 @3xl:gap-12 @5xl:gap-16' => $variant !== 'lista',
+                        'grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-4 py-6 @2xl:grid-cols-[11rem_minmax(0,1fr)] @2xl:gap-8 @2xl:py-8' => $variant === 'lista',
                     ])>
                         <div
-                            @class(['photo-frame relative', '!p-1.5 sm:!p-2.5' => $variant === 'lista', 'md:order-2' => $variant !== 'lista' && $loop->even, 'photo-slot' => $editable])
+                            @class(['photo-frame relative', '!p-1.5 @2xl:!p-2.5' => $variant === 'lista', '@3xl:order-2' => $variant !== 'lista' && $loop->even, 'photo-slot' => $editable])
                             style="--turn: {{ $loop->even ? 1.2 : -1.2 }}"
                         >
                             <img
@@ -53,7 +53,7 @@
                                 class="mb-2 block font-mono text-base font-medium text-stamp"
                             />
                             <x-public.editable-text tag="h3" :site="$site" :editable="$editable" field="timeline.{{ $index }}.title" :default="$item['title']" class="mb-2 block font-title text-subtitle" />
-                            <x-public.editable-text tag="p" :site="$site" :editable="$editable" field="timeline.{{ $index }}.body" :default="$item['body']" class="block max-w-prose text-ink-2 md:text-lg" />
+                            <x-public.editable-text tag="p" :site="$site" :editable="$editable" field="timeline.{{ $index }}.body" :default="$item['body']" class="block max-w-prose text-ink-2 @3xl:text-lg" />
 
                             @if ($editable)
                                 <button
@@ -71,7 +71,7 @@
             </ol>
 
             @if ($editable && $site->canAddTimelineItem())
-                <div @class(['mt-10', 'lg:col-span-8 lg:col-start-5' => $variant === 'lista'])>
+                <div @class(['mt-10', '@5xl:col-span-8 @5xl:col-start-5' => $variant === 'lista'])>
                     <x-ui.button variant="secondary" wire:click="addTimelineItem" target="addTimelineItem">
                         <span class="material-symbols-outlined" aria-hidden="true">add</span>
                         Adicionar capítulo

@@ -2,8 +2,8 @@
 
 <div>
     <section class="album-sheet page-section text-on-album">
-        <div class="retro-container grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            <div class="photo-frame mx-auto w-full max-w-xl !p-3 md:!p-5" style="--turn: -2.5">
+        <div class="retro-container grid items-center gap-10 @5xl:grid-cols-2 @5xl:gap-16">
+            <div class="photo-frame mx-auto w-full max-w-xl !p-3 @3xl:!p-5" style="--turn: -2.5">
                 <x-public.cover :site="$site" :editable="$editable" class="aspect-square rounded-photo" />
                 <x-public.editable-text tag="p" :site="$site" :editable="$editable" column="people_names" :value="$site->peopleLabel()" :default="$site->typeCopy('people')" class="block px-1 pt-4 pb-2 text-center font-title text-subtitle text-ink" />
             </div>
