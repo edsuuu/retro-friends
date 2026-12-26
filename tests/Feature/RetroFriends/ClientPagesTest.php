@@ -820,3 +820,17 @@ test('página já publicada salva e volta para a prévia, sem falar de pagamento
         ->assertSet('showPaymentModal', false)
         ->assertRedirectContains('/paginas/previa/');
 });
+
+test('a etapa de fotos mostra os mesmos lugares da galeria do modelo', function (): void {
+    foreach (config('public_site.templates') as $type => $models) {
+        foreach (array_keys($models) as $model) {
+            $site = CoupleSiteModel::factory()->create(['type' => $type, 'content' => ['template' => $type.'.'.$model]]);
+            $html = (string) $this->actingAs($site->user)->get(route('pages.edit', [$site, 'fotos']))->assertOk()->getContent();
+
+            [$form, $page] = explode('<section class="editor-page"', $html, 2);
+            $slots = fn (string $part): int => mb_substr_count($part, "pickPhoto('gallery', ");
+
+            expect($slots($form))->toBe($slots($page), $type.'.'.$model);
+        }
+    }
+});

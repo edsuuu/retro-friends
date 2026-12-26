@@ -301,16 +301,34 @@ test.describe(() => {
         await next.click();
 
         await expect(heading('Fotos')).toBeVisible();
-        await page.getByRole('button', { name: 'Escolher a foto do lugar 1' }).click();
+        await page.locator('#photos').setInputFiles({
+            name: 'foto.jpg',
+            mimeType: 'image/jpeg',
+            buffer: await page.screenshot({ type: 'jpeg' }),
+        });
+        await expect(page.getByRole('img', { name: 'Foto 1', exact: true })).toBeVisible();
+
+        const slot = page.getByRole('button', { name: 'Escolher a foto do lugar 1' });
         const picker = page.getByRole('dialog', { name: 'Escolher a foto deste lugar' });
+        await slot.click();
         await expect(picker).toBeVisible();
+        await picker.getByRole('button', { name: 'Usar a foto 1' }).click();
+        await expect(picker).toBeHidden();
+
+        await slot.click();
+        const crop = picker.getByRole('button', { name: 'Alto, no centro' });
+        await crop.click();
+        await expect(crop).toHaveAttribute('aria-pressed', 'true');
         await shot('escolher-foto');
         await page.keyboard.press('Escape');
         await expect(picker).toBeHidden();
-        await page.getByRole('button', { name: 'Escolher a foto do lugar 2' }).click();
-        await expect(picker).toBeVisible();
-        await picker.getByRole('button', { name: 'Fechar' }).click();
-        await expect(picker).toBeHidden();
+
+        await page.getByRole('button', { name: 'Remover a foto 1' }).click();
+        const confirm = page.getByRole('dialog', { name: 'Remover esta foto?' });
+        await expect(confirm).toBeVisible();
+        await shot('remover-foto');
+        await confirm.getByRole('button', { name: 'Cancelar' }).click();
+        await expect(confirm).toBeHidden();
         await next.click();
 
         await expect(heading('Momentos')).toBeVisible();
