@@ -123,7 +123,8 @@
         color: var(--gray-100);
     }
 
-    .dark :is(.detail-table th, .detail-message) {
+    .dark .detail-table th,
+    .dark .detail-message {
         background: var(--gray-800);
     }
 
@@ -131,7 +132,7 @@
         color: var(--gray-200);
     }
 
-    .dark .detail-message-team {
+    .dark .detail-message.detail-message-team {
         border-color: var(--primary-700);
         background: var(--primary-950);
     }

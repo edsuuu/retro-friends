@@ -1,4 +1,5 @@
-<table class="detail-table">
+{{-- O foco começa aqui: sem isso a janela abre rolada até o primeiro controle, que fica no fim. --}}
+<table class="detail-table" tabindex="-1" autofocus>
     <tbody>
         @foreach ($record->detailRows() as $label => $value)
             <tr>
