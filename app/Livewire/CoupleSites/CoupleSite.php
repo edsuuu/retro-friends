@@ -249,7 +249,7 @@ final class CoupleSite extends Component
 
     public function choosePlan(int $planId): void
     {
-        if ($this->plans->doesntContain('id', $planId)) {
+        if ($this->site->isPubliclyVisible() || $this->plans->doesntContain('id', $planId)) {
             return;
         }
 

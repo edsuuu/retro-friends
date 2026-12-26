@@ -35,12 +35,12 @@ final class CoupleSiteService
         $attributes = array_filter([
             'type' => $data->type,
             'title' => $data->title,
-            'music_url' => $data->musicUrl,
         ], static fn (CoupleSiteType|string|null $value): bool => ! is_null($value));
 
-        // O editor manda os dois sempre: vazio quer dizer que o cliente apagou.
+        // O editor manda os três sempre: vazio quer dizer que o cliente apagou.
         $attributes['main_date'] = $data->mainDate;
         $attributes['message'] = $this->cleanMessage($data->message);
+        $attributes['music_url'] = $data->musicUrl;
 
         if (! is_null($data->content)) {
             $attributes['content'] = $data->content;

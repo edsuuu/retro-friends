@@ -189,13 +189,18 @@ test('editar sem etapa abre o modelo e etapa desconhecida não existe', function
 });
 
 test('trocar de etapa grava o que está na tela, e apagar um campo apaga no banco', function (): void {
-    $site = CoupleSiteModel::factory()->create(['message' => 'Texto antigo', 'main_date' => '2020-01-10']);
+    $site = CoupleSiteModel::factory()->create([
+        'message' => 'Texto antigo',
+        'main_date' => '2020-01-10',
+        'music_url' => 'https://example.com/musica',
+    ]);
 
     $component = Livewire::actingAs($site->user)
         ->test(CoupleSite::class, ['site' => $site, 'step' => 'capa'])
         ->set('title', 'Título novo')
         ->set('message', '')
         ->set('main_date', '')
+        ->set('music_url', '')
         ->call('goToStep', 'fotos')
         ->assertHasNoErrors();
 
@@ -203,7 +208,42 @@ test('trocar de etapa grava o que está na tela, e apagar um campo apaga no banc
         ->and($site->fresh())
         ->title->toBe('Título novo')
         ->message->toBeNull()
-        ->main_date->toBeNull();
+        ->main_date->toBeNull()
+        ->music_url->toBeNull();
+});
+
+test('apagar a música e salvar tira o link da página no ar', function (): void {
+    $site = CoupleSiteModel::factory()->create([
+        'status' => CoupleSiteStatus::Active,
+        'published_at' => now(),
+        'expires_at' => null,
+        'music_url' => 'https://example.com/musica',
+    ]);
+
+    Livewire::actingAs($site->user)
+        ->test(CoupleSite::class, ['site' => $site, 'step' => 'publicar'])
+        ->set('music_url', '')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($site->fresh()->music_url)->toBeNull();
+});
+
+test('página no ar não troca de plano pelo editor', function (): void {
+    $plan = Plan::query()->create(['name' => 'Lembrança', 'price_cents' => 2900, 'duration_days' => 365, 'photo_limit' => 5, 'features' => [], 'is_active' => true]);
+    $larger = Plan::query()->create(['name' => 'Eternidade', 'price_cents' => 9900, 'duration_days' => null, 'photo_limit' => null, 'features' => [], 'is_active' => true]);
+    $site = CoupleSiteModel::factory()->create([
+        'status' => CoupleSiteStatus::Active,
+        'published_at' => now(),
+        'expires_at' => null,
+        'plan_id' => $plan->id,
+    ]);
+
+    Livewire::actingAs($site->user)
+        ->test(CoupleSite::class, ['site' => $site, 'step' => 'publicar'])
+        ->call('choosePlan', $larger->id);
+
+    expect($site->fresh()->plan_id)->toBe($plan->id);
 });
 
 test('campo inválido segura a etapa e não chega à página no ar', function (): void {
