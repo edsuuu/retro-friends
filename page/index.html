@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Retro Friends</title>
+    <meta name="description" content="Projeto em Laravel em que a pessoa monta uma página com fotos, datas e textos, paga uma vez por Pix ou cartão e compartilha o link ou o QR Code.">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f2a516">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/bricolage-grotesque-800.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <script src="page.js" defer></script>
+</head>
+<body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="bar">
+        <p class="brand">Retro Friends</p>
+        <nav aria-label="Links do projeto">
+            <a href="#rodar">Como rodar</a>
+            <a href="https://github.com/edsuuu/retro-friends">Código no GitHub</a>
+        </nav>
+    </header>
+
+    <main id="conteudo" tabindex="-1">
+        <section class="hero" aria-label="Modelos de página">
+            <h1>
+                <span class="lead">Uma página com fotos, data e textos para</span>
+                <span class="words" role="radiogroup" aria-label="Tipo de página">
+                    <label class="word"><input type="radio" name="type" id="couple" value="couple" checked><span class="article">um</span> <span class="noun">casal</span></label>
+                    <label class="word"><input type="radio" name="type" id="friendship" value="friendship"><span class="article">uma</span> <span class="noun">amizade</span></label>
+                    <label class="word"><input type="radio" name="type" id="birthday" value="birthday"><span class="article">um</span> <span class="noun">aniversário</span></label>
+                    <label class="word"><input type="radio" name="type" id="retrospective" value="retrospective"><span class="article">uma</span> <span class="noun">retrospectiva</span></label>
+                </span>
+            </h1>
+
+            <div class="model-row">
+                <fieldset class="models" data-type="couple">
+                    <legend>Modelos de casal</legend>
+                    <label class="chip"><input type="radio" name="model-couple" id="couple-classico" value="classico">Clássico</label>
+                    <label class="chip"><input type="radio" name="model-couple" id="couple-editorial" value="editorial">Editorial</label>
+                    <label class="chip"><input type="radio" name="model-couple" id="couple-polaroid" value="polaroid" checked>Polaroid</label>
+                </fieldset>
+                <fieldset class="models" data-type="friendship">
+                    <legend>Modelos de amizade</legend>
+                    <label class="chip"><input type="radio" name="model-friendship" id="friendship-classico" value="classico" checked>Clássico</label>
+                    <label class="chip"><input type="radio" name="model-friendship" id="friendship-mural" value="mural">Mural</label>
+                    <label class="chip"><input type="radio" name="model-friendship" id="friendship-fita" value="fita">Fita</label>
+                </fieldset>
+                <fieldset class="models" data-type="birthday">
+                    <legend>Modelos de aniversário</legend>
+                    <label class="chip"><input type="radio" name="model-birthday" id="birthday-classico" value="classico" checked>Clássico</label>
+                    <label class="chip"><input type="radio" name="model-birthday" id="birthday-confete" value="confete">Confete</label>
+                    <label class="chip"><input type="radio" name="model-birthday" id="birthday-convite" value="convite">Convite</label>
+                </fieldset>
+                <fieldset class="models" data-type="retrospective">
+                    <legend>Modelos de retrospectiva</legend>
+                    <label class="chip"><input type="radio" name="model-retrospective" id="retrospective-classico" value="classico" checked>Clássico</label>
+                    <label class="chip"><input type="radio" name="model-retrospective" id="retrospective-relatorio" value="relatorio">Relatório</label>
+                    <label class="chip"><input type="radio" name="model-retrospective" id="retrospective-capsula" value="capsula">Cápsula</label>
+                </fieldset>
+            </div>
+
+            <div class="stage">
+                <figure data-shot="couple-classico">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="media/modelo-couple-classico-390.webp" width="780" height="1688">
+                        <img src="media/modelo-couple-classico-1440.webp" width="1800" height="1125" loading="lazy" alt="Modelo Clássico, casal: praia ao pôr do sol em tela cheia, com o título Nosso caminho por cima.">
+                    </picture>
+                    <figcaption>exemplo · modelo Clássico</figcaption>
+                </figure>
+                <figure data-shot="couple-editorial">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="media/modelo-couple-editorial-390.webp" width="780" height="1688">
+                        <img src="media/modelo-couple-editorial-1440.webp" width="1800" height="1125" loading="lazy" alt="Modelo Editorial, casal: ilustração à esquerda e o título Nosso caminho em coluna à direita.">
+                    </picture>
+                    <figcaption>exemplo · modelo Editorial</figcaption>
+                </figure>
+                <figure data-shot="couple-polaroid">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="media/modelo-couple-polaroid-390.webp" width="780" height="1688">
+                        <img src="media/modelo-couple-polaroid-1440.webp" width="1800" height="1125" fetchpriority="high" alt="Modelo Polaroid, casal: ilustração de um casal na praia em moldura de foto, sobre fundo verde, com o título Nosso caminho.">
+                    </picture>
+                    <figcaption>exemplo · modelo Polaroid</figcaption>
+                </figure>
+                <figure data-shot="friendship-classico">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="media/modelo-friendship-classico-390.webp" width="780" height="1688">
+                        <img src="media/modelo-friendship-classico-1440.webp" width="1800" height="1125" loading="lazy" alt="Modelo Clássico, amizade: ilustração de uma kombi com quatro amigos em tela cheia, com o título Nossa amizade.">
+                    </picture>
+                    <figcaption>exemplo · modelo Clássico</figcaption>
+                </figure>
+                <figure data-shot="friendship-mural">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="media/modelo-friendship-mural-390.webp" width="780" height="1688">
+                        <img src="media/modelo-friendship-mural-1440.webp" width="1800" height="1125" loading="lazy" alt="Modelo Mural, amizade: foto da kombi presa ao lado de um bilhete, com o título Nossa amizade.">
+                    </picture>
+                    <figcaption>exemplo · modelo Mural</figcaption>
+                </figure>
+                <figure data-shot="friendship-fita">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="media/modelo-friendship-fita-390.webp" width="780" height="1688">
+                        <img src="media/modelo-friendship-fita-1440.webp" width="1800" height="1125" loading="lazy" alt="Modelo Fita, amizade: fotos lado a lado em uma tira de filme sobre fundo preto, com o título Nossa amizade.">
+                    </picture>
+                    <figcaption>exemplo · modelo Fita</figcaption>
+                </figure>
+                <figure data-shot="birthday-classico">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="media/modelo-birthday-classico-390.webp" width="780" height="1688">
+                        <img src="media/modelo-birthday-classico-1440.webp" width="1800" height="1125" loading="lazy" alt="Modelo Clássico, aniversário: título Dia de festa ao lado da ilustração de um bolo.">
+                    </picture>
+                    <figcaption>exemplo · modelo Clássico</figcaption>
+                </figure>
+                <figure data-shot="birthday-confete">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="media/modelo-birthday-confete-390.webp" width="780" height="1688">
+                        <img src="media/modelo-birthday-confete-1440.webp" width="1800" height="1125" loading="lazy" alt="Modelo Confete, aniversário: título Dia de festa sobre verde com confetes e a contagem de dias.">
+                    </picture>
+                    <figcaption>exemplo · modelo Confete</figcaption>
+                </figure>
+                <figure data-shot="birthday-convite">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="media/modelo-birthday-convite-390.webp" width="780" height="1688">
+                        <img src="media/modelo-birthday-convite-1440.webp" width="1800" height="1125" loading="lazy" alt="Modelo Convite, aniversário: convite com a ilustração do bolo e a data ao lado.">
+                    </picture>
+                    <figcaption>exemplo · modelo Convite</figcaption>
+                </figure>
+                <figure data-shot="retrospective-classico">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="media/modelo-retrospective-classico-390.webp" width="780" height="1688">
+                        <img src="media/modelo-retrospective-classico-1440.webp" width="1800" height="1125" loading="lazy" alt="Modelo Clássico, retrospectiva: título O ano em revisão acima da ilustração de uma caixa de fotos.">
+                    </picture>
+                    <figcaption>exemplo · modelo Clássico</figcaption>
+                </figure>
+                <figure data-shot="retrospective-relatorio">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="media/modelo-retrospective-relatorio-390.webp" width="780" height="1688">
+                        <img src="media/modelo-retrospective-relatorio-1440.webp" width="1800" height="1125" loading="lazy" alt="Modelo Relatório, retrospectiva: título O ano em revisão com a contagem de dias e o resumo em linhas.">
+                    </picture>
+                    <figcaption>exemplo · modelo Relatório</figcaption>
+                </figure>
+                <figure data-shot="retrospective-capsula">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="media/modelo-retrospective-capsula-390.webp" width="780" height="1688">
+                        <img src="media/modelo-retrospective-capsula-1440.webp" width="1800" height="1125" loading="lazy" alt="Modelo Cápsula, retrospectiva: caixa de fotos escurecida em tela cheia, com o título O ano em revisão.">
+                    </picture>
+                    <figcaption>exemplo · modelo Cápsula</figcaption>
+                </figure>
+            </div>
+
+            <div class="about">
+                <p>Você escolhe o modelo, escreve, envia as fotos, paga uma vez por Pix ou cartão e compartilha o link ou o QR Code. São 12 modelos, três por tipo. Textos, datas e imagens desta página são de demonstração.</p>
+                <p class="about-links"><a href="#rodar">Como rodar</a> <a href="https://github.com/edsuuu/retro-friends">Código no GitHub</a></p>
+            </div>
+        </section>
+
+        <section class="states" aria-labelledby="estados">
+            <div class="intro">
+                <h2 id="estados">Do rascunho ao ar</h2>
+                <p>Uma página passa por quatro estados. Os nomes abaixo são os do código.</p>
+            </div>
+
+            <nav class="rail" aria-label="Estados da página">
+                <ol>
+                    <li><a href="#rascunho">Rascunho</a></li>
+                    <li><a href="#pendente">Pendente pagamento</a></li>
+                    <li><a href="#ativo">Ativo</a></li>
+                    <li><a href="#expirado">Expirado</a></li>
+                </ol>
+            </nav>
+
+            <article class="scene" id="rascunho">
+                <div class="side">
+                    <h3>Rascunho</h3>
+                    <p class="stamp"><span>status = draft</span></p>
+                    <div class="text">
+                        <p>O rascunho nasce quando você envia o tipo e o título, não quando abre a tela. O editor tem cinco etapas, cada uma no próprio endereço: modelo, capa, fotos, momentos e publicar. Voltar e Continuar gravam o que está na tela.</p>
+                        <p>A partir de 1024 px, a página de verdade rola ao lado do formulário. No celular, o botão Ver página troca um pelo outro.</p>
+                    </div>
+                </div>
+                <div class="shots">
+                    <figure class="shot wide-only"><img src="media/editor-capa-1440.webp" width="1800" height="1125" loading="lazy" alt="Editor na etapa Capa: o formulário com título, nomes e mensagem à esquerda e a página montada à direita."></figure>
+                    <div class="phones">
+                        <figure class="shot"><img src="media/editor-capa-390.webp" width="780" height="1688" loading="lazy" alt="Etapa Capa no celular, com os botões Voltar, Ver página e Continuar embaixo."></figure>
+                        <figure class="shot"><img src="media/editor-momentos-390.webp" width="780" height="1688" loading="lazy" alt="A página no celular depois do botão Ver página, com um capítulo da linha do tempo."></figure>
+                    </div>
+                </div>
+            </article>
+
+            <article class="scene" id="pendente">
+                <div class="side">
+                    <h3>Pendente pagamento</h3>
+                    <p class="stamp"><span>status = pending_payment</span></p>
+                    <div class="text">
+                        <p>Na etapa Publicar você escolhe o plano e segue para o checkout: Pix ou cartão de crédito, pagamento único. A tela mostra o preço do plano, que é o valor cobrado.</p>
+                        <p>A cobrança é criada na AbacatePay, e o comprador segue para a página de pagamento dela. Se a resposta vier sem esse endereço, o QR Code e o código copia e cola do Pix aparecem na própria tela.</p>
+                    </div>
+                </div>
+                <div class="shots">
+                    <figure class="shot">
+                        <picture>
+                            <source media="(max-width: 767px)" srcset="media/checkout-390.webp" width="780" height="1688">
+                            <img src="media/checkout-1440.webp" width="1800" height="1125" loading="lazy" alt="Checkout com nome e e-mail do comprador, escolha entre Pix e cartão de crédito e o resumo do plano Completo por R$ 44,90.">
+                        </picture>
+                    </figure>
+                </div>
+            </article>
+
+            <article class="scene" id="ativo">
+                <div class="side">
+                    <h3>Ativo</h3>
+                    <p class="stamp"><span>checkout.completed</span></p>
+                    <div class="text">
+                        <p>A página vai ao ar quando o aviso de pagamento chega ao servidor, não quando o comprador volta do checkout. Cada aviso é gravado antes de ser lido. Aviso repetido fica registrado e não é processado de novo.</p>
+                        <p>Com a página no ar, a tela Compartilhar entrega o link, o QR Code e o atalho para o WhatsApp.</p>
+                    </div>
+                </div>
+                <div class="shots">
+                    <figure class="shot notice"><img src="media/aviso-1440.webp" width="1800" height="930" loading="lazy" alt="Janela do painel com o conteúdo de um aviso de exemplo: evento checkout.completed, situação PAID."></figure>
+                    <figure class="shot">
+                        <picture>
+                            <source media="(max-width: 767px)" srcset="media/compartilhar-390.webp" width="780" height="1688">
+                            <img src="media/compartilhar-1440.webp" width="1800" height="1125" loading="lazy" alt="Tela Compartilhar com o link da página, o botão Copiar link, o atalho Enviar no WhatsApp e o QR Code.">
+                        </picture>
+                    </figure>
+                </div>
+            </article>
+
+            <article class="scene" id="expirado">
+                <div class="side">
+                    <h3>Expirado</h3>
+                    <p class="stamp"><span>expires_at</span></p>
+                    <div class="text">
+                        <p>O prazo vem do plano e conta a partir do pagamento. Passada a data, a página pública deixa de abrir. Reembolso também tira a página do ar.</p>
+                    </div>
+                </div>
+                <div class="shots plans">
+                    <table>
+                        <caption>Valores de partida do código. O administrador muda nome, preço e benefícios no painel.</caption>
+                        <thead><tr><th scope="col">Plano</th><th scope="col">Fotos</th><th scope="col">No ar por</th><th scope="col">Preço</th></tr></thead>
+                        <tbody>
+                            <tr><th scope="row">Essencial</th><td>5</td><td>365 dias</td><td>R$ 24,90</td></tr>
+                            <tr><th scope="row">Completo</th><td>10</td><td>1.095 dias</td><td>R$ 44,90</td></tr>
+                            <tr><th scope="row">Premium</th><td>15</td><td>sem data para sair</td><td>R$ 69,90</td></tr>
+                        </tbody>
+                    </table>
+                    <form class="until" hidden>
+                        <fieldset>
+                            <legend>Pago hoje, até quando fica no ar?</legend>
+                            <label class="chip"><input type="radio" name="plan" value="365" checked>Essencial</label>
+                            <label class="chip"><input type="radio" name="plan" value="1095">Completo</label>
+                            <label class="chip"><input type="radio" name="plan" value="">Premium</label>
+                        </fieldset>
+                        <output class="date-stamp"><span class="date-label"></span> <strong></strong></output>
+                    </form>
+                </div>
+            </article>
+        </section>
+
+        <section class="editable" aria-labelledby="formulario">
+            <figure class="shot">
+                        <picture>
+                            <source media="(max-width: 767px)" srcset="media/editor-momentos-390.webp" width="780" height="1688">
+                            <img src="media/editor-momentos-1440.webp" width="1800" height="1125" loading="lazy" alt="Editor na etapa Momentos: os capítulos no formulário e, na página ao lado, os botões Remover capítulo e Adicionar capítulo.">
+                        </picture>
+                    </figure>
+            <div class="text">
+                <h2 id="formulario">A página é o formulário</h2>
+                <p>No editor, os textos são escritos na própria página. Galeria, contador e linha do tempo podem ser removidos e trazidos de volta.</p>
+                <p>A cor de fundo é sua: a página escolhe a paleta clara ou escura pelo brilho da cor, e não pelo tema de quem visita. Cada foto da galeria abre em tela cheia, e as setas do teclado trocam a foto.</p>
+            </div>
+        </section>
+
+        <section class="admin" aria-labelledby="painel">
+            <div class="text">
+                <h2 id="painel">Painel de quem administra</h2>
+                <p>Em <code>/admin</code>, feito com Filament: usuários, páginas, pagamentos, planos, chamados da central de ajuda, avisos de pagamento recebidos, acessos e IPs bloqueados.</p>
+                <p>Em Conteúdo do site, o administrador troca os textos da página inicial e do rodapé. Campo em branco volta ao texto padrão.</p>
+            </div>
+            <figure class="shot">
+                        <picture>
+                            <source media="(max-width: 767px)" srcset="media/admin-conteudo-390.webp" width="780" height="1688">
+                            <img src="media/admin-conteudo-1440.webp" width="1800" height="1125" loading="lazy" alt="Painel do administrador na tela Conteúdo do site, com os campos da página inicial.">
+                        </picture>
+                    </figure>
+        </section>
+
+        <section class="proof" aria-labelledby="fotos">
+            <h2 id="fotos">Fotografado no Actions</h2>
+            <p class="count"><strong>1.069</strong> <span>fotos das telas numa execução, em 26/12/2026</span></p>
+            <div class="proof-text">
+                <p>Os testes de tela rodam no GitHub Actions. O workflow sobe a aplicação com dados fictícios e fotografa cada tela no Chromium, no Firefox e no WebKit, em seis larguras, de 320 a 1920 px, no claro e no escuro.</p>
+                <p>Reprova a tela: rolagem lateral, erro no console, contraste abaixo de AA, controle menor que 44 px e texto menor que 14 px. Na página inicial e no editor, também controle que o Tab não alcança. Com movimento reduzido ligado, animação andando.</p>
+            </div>
+            <p class="figures">1.113 verificações de tela · 190 testes Pest, 919 asserções · PHPStan nível 9</p>
+            <ul class="mosaic">
+                <li style="--r: 1.601; --i: 1"><figure><img src="media/mosaico-01.webp" width="900" height="562" loading="lazy" alt="Página inicial do produto em tela larga"><figcaption>página inicial · 1440 · chromium</figcaption></figure></li>
+                <li style="--r: 0.563; --i: 2"><figure><img src="media/mosaico-02.webp" width="480" height="852" loading="lazy" alt="Foto da galeria ampliada no celular"><figcaption>galeria · 320 · webkit</figcaption></figure></li>
+                <li style="--r: 0.750; --i: 3"><figure><img src="media/mosaico-03.webp" width="600" height="800" loading="lazy" alt="Modelo Convite em tablet"><figcaption>modelo Convite · 768 · firefox</figcaption></figure></li>
+                <li style="--r: 1.601; --i: 4"><figure><img src="media/mosaico-04.webp" width="900" height="562" loading="lazy" alt="Design system no tema escuro"><figcaption>design system · 1440 · chromium</figcaption></figure></li>
+                <li style="--r: 0.563; --i: 5"><figure><img src="media/mosaico-05.webp" width="480" height="853" loading="lazy" alt="Página não encontrada no celular"><figcaption>erro 404 · 375 · firefox</figcaption></figure></li>
+                <li style="--r: 0.750; --i: 6"><figure><img src="media/mosaico-06.webp" width="600" height="800" loading="lazy" alt="Escolha do tipo de página em tablet"><figcaption>nova página · 768 · webkit</figcaption></figure></li>
+                <li style="--r: 1.601; --i: 7"><figure><img src="media/mosaico-07.webp" width="900" height="562" loading="lazy" alt="Página inicial no tema escuro"><figcaption>página inicial · 1440 · chromium</figcaption></figure></li>
+                <li style="--r: 0.563; --i: 8"><figure><img src="media/mosaico-08.webp" width="480" height="853" loading="lazy" alt="E-mail de conta criada no celular"><figcaption>e-mail · 375 · webkit</figcaption></figure></li>
+                <li style="--r: 0.563; --i: 9"><figure><img src="media/mosaico-09.webp" width="480" height="852" loading="lazy" alt="Página inicial em celular estreito"><figcaption>página inicial · 320 · chromium</figcaption></figure></li>
+                <li style="--r: 0.750; --i: 10"><figure><img src="media/mosaico-10.webp" width="600" height="800" loading="lazy" alt="Lista de modelos em tablet"><figcaption>modelos · 768 · webkit</figcaption></figure></li>
+                <li style="--r: 1.601; --i: 11"><figure><img src="media/mosaico-11.webp" width="900" height="562" loading="lazy" alt="Foto da galeria ampliada em tela larga"><figcaption>galeria · 1440 · chromium</figcaption></figure></li>
+                <li style="--r: 0.563; --i: 12"><figure><img src="media/mosaico-12.webp" width="480" height="853" loading="lazy" alt="Central de ajuda no celular"><figcaption>ajuda · 375 · firefox</figcaption></figure></li>
+                <li style="--r: 0.563; --i: 13"><figure><img src="media/mosaico-13.webp" width="480" height="852" loading="lazy" alt="Modelo Fita em celular estreito"><figcaption>modelo Fita · 320 · webkit</figcaption></figure></li>
+                <li style="--r: 1.601; --i: 14"><figure><img src="media/mosaico-14.webp" width="900" height="562" loading="lazy" alt="Página não encontrada em tela larga"><figcaption>erro 404 · 1440 · firefox</figcaption></figure></li>
+            </ul>
+            <div class="system">
+                <figure class="shot">
+                        <picture>
+                            <source media="(max-width: 767px)" srcset="media/design-system-390.webp" width="780" height="1688">
+                            <img src="media/design-system-1440.webp" width="1800" height="1125" loading="lazy" alt="Design system Papel e carimbo, com a lista de cores e o contraste medido de cada uma.">
+                        </picture>
+                    </figure>
+                <div class="text">
+                    <p>O design system é uma página viva, <code>/design-system</code>, com o contraste medido no navegador e o trecho de cada componente para copiar. Fora da produção fica aberto; em produção, só para Administrador.</p>
+                    <p>PHP 8.4, Laravel 13, Livewire 4, Filament 5, Tailwind CSS 4 e Vite 8.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="limits" aria-labelledby="limites">
+            <h2 id="limites">Limites conhecidos</h2>
+            <div>
+                <ul>
+                    <li>Esta página não aponta para um endereço no ar. Para ver funcionando, rode no seu computador.</li>
+                    <li>Envio de foto pelo navegador não foi testado de ponta a ponta; o lado do servidor tem teste.</li>
+                    <li>Nenhum aparelho de verdade foi usado: os testes rodam nos navegadores do Playwright.</li>
+                    <li>O cupom de desconto está fora do checkout.</li>
+                    <li>Privacidade e Termos ainda não foram escritos.</li>
+                </ul>
+                <p><a href="https://github.com/edsuuu/retro-friends/blob/main/docs/decisoes.md">Cada escolha e o motivo, em docs/decisoes.md</a></p>
+            </div>
+        </section>
+
+        <section class="run" id="rodar" aria-labelledby="rodar-titulo">
+            <div class="text">
+                <h2 id="rodar-titulo">Rodar</h2>
+                <p>Precisa de PHP 8.4 com <code>gd</code>, Composer, Node 22, pnpm e MySQL ou SQLite.</p>
+                <p>Antes do <code>migrate</code>, ajuste o banco no <code>.env</code>. Sem as variáveis <code>ABACATEPAY_*</code> não há cobrança, e sem <code>GOOGLE_*</code> não há entrada com o Google.</p>
+            </div>
+            <pre tabindex="0" role="region" aria-label="Comandos para rodar"><code>git clone https://github.com/edsuuu/retro-friends.git
+cd retro-friends
+composer setup
+php artisan migrate --seed
+composer dev</code></pre>
+        </section>
+    </main>
+
+    <footer>
+        <p><a href="https://github.com/edsuuu/retro-friends">Código público no GitHub.</a></p>
+        <p>Fontes <a href="fonts/OFL-bricolage-grotesque.txt">Bricolage Grotesque</a>, <a href="fonts/OFL-instrument-sans.txt">Instrument Sans</a> e <a href="fonts/OFL-dm-mono.txt">DM Mono</a>, sob licença OFL. As ilustrações são do próprio projeto.</p>
+        <p>AbacatePay, Google e WhatsApp são citados para dizer com o que o projeto funciona. Não há vínculo com essas empresas.</p>
+    </footer>
+</body>
+</html>
