@@ -162,8 +162,9 @@ const tabThrough = async (page: Page): Promise<{ unreached: string[]; unmarked: 
     const covered: string[] = [];
     let previous = '';
 
-    // O campo de data tem até quatro paradas do Tab: dia, mês, ano e calendário.
-    for (let press = 0; press < Object.keys(controls).length + 20; press++) {
+    // O laço acaba quando o foco dá a volta. O limite é só uma trava: o campo de data tem até quatro paradas (dia, mês,
+    // ano e calendário) e o Tab ainda para em ferramenta que só aparece no foco.
+    for (let press = 0; press < Object.keys(controls).length * 3 + 20; press++) {
         await page.keyboard.press('Tab');
 
         const focus = await page.evaluate(async () => {
@@ -216,7 +217,7 @@ const tabThrough = async (page: Page): Promise<{ unreached: string[]; unmarked: 
         }
     }
 
-    return { unreached: Object.keys(controls).filter((key) => ! reached.has(key)).map((key) => controls[key]), unmarked, covered };
+    return { unreached: Object.keys(controls).filter((key) => ! reached.has(key)).map((key) => `${controls[key]} (parou em ${controls[previous] ?? previous})`), unmarked, covered };
 };
 
 for (const screen of screens) {
