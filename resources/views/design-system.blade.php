@@ -305,9 +305,8 @@
 
                 <x-design.section id="navegacao" title="Navegação">
                     <div class="space-y-10">
-                        <x-design.demo title="Etapas" note="Faixa no celular, lista ao lado do formulário a partir de 1024 px.">@verbatim
+                        <x-design.demo title="Etapas" note="Uma faixa. Em tela estreita só a etapa atual mostra o nome. Com action, o clique grava antes de trocar.">@verbatim
 <x-ui.steps
-    class="lg:max-w-xs"
     :current="2"
     :steps="[
         ['label' => 'Modelo', 'href' => '#navegacao'],
