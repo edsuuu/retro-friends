@@ -275,8 +275,6 @@ h3 { font-size: min(13.5vw, 9.5rem); line-height: 0.92; letter-spacing: -0.03em;
     .phones .shot img { border-right: 1px solid color-mix(in srgb, var(--line) 55%, transparent) !important; border-radius: var(--round-control) !important; }
 
     .plans { padding-right: var(--edge); }
-
-    td { font-size: 1rem; }
 }
 
 .js .scene:not(.in) h3 { opacity: 0; }
@@ -313,7 +311,7 @@ thead th { padding-block: 0 8px; color: var(--ink-2); font-size: var(--size-smal
 
 tbody th { font: 800 clamp(1.125rem, 0.9rem + 1vw, 1.625rem) / 1.2 var(--title); }
 
-td { font-family: var(--mono); font-size: var(--size-small); }
+td { font-family: var(--mono); font-size: clamp(0.875rem, 0.8rem + 0.4vw, 1.0625rem); }
 
 th:last-child, td:last-child { padding-right: 0; text-align: right; white-space: nowrap; }
 
