@@ -2,7 +2,14 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { seed, session, type Account } from './seed';
 
-type Screen = { name: string; path: string; account?: Account; open?: RegExp; darkEverywhere?: boolean };
+type Screen = { name: string; path: string; account?: Account; open?: RegExp; darkEverywhere?: boolean; status?: number };
+
+const templates: Record<string, string[]> = {
+    couple: ['classico', 'editorial', 'polaroid'],
+    friendship: ['classico', 'mural', 'fita'],
+    birthday: ['classico', 'confete', 'convite'],
+    retrospective: ['classico', 'relatorio', 'capsula'],
+};
 
 const sizes = [
     { width: 320, height: 568 },
@@ -22,6 +29,12 @@ const screens: Screen[] = [
     { name: 'cadastro', path: '/cadastro', darkEverywhere: true },
     { name: 'esqueci-minha-senha', path: '/esqueci-minha-senha' },
     { name: 'conta-bloqueada', path: '/conta-bloqueada' },
+    { name: 'erro-404', path: '/endereco-que-nao-existe', status: 404 },
+    { name: 'modelos', path: '/modelos' },
+    ...Object.entries(templates).flatMap(([type, names]) =>
+        names.map((name): Screen => ({ name: `modelo-${type}-${name}`, path: `/modelos/${type}/${name}` })),
+    ),
+    { name: 'admin-conteudo', path: '/admin/conteudo-do-site', account: 'administrador' },
     { name: 'painel', path: '/painel', account: 'cliente' },
     // Abrir esta tela grava um rascunho: fica na conta do administrador para não encher o painel do cliente.
     { name: 'criar', path: '/paginas/criar', account: 'administrador' },
@@ -83,6 +96,8 @@ const smallTargets = (page: Page): Promise<string[]> =>
     page.evaluate(() =>
         [...document.querySelectorAll('a[href], button, input, select, textarea, summary, [role="button"]')]
             .filter((element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+            // Miniatura de modelo: não recebe toque nem foco.
+            .filter((element) => ! element.closest('[inert]'))
             .filter((element) => getComputedStyle(element).display !== 'inline')
             // Rádio e caixa dentro do cartão: quem recebe o toque é o cartão inteiro.
             .map((element) => ({ element, box: (element.closest('.choice') ?? element).getBoundingClientRect() }))
@@ -139,7 +154,7 @@ for (const screen of screens) {
                     await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
 
                     const response = await page.goto(screen.path);
-                    expect(response?.status()).toBe(200);
+                    expect(response?.status()).toBe(screen.status ?? 200);
 
                     // Sessão perdida manda para a entrada com 200: a foto sairia da tela errada.
                     if (screen.account) {

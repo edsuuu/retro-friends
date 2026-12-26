@@ -20,7 +20,7 @@
         <div class="lg:grid lg:grid-cols-12 lg:gap-8">
             <nav aria-label="Nesta página" class="mb-10 lg:sticky lg:top-20 lg:col-span-3 lg:mb-0 lg:self-start">
                 <ul class="flex flex-wrap gap-x-5 lg:flex-col">
-                    @foreach (['cores' => 'Cores', 'letra' => 'Letra', 'espaco' => 'Espaço, raio e sombra', 'movimento' => 'Movimento', 'botoes' => 'Botões', 'campos' => 'Campos', 'papel' => 'Papel e foto', 'avisos' => 'Avisos e selos', 'navegacao' => 'Navegação', 'janela' => 'Janela e lista vazia'] as $id => $label)
+                    @foreach (['cores' => 'Cores', 'letra' => 'Letra', 'espaco' => 'Espaço, raio e sombra', 'movimento' => 'Movimento', 'botoes' => 'Botões', 'campos' => 'Campos', 'papel' => 'Papel e foto', 'avisos' => 'Avisos e selos', 'navegacao' => 'Navegação', 'janela' => 'Janela e lista vazia', 'modelos' => 'Páginas e modelos'] as $id => $label)
                         <li><a href="#{{ $id }}" class="text-link">{{ $label }}</a></li>
                     @endforeach
                 </ul>
@@ -68,7 +68,8 @@
                                         ['warn', 'Atenção', 'card'],
                                         ['danger', 'Erro e exclusão', 'card'],
                                         ['date', 'Só enfeite, nunca texto', null],
-                                        ['album', 'Folha do álbum, só atrás de foto', null],
+                                        ['album', 'Folha do álbum', null],
+                                        ['on-album', 'Texto sobre a folha do álbum', 'album'],
                                     ] as [$token, $use, $back])
                                         <li class="flex items-center gap-3">
                                             <span class="size-11 shrink-0 rounded-control border border-line" style="background-color: var(--{{ $token }})"></span>
@@ -361,6 +362,58 @@
         <x-ui.button>Criar página</x-ui.button>
     </x-slot:action>
 </x-ui.empty>
+                        @endverbatim</x-design.demo>
+                    </div>
+                </x-design.section>
+
+                <x-design.section id="modelos" title="Páginas e modelos">
+                    <x-slot:intro>Peças da página inicial e dos 12 modelos que o cliente publica.</x-slot:intro>
+
+                    <div class="space-y-10">
+                        <x-design.demo title="Miniatura de modelo" note="A página de verdade, reduzida e parada. Fica fora do teclado e do leitor de tela: o link vem embaixo.">@verbatim
+<div class="photo-frame max-w-sm">
+    <x-public.template-thumb
+        class="aspect-[4/5]"
+        :site="App\Models\CoupleSite::example(App\Enums\CoupleSiteType::Friendship, 'mural')"
+    />
+</div>
+                        @endverbatim</x-design.demo>
+
+                        <x-design.demo title="Cartão de plano" note="O selo só aparece no plano marcado como destaque no painel.">@verbatim
+<div class="max-w-sm">
+    <x-ui.price-card
+        badge="Recomendado"
+        :plan="new App\Models\Plan(['name' => 'Plano de exemplo', 'price_cents' => 0, 'photo_limit' => 5])"
+    />
+</div>
+                        @endverbatim</x-design.demo>
+
+                        <x-design.demo title="Número com rótulo" note="Lista no celular, colunas a partir de 640 px. O rótulo escolhe singular ou plural.">@verbatim
+<x-public.stats :items="[[1, 'pessoa|pessoas'], [30, 'dia|dias'], [720, 'hora|horas']]" />
+                        @endverbatim</x-design.demo>
+
+                        <div class="grid gap-10 md:grid-cols-2 md:gap-x-6">
+                            <x-design.demo title="Carta" note="A pauta e a linha do texto têm o mesmo passo.">@verbatim
+<div class="letter">
+    <p>Uma página feita para guardar a história de vocês.</p>
+</div>
+                            @endverbatim</x-design.demo>
+
+                            <x-design.demo title="Bilhete">@verbatim
+<div class="sticky-note" style="--turn: 1.5">
+    <p>Fotos, viagens e cenas pequenas.</p>
+</div>
+                            @endverbatim</x-design.demo>
+                        </div>
+
+                        <x-design.demo title="Botão em cima da foto" note="No editor. Com mouse aparece ao passar por cima; no toque fica sempre visível.">@verbatim
+<div class="photo-tile photo-slot max-w-sm">
+    <img src="/images/placeholders/amizade-pizza.svg" alt="Ilustração de uma pizza na mesa">
+    <button type="button" class="photo-action absolute right-4 bottom-4">
+        <span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>
+        Trocar
+    </button>
+</div>
                         @endverbatim</x-design.demo>
                     </div>
                 </x-design.section>
