@@ -3,6 +3,8 @@
 Site em que a pessoa monta uma página com fotos, datas e textos de um casal, uma amizade, um aniversário ou uma
 retrospectiva, paga uma vez e compartilha o link ou o QR Code.
 
+Página do projeto: https://edsuuu.github.io/retro-friends/
+
 - **Modelos:** 12, três por tipo de página, abertos em `/modelos`.
 - **Editor:** cinco telas (modelo, capa, fotos, momentos e publicar), com a página de verdade ao lado.
 - **Pagamento:** AbacatePay. A página vai ao ar quando o aviso de pagamento chega.
@@ -64,7 +66,7 @@ O Playwright roda no GitHub Actions, em `.github/workflows/screens.yml`: Chromiu
 - controle que o Tab não alcança, foco sem contorno ou coberto, na página inicial e no editor;
 - animação com movimento reduzido ligado.
 
-O workflow roda a cada push na branch `work/redesign`, menos quando só `docs/` mudou. Para acompanhar e baixar as
+O workflow roda a cada push em branch `work/`, menos quando só `docs/` ou a página do projeto mudou. Para acompanhar e baixar as
 fotos:
 
 ```bash
@@ -75,6 +77,8 @@ gh run download <id> --name telas --dir telas
 
 As fotos vêm em `telas/<navegador>/<largura>/<tela>.jpg`, e `telas/relatorio.json` lista o que falhou. Os testes
 ficam em `tests/screens`, e o banco deles vem do `ScreensSeeder`.
+
+A página do projeto fica em `page/` e tem o teste dela, `page.yml`, com as fotos no artefato `page`.
 
 ## Documentação
 

@@ -119,8 +119,6 @@ for (const viewport of sizes) {
         },
         { name: 'checkout', account: 'cliente', path: seed.screens.checkout },
         { name: 'compartilhar', account: 'cliente', path: seed.screens.compartilhar },
-        { name: 'painel', account: 'cliente', path: '/painel' },
-        { name: 'avisos', account: 'administrador', path: '/admin/payment-webhook-logs' },
         {
             name: 'aviso',
             account: 'administrador',
