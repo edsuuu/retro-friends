@@ -275,3 +275,22 @@ for (const { width, height } of [sizes[0], sizes[4]]) {
         });
     });
 }
+
+for (const touch of [true, false]) {
+    test.describe(() => {
+        test.use({ viewport: { width: 375, height: 812 }, hasTouch: touch, ...(touch ? { isMobile: true } : {}) });
+
+        test(`botão em cima da foto ${touch ? 'visível no toque' : 'escondido até o foco, com mouse'}`, async ({ page, browserName }) => {
+            test.skip(browserName !== 'chromium', 'só o chromium imita aparelho sem mouse');
+
+            await page.goto('/design-system');
+            await settle(page);
+
+            const button = page.locator('.photo-slot .photo-action').last();
+
+            await expect(button).toHaveCSS('opacity', touch ? '1' : '0');
+            await button.focus();
+            await expect(button).toHaveCSS('opacity', '1');
+        });
+    });
+}
