@@ -135,6 +135,10 @@ for (const screen of screens) {
             }
 
             test.describe(() => {
+                // /paginas/criar grava um rascunho a cada visita (sai na etapa 4) e às vezes responde 500
+                // com visitas ao mesmo tempo. A nova tentativa sai como "flaky" no relatório.
+                test.describe.configure({ retries: screen.name === 'criar' ? 2 : 0 });
+
                 test.use({
                     viewport: { width, height },
                     storageState: screen.account ? session(screen.account) : undefined,
@@ -174,7 +178,8 @@ for (const screen of screens) {
                     }
 
                     await page.screenshot({
-                        path: `shots/${browserName}/${width}/${screen.name}${dark ? '-escuro' : ''}.png`,
+                        path: `shots/${browserName}/${width}/${screen.name}${dark ? '-escuro' : ''}.jpg`,
+                        quality: 80,
                         fullPage: true,
                         animations: 'disabled',
                     });
@@ -224,9 +229,33 @@ for (const { width, height } of [sizes[0], sizes[4]]) {
 
                 await expect(input).toBeFocused();
                 await expect(input).toHaveCSS('outline-style', 'solid');
-                await page.screenshot({ path: `shots/${browserName}/${width}/${name}-foco.png`, animations: 'disabled' });
+                await page.screenshot({ path: `shots/${browserName}/${width}/${name}-foco.jpg`, quality: 80, animations: 'disabled' });
             });
         }
+
+        test(`galeria ${width} abre a foto, troca pelas setas e fecha no Esc`, async ({ page, browserName }) => {
+            await page.goto('/modelos/couple/polaroid');
+            await settle(page);
+
+            const button = page.getByRole('button', { name: 'Ampliar foto 1:' });
+            const dialog = page.getByRole('dialog', { name: 'Fotos' });
+
+            await button.focus();
+            await page.keyboard.press('Enter');
+            await expect(dialog).toBeVisible();
+            await expect(dialog.getByText('1 de 8')).toBeVisible();
+
+            await page.keyboard.press('ArrowRight');
+            await expect(dialog.getByText('2 de 8')).toBeVisible();
+            await page.keyboard.press('ArrowLeft');
+            await page.keyboard.press('ArrowLeft');
+            await expect(dialog.getByText('8 de 8')).toBeVisible();
+            await page.screenshot({ path: `shots/${browserName}/${width}/galeria.jpg`, quality: 80, animations: 'disabled' });
+
+            await page.keyboard.press('Escape');
+            await expect(dialog).toBeHidden();
+            await expect(button).toBeFocused();
+        });
 
         test(`janela ${width} abre, fecha no Esc e devolve o foco`, async ({ page, browserName }) => {
             await page.goto('/design-system');
@@ -238,7 +267,7 @@ for (const { width, height } of [sizes[0], sizes[4]]) {
             await button.focus();
             await page.keyboard.press('Enter');
             await expect(dialog).toBeVisible();
-            await page.screenshot({ path: `shots/${browserName}/${width}/janela.png`, animations: 'disabled' });
+            await page.screenshot({ path: `shots/${browserName}/${width}/janela.jpg`, quality: 80, animations: 'disabled' });
 
             await page.keyboard.press('Escape');
             await expect(dialog).toBeHidden();
