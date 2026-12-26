@@ -9,6 +9,7 @@ use App\Enums\CoupleSiteType;
 use App\Enums\PaymentGateway;
 use App\Enums\PaymentStatus;
 use App\Enums\TicketStatus;
+use App\Livewire\CoupleSites\CoupleSite as EditorCoupleSite;
 use App\Models\CoupleSite;
 use App\Models\Payment;
 use App\Models\Plan;
@@ -60,8 +61,11 @@ final class ScreensSeeder extends Seeder
         $ticket = Ticket::query()->create(['user_id' => $client->id, 'subject' => 'Dúvida de exemplo', 'status' => TicketStatus::Open]);
         $ticket->messages()->create(['user_id' => $client->id, 'from_admin' => false, 'body' => 'Como eu troco a foto da capa?']);
 
+        foreach (array_keys(EditorCoupleSite::STEPS) as $step) {
+            $screens['editor-'.$step] = route('pages.edit', [$draft, $step]);
+        }
+
         $screens += [
-            'editor' => route('pages.edit', $draft),
             'previa' => route('pages.preview', $pending),
             'compartilhar' => route('pages.share', CoupleSite::query()->where('slug', 'publica-couple')->sole()),
             'checkout' => route('checkout', [$pending, $plan]),

@@ -2,7 +2,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { seed, session, type Account } from './seed';
 
-type Screen = { name: string; path: string; account?: Account; open?: RegExp; darkEverywhere?: boolean; status?: number };
+type Screen = { name: string; path: string; account?: Account; darkEverywhere?: boolean; status?: number };
 
 const templates: Record<string, string[]> = {
     couple: ['classico', 'editorial', 'polaroid'],
@@ -36,8 +36,7 @@ const screens: Screen[] = [
     ),
     { name: 'admin-conteudo', path: '/admin/conteudo-do-site', account: 'administrador' },
     { name: 'painel', path: '/painel', account: 'cliente' },
-    // Abrir esta tela grava um rascunho: fica na conta do administrador para não encher o painel do cliente.
-    { name: 'criar', path: '/paginas/criar', account: 'administrador' },
+    { name: 'criar', path: '/paginas/criar', account: 'cliente' },
     { name: 'pagamentos', path: '/pagamentos', account: 'cliente' },
     { name: 'ajuda', path: '/ajuda', account: 'cliente' },
     { name: 'perfil', path: '/configuracoes/perfil', account: 'cliente' },
@@ -48,8 +47,6 @@ const screens: Screen[] = [
         path,
         account: name.startsWith('publica-') ? undefined : 'cliente',
     })),
-    // No celular o editor abre fechado: esta é a mesma tela com a gaveta aberta.
-    { name: 'editor-aberto', path: seed.screens.editor, account: 'cliente', open: /\bEditar$/ },
 ];
 
 // Nesta etapa os achados só ficam anotados no relatório; viram falha na etapa 5 do plano.
@@ -100,7 +97,7 @@ const smallTargets = (page: Page): Promise<string[]> =>
             .filter((element) => ! element.closest('[inert]'))
             .filter((element) => getComputedStyle(element).display !== 'inline')
             // Rádio e caixa dentro do cartão: quem recebe o toque é o cartão inteiro.
-            .map((element) => ({ element, box: (element.closest('.choice') ?? element).getBoundingClientRect() }))
+            .map((element) => ({ element, box: (element.closest('.choice, .type-card') ?? element).getBoundingClientRect() }))
             .filter(({ box }) => box.width > 0 && (box.width < 43.5 || box.height < 43.5))
             .map(({ element, box }) => {
                 const label = element.getAttribute('aria-label') ?? element.getAttribute('title') ?? element.id;
@@ -135,10 +132,6 @@ for (const screen of screens) {
             }
 
             test.describe(() => {
-                // /paginas/criar grava um rascunho a cada visita (sai na etapa 4) e às vezes responde 500
-                // com visitas ao mesmo tempo. A nova tentativa sai como "flaky" no relatório.
-                test.describe.configure({ retries: screen.name === 'criar' ? 2 : 0 });
-
                 test.use({
                     viewport: { width, height },
                     storageState: screen.account ? session(screen.account) : undefined,
@@ -166,16 +159,6 @@ for (const screen of screens) {
                     }
 
                     await settle(page);
-
-                    if (screen.open) {
-                        const button = page.getByRole('button', { name: screen.open });
-
-                        if (await button.isVisible()) {
-                            // A música fixa no canto cobre o botão (T12), então o clique vai direto no elemento.
-                            await button.dispatchEvent('click');
-                            await expect(button).toBeHidden();
-                        }
-                    }
 
                     await page.screenshot({
                         path: `shots/${browserName}/${width}/${screen.name}${dark ? '-escuro' : ''}.jpg`,
@@ -294,3 +277,61 @@ for (const touch of [true, false]) {
         });
     });
 }
+
+// Conta do administrador: a página criada aqui não aparece no painel fotografado do cliente.
+test.describe(() => {
+    test.use({ viewport: { width: 375, height: 667 }, storageState: session('administrador') });
+
+    test('roteiro 375: cria a página, passa pelas cinco etapas e volta da prévia', async ({ page, browserName }) => {
+        const shot = (name: string) => page.screenshot({ path: `shots/${browserName}/375/roteiro-${name}.jpg`, quality: 80, animations: 'disabled' });
+        const next = page.getByRole('button', { name: 'Continuar', exact: true });
+        const heading = (name: string) => page.getByRole('heading', { level: 1, name, exact: true });
+
+        await page.goto('/paginas/criar');
+        await page.getByText('Amizade', { exact: true }).click();
+        await page.getByLabel('Título da página').fill('Roteiro no celular');
+        await page.getByRole('button', { name: 'Criar rascunho' }).click();
+
+        await expect(page).toHaveURL(/\/modelo$/);
+        await expect(heading('Modelo')).toBeVisible();
+        await next.click();
+
+        await expect(heading('Capa')).toBeVisible();
+        await page.getByLabel('Mensagem').fill('Escrito no celular.');
+        await next.click();
+
+        await expect(heading('Fotos')).toBeVisible();
+        await page.getByRole('button', { name: 'Escolher a foto do lugar 1' }).click();
+        const picker = page.getByRole('dialog', { name: 'Escolher a foto deste lugar' });
+        await expect(picker).toBeVisible();
+        await shot('escolher-foto');
+        await page.keyboard.press('Escape');
+        await expect(picker).toBeHidden();
+        await page.getByRole('button', { name: 'Escolher a foto do lugar 2' }).click();
+        await expect(picker).toBeVisible();
+        await picker.getByRole('button', { name: 'Fechar' }).click();
+        await expect(picker).toBeHidden();
+        await next.click();
+
+        await expect(heading('Momentos')).toBeVisible();
+        await page.getByLabel('Data principal').fill('2016-03-20');
+        await next.click();
+
+        await expect(heading('Publicar')).toBeVisible();
+        await expect(page.locator('.editor-page')).toBeHidden();
+        await page.getByRole('button', { name: 'Ver página' }).click();
+        await expect(page.locator('.editor-page')).toBeVisible();
+        await expect(page.locator('.editor-form')).toBeHidden();
+        await expect(page.locator('.editor-page').getByText('Escrito no celular.').first()).toBeAttached();
+        expect(await sideScroll(page)).toEqual([]);
+        await shot('ver-pagina');
+
+        await page.getByRole('button', { name: 'Voltar a editar' }).click();
+        await expect(heading('Publicar')).toBeVisible();
+        await expect(page.locator('.editor-page')).toBeHidden();
+
+        await page.getByRole('button', { name: 'Voltar', exact: true }).click();
+        await expect(heading('Momentos')).toBeVisible();
+        await expect(page.getByLabel('Data principal')).toHaveValue('2016-03-20');
+    });
+});
