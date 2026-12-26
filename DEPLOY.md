@@ -2,20 +2,21 @@
 
 Documentação da infraestrutura e do fluxo de deploy do Retro Friends em produção.
 
+O repositório é público: o que está entre `<` e `>` é marcador, e o valor de verdade fica só com o dono.
+
 ## Visão geral
 
 | Item | Valor |
 |---|---|
 | URL | https://retro.unkvoid.com |
-| Servidor | VPS Contabo `144.126.133.10` (alias `ssh vps`), Ubuntu, user `ubuntu` |
+| Servidor | VPS com Ubuntu, `<IP_DO_SERVIDOR>`, usuário `<USUARIO>` |
 | Stack | Nginx + PHP 8.4 FPM + MySQL local + Laravel (Livewire/Flux) + pnpm/Vite |
 | HTTPS | Let's Encrypt via certbot (renovação automática) |
-| Vizinho no mesmo servidor | tarkas.unkvoid.com (infra independente: outro server block, outro runner, outro banco) |
 
 ## Estrutura na VPS
 
 ```
-/var/www/projects/retro/
+<PASTA_DO_PROJETO>/
 ├── current -> releases/<timestamp>   # symlink da release ativa (deploy atômico)
 ├── releases/                         # últimas 3 releases (rollback = reapontar o symlink)
 └── shared/
@@ -23,16 +24,14 @@ Documentação da infraestrutura e do fluxo de deploy do Retro Friends em produ�
     └── storage/                      # storage compartilhado entre releases
 ```
 
-`~/projects` na VPS é symlink para `/var/www/projects`.
-
 ## Deploy automático (CI/CD)
 
 Todo **push na `main`** dispara o workflow [`deploy.yml`](.github/workflows/deploy.yml):
 
 1. O job roda no runner self-hosted da VPS (labels `self-hosted, Linux, X64, retro-main`,
-   serviço systemd `actions.runner.edsuuu-retro-friends.retro`, instalado em `~/actions-runner-retro`).
-2. O runner executa `/home/ubuntu/scripts/deploy-retro.sh`, que:
-   - clona a `main` via deploy key read-only (`~/.ssh/id_ed25519_retro`, alias `github-retro` no `~/.ssh/config` da VPS);
+   serviço systemd `actions.runner.edsuuu-retro-friends.retro`, instalado em `<PASTA_DO_RUNNER>`).
+2. O runner executa `<PASTA_DE_SCRIPTS>/deploy-retro.sh`, que:
+   - clona a `main` via deploy key read-only (`<CHAVE_DE_DEPLOY>`);
    - linka `storage` e `.env` do `shared/`;
    - roda `composer install --no-dev`, `pnpm install --frozen-lockfile && pnpm run build`;
    - roda `php8.4 artisan migrate --force` e `artisan optimize`;
@@ -42,13 +41,13 @@ Todo **push na `main`** dispara o workflow [`deploy.yml`](.github/workflows/depl
 Também dá pra disparar manualmente na aba Actions ("Run workflow", evento `workflow_dispatch`).
 
 Os workflows `linter` e `tests` rodam em paralelo nos runners do GitHub — o deploy **não espera por eles**
-(mesmo padrão do tarkas; se quiser deploy só com testes verdes, adicione `needs`/`workflow_run` no `deploy.yml`).
+(se quiser deploy só com testes verdes, adicione `needs`/`workflow_run` no `deploy.yml`).
 
 ## Deploy manual (na VPS)
 
 ```bash
-ssh vps
-bash ~/scripts/deploy-retro.sh
+ssh <USUARIO>@<IP_DO_SERVIDOR>
+bash <PASTA_DE_SCRIPTS>/deploy-retro.sh
 ```
 
 O script também aceita `SOURCE_DIR=/caminho/do/codigo` para deployar código já baixado (usado em CI com checkout, se um dia precisar).
@@ -56,9 +55,9 @@ O script também aceita `SOURCE_DIR=/caminho/do/codigo` para deployar código j�
 ## Rollback
 
 ```bash
-ssh vps
-ls /var/www/projects/retro/releases/                       # escolha a release anterior
-ln -sfn /var/www/projects/retro/releases/<timestamp> /var/www/projects/retro/current
+ssh <USUARIO>@<IP_DO_SERVIDOR>
+ls <PASTA_DO_PROJETO>/releases/                       # escolha a release anterior
+ln -sfn <PASTA_DO_PROJETO>/releases/<timestamp> <PASTA_DO_PROJETO>/current
 sudo systemctl reload php8.4-fpm
 ```
 
@@ -66,8 +65,8 @@ Atenção: migrations não são revertidas automaticamente — se a release nova
 
 ## Banco de dados
 
-- MySQL local na VPS, database `retro_friends`, usuário `retro@localhost`.
-- Senha: `/root/.retro_db_pw` (root-only) e no `shared/.env`.
+- MySQL local na VPS, banco `<BANCO>`, usuário `<USUARIO_DO_BANCO>`.
+- Senha: em `<ARQUIVO_DA_SENHA>`, que só o root lê, e no `shared/.env`.
 
 ## Env e pendências
 
@@ -82,18 +81,18 @@ Pendentes de configuração (vazios de propósito):
 Depois de editar o `shared/.env`, aplique com um novo deploy **ou** direto na release ativa:
 
 ```bash
-ssh vps
-cd /var/www/projects/retro/current && /usr/bin/php8.4 artisan optimize
+ssh <USUARIO>@<IP_DO_SERVIDOR>
+cd <PASTA_DO_PROJETO>/current && /usr/bin/php8.4 artisan optimize
 ```
 
 ## Logs e troubleshooting
 
 ```bash
-ssh vps
-tail -f /var/www/projects/retro/shared/storage/logs/laravel.log   # app
+ssh <USUARIO>@<IP_DO_SERVIDOR>
+tail -f <PASTA_DO_PROJETO>/shared/storage/logs/laravel.log   # app
 sudo tail -f /var/log/nginx/error.log                             # nginx
 journalctl -u actions.runner.edsuuu-retro-friends.retro -f        # runner do Actions
-ls -t ~/actions-runner-retro/_diag/ | head                        # logs detalhados por job
+ls -t <PASTA_DO_RUNNER>/_diag/ | head                        # logs detalhados por job
 ```
 
 - Runner offline? `sudo systemctl restart actions.runner.edsuuu-retro-friends.retro`

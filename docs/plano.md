@@ -37,7 +37,7 @@ o `tests.yml` passa nos PRs com a chave inválida do `.env.testing`.
 
 | # | Onde | Defeito |
 | --- | --- | --- |
-| D1 | `database/seeders/Seeder002AdminUser.php:17` | Senha dos administradores escrita no código de um repositório público, e o seeder a regrava a cada execução. A senha antiga não deve ser usada em nenhum servidor. |
+| D1 | `database/seeders/Seeder002AdminUser.php:17` | O seeder regrava a senha dos administradores a cada execução. Trocar a senha antiga em qualquer servidor onde ele já rodou. |
 | D2 | `app/Livewire/Payments/Checkout.php:132` e `:203` | Cupom é só visual. A tela mostra desconto e total menor, mas `createPayment` manda só o produto do plano: o gateway cobra o preço cheio. |
 | D3 | `app/Livewire/Payments/Checkout.php:213` | Todo envio do checkout põe a página em "pagamento pendente", inclusive uma já publicada: abrir o checkout de uma página ativa e enviar tira a página do ar. |
 | D4 | `app/Livewire/CoupleSites/CoupleSite.php:124-126` | `normalizeTemplate()` grava no site antes da checagem de dono. Quem abre o editor da página de outro leva 404, mas a escrita já aconteceu. |
@@ -415,8 +415,7 @@ Prova:
 
 ## 6. Pendências (não entram, ficam registradas)
 
-1. **Trocar a senha dos administradores em produção** se o seeder já rodou lá: a senha antiga é pública e está
-   no histórico. Limpar o histórico pede `push --force`, proibido aqui: decisão do dono.
+1. **Trocar a senha dos administradores em produção**, se o seeder já rodou lá.
 2. Cupom de verdade: cobrar o desconto no gateway (produto com preço menor ou cupom da AbacatePay) e só então
    devolver o campo ao checkout.
 3. Página sem plano aceita qualquer quantidade de fotos; ao escolher um plano menor, o excedente fica guardado
