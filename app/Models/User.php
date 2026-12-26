@@ -56,6 +56,7 @@ final class User extends Authenticatable implements Auditable, FilamentUser
         return Str::of($this->name)
             ->explode(' ')
             ->take(2)
+            ->reject(fn (string $word): bool => in_array(Str::lower($word), ['da', 'das', 'de', 'do', 'dos', 'e'], true))
             ->implode(' ');
     }
 
