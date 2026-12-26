@@ -28,6 +28,44 @@ test('user cannot edit another users page', function (): void {
         ->assertNotFound();
 });
 
+test('abrir o editor da página de outro não altera a página', function (): void {
+    $site = CoupleSiteModel::factory()->create([
+        'type' => CoupleSiteType::Birthday,
+        'content' => ['template' => 'confete'],
+    ]);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('pages.edit', $site))
+        ->assertNotFound();
+
+    expect($site->fresh()->content)->toBe(['template' => 'confete']);
+});
+
+test('erro ao salvar, enviar ou remover não mostra o detalhe da exceção', function (): void {
+    Storage::fake('local');
+
+    $user = User::factory()->create();
+    $site = CoupleSiteModel::factory()->for($user)->create(['content' => ['template' => 'couple.classico']]);
+    $photo = CoupleSitePhoto::factory()->for($site)->create(['disk' => 'local']);
+
+    $component = Livewire::actingAs($user)->test(CoupleSite::class, ['site' => $site]);
+
+    $fail = fn () => throw new RuntimeException('detalhe interno');
+    CoupleSiteModel::updating($fail);
+    CoupleSitePhoto::creating($fail);
+    CoupleSitePhoto::deleting($fail);
+
+    $component->set('title', 'Outro título')
+        ->call('update')
+        ->assertHasErrors('save')
+        ->set('photos', [UploadedFile::fake()->image('foto.jpg')])
+        ->assertHasErrors('photos')
+        ->call('deletePhoto', $photo->id)
+        ->assertHasErrors('delete');
+
+    expect($component->errors()->all())->each->not->toContain('detalhe interno');
+});
+
 test('create page livewire validates required fields', function (): void {
     $user = User::factory()->create();
     $site = CoupleSiteModel::factory()->for($user)->create(['title' => '']);

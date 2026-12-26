@@ -111,6 +111,8 @@ final class CoupleSite extends Component
      */
     public function mount(CoupleSiteService $siteService, ?CoupleSiteModel $site = null): void
     {
+        throw_if($site instanceof CoupleSiteModel && $site->user_id !== Auth::id(), NotFoundHttpException::class);
+
         $isNewDraft = ! $site instanceof CoupleSiteModel;
         $site ??= $this->startDraft($siteService);
 
@@ -123,7 +125,6 @@ final class CoupleSite extends Component
         if ($site instanceof CoupleSiteModel) {
             $this->content = $site->content ?? [];
             $this->normalizeTemplate($site);
-            throw_if($site->user_id !== Auth::id(), NotFoundHttpException::class);
             $site->load(['photos']);
             $this->site = $site;
 
@@ -562,7 +563,7 @@ final class CoupleSite extends Component
                 'line' => $exception->getLine(),
                 'user_id' => $user->id,
             ]);
-            $this->addError('save', 'Erro ao criar página: '.$exception->getMessage());
+            $this->addError('save', 'Não foi possível criar a página. Tente de novo em alguns instantes.');
         }
     }
 
@@ -630,7 +631,7 @@ final class CoupleSite extends Component
                 'site_id' => $this->site?->id,
                 'user_id' => Auth::id(),
             ]);
-            $this->addError('save', 'Erro ao salvar página: '.$exception->getMessage());
+            $this->addError('save', 'Não foi possível salvar a página. Tente de novo em alguns instantes.');
         }
     }
 
@@ -691,7 +692,7 @@ final class CoupleSite extends Component
                 'site_id' => $this->site->id,
                 'user_id' => Auth::id(),
             ]);
-            $this->addError('photos', 'Erro ao fazer upload: '.$exception->getMessage());
+            $this->addError('photos', 'Não foi possível enviar as fotos. Tente de novo em alguns instantes.');
         }
     }
 
@@ -754,7 +755,7 @@ final class CoupleSite extends Component
                 'site_id' => $this->site->id,
                 'user_id' => Auth::id(),
             ]);
-            $this->addError('delete', 'Erro ao remover foto: '.$exception->getMessage());
+            $this->addError('delete', 'Não foi possível remover a foto. Tente de novo em alguns instantes.');
         }
     }
 
