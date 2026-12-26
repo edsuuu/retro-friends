@@ -79,7 +79,7 @@
                     ])>
                         <img src="{{ $example['image'] }}" alt="{{ $example['title'] }}" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
                         <div class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/65 to-transparent p-8">
-                            <span class="mb-2 font-label-md text-label-md uppercase tracking-wider text-primary-container">{{ $example['tag'] }}</span>
+                            <span class="mb-2 font-label-md text-label-md uppercase tracking-wider text-date">{{ $example['tag'] }}</span>
                             <h3 class="font-headline-sm text-headline-sm text-white">{{ $example['title'] }}</h3>
                         </div>
                     </article>

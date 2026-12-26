@@ -27,7 +27,7 @@
     @endif
 
     <div class="relative z-10 mx-auto max-w-3xl px-margin-mobile text-center text-white">
-        <span class="mb-6 block font-label-md text-label-md uppercase tracking-wider text-primary-container">{{ $site->type->label() }}</span>
+        <span class="mb-6 block font-label-md text-label-md uppercase tracking-wider text-date">{{ $site->type->label() }}</span>
 
         <h1
             @class([
