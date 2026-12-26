@@ -17,7 +17,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Override;
 
 /**
@@ -179,7 +178,7 @@ final class CoupleSite extends Model
      */
     public function typeCopy(string $key, string $fallback = ''): string
     {
-        $value = config('public_site.copy.'.$this->type->value.'.'.$key);
+        $value = SiteContent::value('types.'.$this->type->value.'.'.$key);
 
         return is_string($value) ? $value : $fallback;
     }
@@ -190,7 +189,7 @@ final class CoupleSite extends Model
     public function typePhotos(): array
     {
         /** @var array<int, string> $photos */
-        $photos = config('public_site.copy.'.$this->type->value.'.photos', []);
+        $photos = config('public_site.photos.'.$this->type->value, []);
 
         return $photos;
     }
@@ -203,7 +202,7 @@ final class CoupleSite extends Model
         $stored = ($this->content ?? [])['timeline_items'] ?? null;
 
         /** @var array<int, array<string, string>> $items */
-        $items = is_array($stored) && ! empty($stored) ? $stored : config('public_site.copy.'.$this->type->value.'.timeline', []);
+        $items = is_array($stored) && ! empty($stored) ? $stored : SiteContent::value('types.'.$this->type->value.'.timeline');
 
         foreach ($items as $index => $item) {
             $items[$index] = [
@@ -399,6 +398,11 @@ final class CoupleSite extends Model
         return (int) floor($this->daysSinceMainDate() / 30);
     }
 
+    public function yearsSinceMainDate(): int
+    {
+        return max((int) $this->main_date?->diffInYears(now()), 0);
+    }
+
     public function isPubliclyVisible(): bool
     {
         return $this->status === CoupleSiteStatus::Active
@@ -411,25 +415,58 @@ final class CoupleSite extends Model
      */
     public function coverImageUrl(): string
     {
+        return $this->ownCoverUrl() ?? $this->typePhotos()[0] ?? config()->string('public_site.placeholder_photo');
+    }
+
+    /**
+     * Só a capa que o cliente enviou: a ilustração de apoio é SVG, e cartão de link não mostra SVG.
+     */
+    public function ownCoverUrl(): ?string
+    {
         $backgroundFile = $this->files
             ->filter(fn (File $file): bool => str_contains((string) $file->file_path, 'couple-sites/background'))
             ->sortByDesc('id')
             ->first();
 
-        if ($backgroundFile instanceof File) {
-            return $backgroundFile->url();
+        return $backgroundFile?->url() ?? $this->coverPhoto?->url();
+    }
+
+    /**
+     * Página em memória com os textos e as ilustrações padrão do tipo, para mostrar um modelo.
+     * Nunca é salva.
+     */
+    public static function example(CoupleSiteType $type, string $template): self
+    {
+        $site = new self([
+            'type' => $type,
+            'main_date' => now()->subYears($type === CoupleSiteType::Birthday ? 30 : 5),
+            'content' => ['template' => $type->value.'.'.$template],
+        ]);
+
+        $site->fill(['title' => $site->typeCopy('section_title'), 'people_names' => [$site->typeCopy('people')]]);
+
+        return $site
+            ->setRelation('plan', null)
+            ->setRelation('photos', new Collection)
+            ->setRelation('coverPhoto', null)
+            ->setRelation('files', new Collection);
+    }
+
+    /**
+     * Cor de fundo escolhida pelo cliente pede letra clara ou escura, seja qual for o tema do
+     * aparelho de quem visita. Vazio quando não há cor escolhida.
+     */
+    public function backgroundTheme(): string
+    {
+        $color = $this->backgroundColor();
+
+        if ($color === '') {
+            return '';
         }
 
-        if ($this->coverPhoto instanceof CoupleSitePhoto) {
-            return Storage::disk($this->coverPhoto->disk)->temporaryUrl(
-                $this->coverPhoto->path,
-                now()->addHours(24)
-            );
-        }
+        [$red, $green, $blue] = array_map(hexdec(...), mb_str_split(mb_substr($color, 1), 2));
 
-        $fallbacks = $this->typePhotos();
-
-        return $fallbacks[0] ?? config()->string('public_site.placeholder_photo');
+        return ($red * 299 + $green * 587 + $blue * 114) / 1000 >= 128 ? 'light' : 'dark';
     }
 
     /**
