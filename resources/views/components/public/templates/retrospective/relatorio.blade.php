@@ -2,7 +2,7 @@
 
 <div>
     <section class="page-section">
-        <div class="retro-container">
+        <div class="page-width">
             <div class="flex flex-wrap items-start justify-between gap-4 border-b-4 border-ink pb-6">
                 <x-public.editable-text tag="h1" :site="$site" :editable="$editable" column="title" :value="$site->title" default="O ano em revisão" class="block max-w-4xl font-title text-hero" />
 
@@ -20,7 +20,7 @@
     </section>
 
     <section class="page-section !pt-0">
-        <div class="retro-container grid gap-6 @5xl:grid-cols-12 @5xl:gap-12">
+        <div class="page-width grid gap-6 @5xl:grid-cols-12 @5xl:gap-12">
             <h2 class="font-title text-title @5xl:col-span-4">O resumo</h2>
             <x-public.editable-text tag="p" :site="$site" :editable="$editable" column="message" :value="$site->message" :default="$site->typeCopy('message')" class="block text-subtitle font-normal whitespace-pre-wrap @5xl:col-span-8" />
         </div>

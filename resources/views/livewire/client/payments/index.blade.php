@@ -1,4 +1,4 @@
-<main class="retro-container py-8 md:py-12">
+<main class="page-width py-8 md:py-12">
     <header class="mb-6 md:mb-8">
         <h1 class="font-title text-title">Pagamentos</h1>
         <p class="mt-2 max-w-prose text-ink-2">Suas cobranças, quando cada página foi ao ar e até quando ela fica.</p>

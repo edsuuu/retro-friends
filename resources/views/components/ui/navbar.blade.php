@@ -1,7 +1,7 @@
 @props(['context' => 'public'])
 
 <header class="sticky top-0 z-50 border-b bg-paper">
-    <nav aria-label="Menu principal" class="retro-container flex min-h-16 items-center justify-between gap-2">
+    <nav aria-label="Menu principal" class="page-width flex min-h-16 items-center justify-between gap-2">
         <a href="{{ route('home') }}" class="brand" wire:navigate>Retro Friends</a>
 
         @if ($context === 'checkout')

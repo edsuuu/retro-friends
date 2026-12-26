@@ -1,4 +1,4 @@
-<main class="retro-container py-6 md:py-10">
+<main class="page-width py-6 md:py-10">
     <header class="mb-8">
         <button type="button" x-data x-on:click="history.length > 1 ? history.back() : window.location.assign(@js(route('dashboard')))" class="btn btn-ghost !px-0">
             <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>

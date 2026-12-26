@@ -2,7 +2,7 @@
 @props(['site', 'editable' => false])
 
 <div {{ $attributes->class(['relative overflow-hidden', 'photo-slot' => $editable]) }}>
-    <div role="img" aria-label="{{ $site->title }}" class="retro-parallax absolute inset-0" style="background-image: url('{{ $site->coverImageUrl() }}')"></div>
+    <div role="img" aria-label="{{ $site->title }}" class="parallax absolute inset-0" style="background-image: url('{{ $site->coverImageUrl() }}')"></div>
 
     {{ $slot }}
 

@@ -3,7 +3,7 @@
 <section>
     <x-public.cover :site="$site" :editable="$editable" class="flex min-h-[min(88svh,52rem)] items-end bg-album">
         <div class="cover-scrim relative z-10 w-full pt-32 pb-10 @3xl:pb-16">
-            <div class="retro-container">
+            <div class="page-width">
                 @if ($site->main_date)
                     <p class="date-stamp mb-5 !text-date">{{ $site->main_date->format('d/m/Y') }}</p>
                 @endif

@@ -3,7 +3,7 @@
 <div>
     {{-- Sala escura: este trecho é sempre no tema escuro. --}}
     <section data-theme="dark" class="bg-paper pt-12 text-ink @3xl:pt-20" x-data="lightbox({{ Js::from($site->galleryUrls(8)) }})">
-        <div class="retro-container pb-10 @3xl:pb-14">
+        <div class="page-width pb-10 @3xl:pb-14">
             <x-public.editable-text tag="h1" :site="$site" :editable="$editable" column="title" :value="$site->title" default="Nossa turma" class="block max-w-5xl font-title text-hero" />
             <x-public.editable-text tag="p" :site="$site" :editable="$editable" column="people_names" :value="$site->peopleLabel()" :default="$site->typeCopy('people')" class="mt-4 block text-subtitle font-normal text-date" />
         </div>
@@ -24,7 +24,7 @@
     <x-public.music-widget :site="$site" />
 
     <section class="page-section">
-        <div class="retro-container">
+        <div class="page-width">
             <x-public.editable-text tag="p" :site="$site" :editable="$editable" column="message" :value="$site->message" :default="$site->typeCopy('message')" class="block max-w-5xl font-title text-title font-semibold whitespace-pre-wrap" />
         </div>
     </section>

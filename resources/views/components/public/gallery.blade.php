@@ -4,7 +4,7 @@
     <x-public.section-restore :editable="$editable" section="gallery" label="Galeria" />
 @else
     <section class="page-section" x-data="lightbox({{ Js::from($site->galleryUrls($variant === 'mosaico' ? 4 : 8)) }})">
-        <div class="retro-container">
+        <div class="page-width">
             <div class="mb-6 flex flex-wrap items-end justify-between gap-4 @3xl:mb-10">
                 <div>
                     <x-public.editable-text tag="p" :site="$site" :editable="$editable" field="gallery.eyebrow" :default="$site->typeCopy('gallery_eyebrow', 'Galeria')" class="block font-semibold text-stamp" />

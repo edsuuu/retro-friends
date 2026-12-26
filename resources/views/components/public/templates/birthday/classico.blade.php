@@ -2,7 +2,7 @@
 
 <div>
     <section class="page-section">
-        <div class="retro-container grid items-center gap-10 @5xl:grid-cols-12 @5xl:gap-16">
+        <div class="page-width grid items-center gap-10 @5xl:grid-cols-12 @5xl:gap-16">
             <div class="@5xl:col-span-7">
                 <p class="date-stamp mb-5">{{ $site->main_date ? 'aniversário, '.$site->main_date->translatedFormat('d \d\e F') : 'aniversário' }}</p>
                 <x-public.editable-text tag="h1" :site="$site" :editable="$editable" column="title" :value="$site->title" :default="$site->typeCopy('section_title')" class="block font-title text-hero" />
@@ -18,7 +18,7 @@
     <x-public.music-widget :site="$site" />
 
     <section class="page-section bg-paper-2">
-        <div class="retro-container grid gap-10 @5xl:grid-cols-2 @5xl:items-center @5xl:gap-16">
+        <div class="page-width grid gap-10 @5xl:grid-cols-2 @5xl:items-center @5xl:gap-16">
             <div>
                 <h2 class="font-title text-title">
                     @if ($site->yearsSinceMainDate() > 0)

@@ -1,5 +1,5 @@
 <x-layout title="Design system">
-    <main class="retro-container py-10 md:py-14">
+    <main class="page-width py-10 md:py-14">
         <header class="mb-10 grid gap-8 lg:grid-cols-12 lg:items-end">
             <div class="lg:col-span-7">
                 <h1 class="font-title text-hero">Papel e carimbo</h1>

@@ -1,4 +1,4 @@
-<main class="retro-container py-8 md:py-12">
+<main class="page-width py-8 md:py-12">
     <header class="mb-6 flex flex-col gap-5 md:mb-8 md:flex-row md:items-end md:justify-between">
         <div>
             <h1 class="font-title text-title">Ajuda</h1>

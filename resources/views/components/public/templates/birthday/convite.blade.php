@@ -2,7 +2,7 @@
 
 <div>
     <section class="album-sheet flex items-center py-10 @3xl:min-h-[min(92svh,60rem)] @3xl:py-16">
-        <div class="retro-container">
+        <div class="page-width">
             {{-- Cartão dobrado ao meio: foto de um lado, convite do outro. --}}
             <div class="photo-frame grid !p-0 @5xl:grid-cols-2">
                 <x-public.cover :site="$site" :editable="$editable" class="m-3 min-h-64 rounded-photo @2xl:min-h-96 @3xl:m-4" />

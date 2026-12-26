@@ -1,5 +1,5 @@
 {{-- Moldura das telas de conta: título, menu e conteúdo. No celular o menu é uma faixa. --}}
-<main class="retro-container py-8 md:py-12">
+<main class="page-width py-8 md:py-12">
     <h1 class="mb-6 font-title text-title md:mb-8">{{ __('Sua conta') }}</h1>
 
     <div class="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-10">

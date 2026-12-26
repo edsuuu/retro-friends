@@ -4,7 +4,7 @@
     <x-public.section-restore :editable="$editable" section="counter" label="Contador" />
 @else
     <section @class(['page-section', 'bg-paper-2' => $variant === 'faixa'])>
-        <div class="retro-container">
+        <div class="page-width">
             <div class="mb-6 flex flex-wrap items-end justify-between gap-4 @3xl:mb-10">
                 <div>
                     <x-public.editable-text tag="p" :site="$site" :editable="$editable" field="counter.eyebrow" :default="$site->typeCopy('counter_eyebrow', 'Nossa jornada')" class="block font-semibold text-stamp" />

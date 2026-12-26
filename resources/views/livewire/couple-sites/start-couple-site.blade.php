@@ -1,4 +1,4 @@
-<main class="retro-container py-8 md:py-12">
+<main class="page-width py-8 md:py-12">
     <header class="mb-8 max-w-prose">
         <h1 class="font-title text-title">Nova página</h1>
         <p class="mt-2 text-ink-2">Escolha o tipo e dê um título. O modelo, as fotos e os textos vêm depois, e nada vai para o ar antes de você publicar.</p>

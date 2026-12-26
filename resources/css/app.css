@@ -11,55 +11,9 @@
 
 [x-cloak] { display: none !important; }
 
-/* Apelidos dos tokens antigos: as telas das etapas 3 e 4 ainda usam estes nomes. Tela nova usa os
-   de tokens.css; estes são apagados na etapa 5 do docs/plano.md. */
+/* O Flux (código de dois fatores) e a paginação do Laravel usam estes nomes; aqui eles apontam para
+   os tokens de tokens.css. */
 @theme inline {
-    --font-display-lg: var(--font-title);
-    --font-display-md: var(--font-title);
-    --font-headline-md: var(--font-title);
-    --font-headline-sm: var(--font-title);
-    --font-body-lg: var(--font-sans);
-    --font-body-md: var(--font-sans);
-    --font-label-lg: var(--font-sans);
-    --font-label-md: var(--font-sans);
-    --font-caption: var(--font-sans);
-
-    --text-display-lg: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
-    --text-display-lg--line-height: 1.1;
-    --text-display-lg--letter-spacing: -0.02em;
-    --text-display-lg--font-weight: 800;
-    --text-display-lg-mobile: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
-    --text-display-lg-mobile--line-height: 1.1;
-    --text-display-lg-mobile--letter-spacing: -0.02em;
-    --text-display-lg-mobile--font-weight: 800;
-    --text-display-md: var(--size-title);
-    --text-display-md--line-height: 1.1;
-    --text-display-md--font-weight: 800;
-    --text-headline-md: var(--size-title);
-    --text-headline-md--line-height: 1.15;
-    --text-headline-md--font-weight: 800;
-    --text-headline-sm: var(--size-subtitle);
-    --text-headline-sm--line-height: 1.2;
-    --text-headline-sm--font-weight: 600;
-    --text-body-lg: var(--size-body);
-    --text-body-lg--line-height: 1.5;
-    --text-body-md: 1rem;
-    --text-body-md--line-height: 1.5;
-    --text-label-lg: 1rem;
-    --text-label-lg--font-weight: 600;
-    --text-label-md: 1rem;
-    --text-label-md--line-height: 1.25;
-    --text-label-md--font-weight: 600;
-    --text-caption: var(--size-small);
-    --text-caption--line-height: 1.45;
-
-    --spacing-section-gap: clamp(4rem, 2.667rem + 4.17vw, 6rem);
-    --spacing-margin-desktop: var(--space-7);
-    --spacing-margin-mobile: var(--edge);
-    --spacing-gutter: var(--space-5);
-    --spacing-container-max: 80rem;
-    --spacing-base: var(--space-2);
-
     --radius-lg: var(--round-control);
     --radius-xl: var(--round-card);
     --radius-2xl: var(--round-card);
@@ -68,32 +22,6 @@
     --shadow-md: var(--shadow-2);
     --shadow-lg: var(--shadow-2);
 
-    --color-background: var(--paper);
-    --color-on-background: var(--ink);
-    --color-surface-bright: var(--paper);
-    --color-surface-container-lowest: var(--card);
-    --color-surface-container-low: var(--paper-2);
-    --color-surface-container: var(--paper-2);
-    --color-surface-container-high: var(--paper-2);
-    --color-surface-container-highest: var(--paper-2);
-    --color-on-surface: var(--ink);
-    --color-on-surface-variant: var(--ink-2);
-    --color-outline: var(--line);
-    --color-outline-variant: var(--line);
-    --color-primary: var(--stamp);
-    --color-on-primary: var(--on-stamp);
-    --color-primary-container: color-mix(in srgb, var(--stamp) 16%, var(--card));
-    --color-on-primary-container: var(--ink);
-    --color-primary-fixed: color-mix(in srgb, var(--stamp) 16%, var(--card));
-    --color-on-primary-fixed-variant: var(--ink);
-    --color-secondary: var(--ink-2);
-    --color-tertiary: var(--film);
-    --color-error: var(--danger);
-    --color-on-error: var(--on-stamp);
-    --color-error-container: color-mix(in srgb, var(--danger) 12%, var(--card));
-    --color-on-error-container: var(--danger);
-
-    /* O Flux pinta com zinc e accent. */
     --color-zinc-50: #fffdf8;
     --color-zinc-100: #f6f1e7;
     --color-zinc-200: #ece4d4;
@@ -135,11 +63,12 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
 
-/* \[:where(&)\]:size-4 {
-    @apply size-4;
-} */
-
 @layer base {
+    /* Quem chega pelo Tab não para atrás da barra fixa de baixo. */
+    :root {
+        scroll-padding-bottom: calc(var(--tabbar) + var(--space-4));
+    }
+
     /* Reserva a calha da barra de rolagem na área do cliente: as janelas de lá travam a rolagem, e
        sem isso a página dá um pulo para o lado. Fora dela a calha viraria uma faixa vazia. */
     @media (min-width: 64rem) {
@@ -195,13 +124,12 @@ select:focus[data-flux-control] {
 }
 
 @layer components {
-    .retro-container {
+    .page-width {
         @apply mx-auto w-full max-w-[80rem] px-edge 2xl:max-w-[92rem];
     }
 
     /* Botão. O primário tem o filete interno de um carimbo e afunda ao ser apertado. */
-    .btn,
-    .retro-btn {
+    .btn {
         @apply inline-flex min-h-12 min-w-tap items-center justify-center gap-2 rounded-control border border-transparent px-5 py-2.5 text-center text-base leading-tight font-semibold;
         transition:
             background-color var(--fast) var(--curve),
@@ -218,16 +146,14 @@ select:focus[data-flux-control] {
         @apply w-12 shrink-0 p-0;
     }
 
-    .btn-primary,
-    .retro-btn-primary {
+    .btn-primary {
         @apply bg-stamp text-on-stamp;
         box-shadow:
             inset 0 0 0 3px var(--stamp),
             inset 0 0 0 4px color-mix(in srgb, var(--on-stamp) 45%, transparent);
     }
 
-    .btn-primary:hover,
-    .retro-btn-primary:hover {
+    .btn-primary:hover {
         --stamp-hover: color-mix(in srgb, var(--stamp) 86%, var(--ink));
         background-color: var(--stamp-hover);
         box-shadow:
@@ -235,8 +161,7 @@ select:focus[data-flux-control] {
             inset 0 0 0 4px color-mix(in srgb, var(--on-stamp) 70%, transparent);
     }
 
-    .btn-secondary,
-    .retro-btn-secondary {
+    .btn-secondary {
         @apply border-line bg-card text-ink hover:border-ink hover:bg-paper-2;
     }
 
@@ -271,19 +196,16 @@ select:focus[data-flux-control] {
     }
 
     /* Campo: caixa fechada de 48 px. Letra de 16 px ou mais, para o iPhone não dar zoom no toque. */
-    .field-label,
-    .retro-label {
+    .field-label {
         @apply mb-2 block text-base leading-tight font-medium text-ink;
     }
 
-    .field-control,
-    .retro-input {
+    .field-control {
         @apply block min-h-12 w-full rounded-control border border-line bg-card px-3.5 py-2.5 text-base text-ink placeholder:text-ink-2 placeholder:opacity-100 hover:border-ink;
         transition: border-color var(--fast) var(--curve);
     }
 
-    .field-control:focus,
-    .retro-input:focus {
+    .field-control:focus {
         @apply border-stamp;
         outline-offset: 0;
     }
@@ -293,16 +215,14 @@ select:focus[data-flux-control] {
         @apply min-w-0 appearance-none;
     }
 
-    .field-control[aria-invalid='true'],
-    .retro-input[aria-invalid='true'] {
+    .field-control[aria-invalid='true'] {
         @apply border-danger;
         box-shadow: inset 0 0 0 1px var(--danger);
     }
 
     /* Campo travado. Só via classe: o Livewire marca readonly e disabled em todo campo enquanto o
        envio está no ar, e [readonly] aqui faria o campo piscar "travado" a cada envio. */
-    .field-locked,
-    .retro-locked {
+    .field-locked {
         @apply block min-h-12 w-full cursor-not-allowed rounded-control border border-dashed border-line bg-paper-2 px-3.5 py-2.5 text-base text-ink-2 hover:border-line;
         overflow-wrap: anywhere;
     }
@@ -350,8 +270,7 @@ select:focus[data-flux-control] {
     }
 
     /* Papel */
-    .card,
-    .keepsake-card {
+    .card {
         @apply border bg-card shadow-short;
         border-color: color-mix(in srgb, var(--line) 40%, transparent);
     }
@@ -865,35 +784,17 @@ select:focus[data-flux-control] {
         animation: slide var(--slow) var(--curve) both;
     }
 
-    .retro-section-title {
-        @apply font-title text-title text-ink;
-    }
-
     /* O movimento vem do GSAP ScrollTrigger; background-attachment: fixed quebra
        dentro de contêiner com overflow e no iOS. */
-    .retro-parallax {
+    .parallax {
         background-size: cover;
         background-position: center 50%;
         background-repeat: no-repeat;
     }
 
     /* No editor o rodapé público não faz sentido. */
-    .retro-editing footer {
+    .page-editing footer {
         display: none;
-    }
-
-    .retro-chip {
-        @apply inline-flex items-center gap-2 rounded-full bg-primary-container/20 px-3 py-1 font-caption text-caption text-on-primary-container;
-    }
-
-    .memory-timeline-line::before {
-        content: '';
-        @apply absolute bottom-0 top-0 left-1/2 hidden w-px -translate-x-1/2 bg-primary-container md:block;
-    }
-
-    .subtle-pattern {
-        background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--stamp) 12%, transparent) 1px, transparent 0);
-        background-size: 28px 28px;
     }
 }
 

@@ -4,7 +4,7 @@
     <x-public.section-restore :editable="$editable" section="timeline" label="Linha do tempo" />
 @else
     <section class="page-section bg-paper-2">
-        <div @class(['retro-container', '@5xl:grid @5xl:grid-cols-12 @5xl:gap-12' => $variant === 'lista'])>
+        <div @class(['page-width', '@5xl:grid @5xl:grid-cols-12 @5xl:gap-12' => $variant === 'lista'])>
             <div @class(['mb-8 @3xl:mb-12', '@5xl:col-span-4' => $variant === 'lista'])>
                 <x-public.editable-text tag="p" :site="$site" :editable="$editable" field="timeline.eyebrow" :default="$site->typeCopy('timeline_eyebrow', 'Linha do tempo')" class="block font-semibold text-stamp" />
                 <x-public.editable-text tag="h2" :site="$site" :editable="$editable" field="timeline.title" :default="$site->typeCopy('timeline_title', 'Capítulos')" class="mb-4 block font-title text-title" />

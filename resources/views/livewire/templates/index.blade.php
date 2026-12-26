@@ -1,5 +1,5 @@
 <div>
-    <main class="retro-container py-8 md:py-14">
+    <main class="page-width py-8 md:py-14">
         <h1 class="font-title text-hero">Modelos</h1>
         <p class="mt-4 max-w-prose text-subtitle font-normal text-ink-2">Abra um modelo para ver a página inteira. Textos, datas e imagens são de exemplo e dão lugar aos seus.</p>
 

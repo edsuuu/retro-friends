@@ -1,6 +1,6 @@
 <div>
     <main>
-        <section class="retro-container py-8 md:py-14">
+        <section class="page-width py-8 md:py-14">
             <h1 class="max-w-6xl font-title text-hero">{{ $content['hero']['title'] }}</h1>
 
             <div class="mt-6 grid gap-8 md:mt-10 lg:grid-cols-12 lg:gap-12">
@@ -25,7 +25,7 @@
         </section>
 
         <section id="exemplos" class="album-sheet page-section text-on-album">
-            <div class="retro-container">
+            <div class="page-width">
                 <h2 class="font-title text-title">{{ $content['models']['title'] }}</h2>
                 <p class="mt-3 max-w-prose text-subtitle font-normal">{{ $content['models']['text'] }}</p>
 
@@ -44,7 +44,7 @@
         </section>
 
         <section class="page-section">
-            <div class="retro-container">
+            <div class="page-width">
                 <h2 class="font-title text-title">{{ $content['steps']['title'] }}</h2>
                 <p class="mt-3 max-w-prose text-ink-2 md:text-lg">{{ $content['steps']['text'] }}</p>
 
@@ -61,7 +61,7 @@
         </section>
 
         <section id="planos" class="page-section scroll-mt-16 bg-paper-2">
-            <div class="retro-container">
+            <div class="page-width">
                 <h2 class="font-title text-title">{{ $content['plans']['title'] }}</h2>
                 <p class="mt-3 max-w-prose text-ink-2 md:text-lg">{{ $content['plans']['text'] }}</p>
 
@@ -74,7 +74,7 @@
         </section>
 
         <section id="faq" class="page-section scroll-mt-16">
-            <div class="retro-container grid gap-6 lg:grid-cols-12 lg:gap-12">
+            <div class="page-width grid gap-6 lg:grid-cols-12 lg:gap-12">
                 <h2 class="font-title text-title lg:col-span-4">{{ $content['faq']['title'] }}</h2>
 
                 <div class="border-t lg:col-span-8">
@@ -86,7 +86,7 @@
         </section>
 
         <section class="album-sheet page-section text-on-album">
-            <div class="retro-container flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+            <div class="page-width flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
                 <div>
                     <h2 class="max-w-4xl font-title text-hero">{{ $content['closing']['title'] }}</h2>
                     <p class="mt-5 max-w-prose text-subtitle font-normal">{{ $content['closing']['text'] }}</p>

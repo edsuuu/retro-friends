@@ -1,4 +1,4 @@
-<main class="retro-container py-8 md:py-14">
+<main class="page-width py-8 md:py-14">
     <x-ui.button variant="ghost" href="{{ route('dashboard') }}" class="mb-6 !px-0">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
         Minhas páginas

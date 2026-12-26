@@ -4,7 +4,7 @@
     <section class="bg-album pb-12 text-on-album @3xl:pb-20">
         <div class="confetti" aria-hidden="true"></div>
 
-        <div class="retro-container pt-4 @3xl:pt-8">
+        <div class="page-width pt-4 @3xl:pt-8">
             <p class="text-subtitle">Hoje é dia de festa</p>
             <x-public.editable-text tag="h1" :site="$site" :editable="$editable" column="title" :value="$site->title" default="Parabéns!" class="mt-2 block font-title text-[clamp(2.75rem,1.25rem+7cqi,8rem)] leading-none font-extrabold tracking-tight" />
             <x-public.editable-text tag="p" :site="$site" :editable="$editable" column="people_names" :value="$site->peopleLabel()" :default="$site->typeCopy('people')" class="mt-4 block text-subtitle" />
@@ -16,7 +16,7 @@
     <x-public.music-widget :site="$site" />
 
     <section class="page-section">
-        <div class="retro-container">
+        <div class="page-width">
             <x-public.editable-text tag="p" :site="$site" :editable="$editable" column="message" :value="$site->message" :default="$site->typeCopy('message')" class="block max-w-5xl font-title text-title font-semibold whitespace-pre-wrap" />
         </div>
     </section>

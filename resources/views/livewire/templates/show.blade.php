@@ -3,7 +3,7 @@
 <div>
     <main>
         <div class="border-b bg-card">
-            <div class="retro-container flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between">
+            <div class="page-width flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between">
                 <p><strong class="font-semibold">Exemplo do modelo {{ $name }}.</strong> <span class="text-ink-2">Textos, data e imagens são de demonstração.</span></p>
 
                 <div class="flex flex-wrap gap-3 md:shrink-0 md:flex-nowrap">
@@ -16,7 +16,7 @@
         <x-public.template-preview :site="$site" />
 
         <nav aria-label="Outros modelos" class="border-t bg-card">
-            <div class="retro-container flex flex-col gap-4 py-8 md:flex-row md:items-center md:justify-between">
+            <div class="page-width flex flex-col gap-4 py-8 md:flex-row md:items-center md:justify-between">
                 <p class="font-title text-subtitle">Outros modelos de {{ mb_strtolower($typeLabel) }}</p>
 
                 <div class="flex flex-wrap gap-3">

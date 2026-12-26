@@ -2,7 +2,7 @@
 
 <div>
     <section class="page-section bg-paper-2">
-        <div class="retro-container">
+        <div class="page-width">
             <x-public.editable-text tag="p" :site="$site" :editable="$editable" field="section.title" :default="$site->typeCopy('eyebrow')" class="block font-semibold text-stamp" />
             <x-public.editable-text tag="h1" :site="$site" :editable="$editable" column="title" :value="$site->title" default="Nossa turma" class="block max-w-5xl font-title text-hero" />
 

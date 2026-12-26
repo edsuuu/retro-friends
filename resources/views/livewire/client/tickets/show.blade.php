@@ -1,4 +1,4 @@
-<main class="retro-container py-6 md:py-10">
+<main class="page-width py-6 md:py-10">
     <header class="mb-6 md:mb-8">
         <x-ui.button variant="ghost" href="{{ route('tickets.index') }}" class="!px-0">
             <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
