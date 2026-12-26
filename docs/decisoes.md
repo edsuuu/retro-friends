@@ -129,9 +129,9 @@ Registro das escolhas feitas sem pedir aprovação. Uma por bloco: opções, esc
 - Motivo: o `target-size` do axe só cobra 24 px; a regra do projeto é 44, e o axe não olha tamanho de letra.
 
 ### 24. O que as fotos do "antes" mostram
-Execução 51874869809 do `screens.yml`: 440 fotos, nos três navegadores e seis larguras. Olhadas uma a uma:
+Execuções 51874869809 e 51878712519 do `screens.yml`: 440 fotos cada, nos três navegadores e seis larguras. Olhadas uma a uma:
 landing, cadastro e editor em 320 e 1440, mais entrada, painel, pagamentos e retrospectiva em 320, segurança em
-375 e checkout e painel escuro em 1440. As outras foram só medidas pelo teste, não vistas.
+375, perfil em 320 e 768, e checkout, criar e painel escuro em 1440. As outras foram só medidas pelo teste, não vistas.
 
 | Defeito | Resultado |
 | --- | --- |
@@ -146,7 +146,10 @@ landing, cadastro e editor em 320 e 1440, mais entrada, painel, pagamentos e ret
 Achados que não estavam no plano, para as etapas 2 a 4:
 
 - `publica-retrospective` em 320 passa da largura: 372 px no Chromium e 368 no WebKit. O endereço da música não
-  quebra de linha. No Firefox quebra. É a única tela com rolagem lateral.
+  quebra de linha. No Firefox quebra.
+- `/configuracoes/perfil` em 768 passa da largura nos três navegadores: 851 px no Chromium, 832 nos outros. Só
+  aparece com a lista de sessões preenchida, como em produção; por isso a segunda execução usa sessão no banco.
+- As outras telas não têm rolagem lateral em nenhuma largura.
 - "Nossa música", fixa no canto, cobre o botão "Editar" do editor no celular e o "Sair" da lateral no desktop.
   No tema escuro o texto dela fica em 1,04:1 (reforça o T12).
 - `scrollbar-gutter: stable` (`resources/css/app.css:173`) reserva 15 px à direita: em 320 sobram 305 px e as
