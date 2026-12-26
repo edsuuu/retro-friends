@@ -75,10 +75,15 @@ final class GoogleAuthController extends Controller
             return $this->failure($popup, __('Não foi possível entrar com o Google. Tente novamente.'));
         }
 
-        Auth::login($user, remember: true);
         $request->session()->put('auth_method', 'google');
 
-        $target = redirect()->intended(route('dashboard'))->getTargetUrl();
+        if ($user->hasEnabledTwoFactorAuthentication()) {
+            $request->session()->put(['login.id' => $user->id, 'login.remember' => true]);
+            $target = route('two-factor.login');
+        } else {
+            Auth::login($user, remember: true);
+            $target = redirect()->intended(route('dashboard'))->getTargetUrl();
+        }
 
         if ($popup) {
             return view('auth.google-popup-callback', [
