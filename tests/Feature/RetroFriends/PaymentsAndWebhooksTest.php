@@ -117,6 +117,37 @@ test('checkout can create a card payment preference', function (): void {
     ]);
 });
 
+test('checkout de página publicada não tira a página do ar', function (CoupleSiteStatus $before, CoupleSiteStatus $after): void {
+    config(['services.abacatepay.token' => 'test-token']);
+    Http::fake(['*' => Http::response(['data' => ['id' => 'ext_1', 'url' => 'https://pay.test/1']])]);
+
+    $user = User::factory()->create(['name' => 'Ana Silva']);
+    $site = CoupleSite::factory()->for($user)->create(['status' => $before]);
+
+    Livewire::actingAs($user)
+        ->test(Checkout::class, ['site' => $site, 'plan' => Plan::factory()->create()])
+        ->call('submit')
+        ->assertHasNoErrors();
+
+    expect(Payment::query()->count())->toBe(1)
+        ->and($site->fresh()->status)->toBe($after);
+})->with([
+    'publicada continua no ar' => [CoupleSiteStatus::Active, CoupleSiteStatus::Active],
+    'rascunho espera o pagamento' => [CoupleSiteStatus::Draft, CoupleSiteStatus::PendingPayment],
+]);
+
+test('checkout não oferece cupom que o gateway não cobra', function (): void {
+    $user = User::factory()->create();
+
+    Livewire::actingAs($user)
+        ->test(Checkout::class, ['site' => CoupleSite::factory()->for($user)->create(), 'plan' => Plan::factory()->create()])
+        ->assertDontSee('cupom')
+        ->assertDontSee('Cupom')
+        ->assertDontSeeHtml('wire:model="coupon"')
+        ->set('discountCents', 500)
+        ->assertDontSee('Desconto');
+});
+
 test('webhook logs invalid payload before returning error', function (): void {
     config(['services.abacatepay.webhook_secret' => null]);
 

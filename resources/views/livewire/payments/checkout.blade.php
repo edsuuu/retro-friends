@@ -129,20 +129,6 @@
                         <span class="font-caption text-caption text-secondary">Com parcelamento</span>
                     </label>
                 </div>
-
-                <div class="mt-4 border-t border-outline-variant/20 pt-4">
-                    <label for="coupon" class="retro-label">Cupom de desconto</label>
-                    <div class="flex items-end gap-3">
-                        <div class="retro-field flex-1">
-                            <input id="coupon" type="text" wire:model="coupon" wire:keydown.enter.prevent="applyCoupon" placeholder="Digite o código" class="retro-input uppercase">
-                        </div>
-                        <x-ui.button variant="secondary" type="button" wire:click="applyCoupon" title="Conferir se o cupom é válido">Verificar</x-ui.button>
-                    </div>
-
-                    @if ($couponMessage)
-                        <p @class(['mt-2 font-caption text-caption', 'text-primary' => $discountCents > 0, 'text-error' => $discountCents === 0])>{{ $couponMessage }}</p>
-                    @endif
-                </div>
             </section>
 
             <x-ui.button type="submit" target="submit" class="w-full lg:hidden">Ir para o pagamento</x-ui.button>
@@ -165,19 +151,12 @@
                     <span class="font-body-md text-body-md text-on-surface-variant">Subtotal</span>
                     <span class="font-label-md text-label-md">{{ $plan->formattedPrice() }}</span>
                 </div>
-
-                @if ($discountCents > 0)
-                    <div class="flex justify-between">
-                        <span class="font-body-md text-body-md text-on-surface-variant">Desconto</span>
-                        <span class="font-label-md text-label-md text-primary">- {{ $this->formattedDiscount() }}</span>
-                    </div>
-                @endif
             </div>
 
             <div class="mt-6 border-t-2 border-primary-container/20 pt-6">
                 <div class="flex items-end justify-between">
                     <span class="font-headline-sm text-headline-sm">Total</span>
-                    <span class="font-display-lg text-[26px] text-primary">{{ $this->formattedTotal() }}</span>
+                    <span class="font-display-lg text-[26px] text-primary">{{ $plan->formattedPrice() }}</span>
                 </div>
             </div>
             <x-ui.button type="button" wire:click="submit" class="mt-8 w-full">Ir para o pagamento</x-ui.button>

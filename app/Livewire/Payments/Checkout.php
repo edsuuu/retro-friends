@@ -210,7 +210,9 @@ final class Checkout extends Component
             savePaymentDetails: (bool) $validated['save_payment_details'],
         ));
 
-        $this->site->update(['status' => CoupleSiteStatus::PendingPayment]);
+        if (! $this->site->isPubliclyVisible()) {
+            $this->site->update(['status' => CoupleSiteStatus::PendingPayment]);
+        }
 
         session()->flash('status', 'Conclua o pagamento para publicar sua página automaticamente.');
 
