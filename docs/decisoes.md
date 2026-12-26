@@ -198,3 +198,13 @@ Achados que não estavam no plano, para as etapas 2 a 4:
 ### 32. Janela
 - Escolha: `<dialog>` aberto por `showModal()`. Ainda sem ligação com propriedade do Livewire.
 - Motivo: as janelas que usam Livewire são trocadas na etapa 4, e é lá que essa ligação pode ser testada.
+
+### 33. O que as fotos mostraram
+- Rodada 1: o álbum da entrada escondia a data e uma legenda, sobrava uma faixa vazia à direita e o envio de
+  arquivo dizia 5 MB e 2 MB na mesma caixa. Corrigido e fotografado de novo na rodada 2.
+- Rodada 2: em `/design-system`, `/entrar` e `/cadastro`, nenhum texto menor que 14 px, alvo menor que 44 px,
+  rolagem lateral ou falha de contraste, nas seis larguras e nos três navegadores.
+- O axe acusa contraste baixo na retrospectiva pública no escuro, medindo contra branco. Na foto o fundo é
+  escuro e o texto se lê; a causa da medida errada não foi achada.
+- Ficam para as etapas 3 e 4: alvos de 20 a 43 px no painel, editor, prévia, checkout e chamado, e 38 a 41 px a
+  mais de largura na retrospectiva pública em 320 px.
