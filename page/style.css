@@ -52,6 +52,8 @@
 
 *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+p, li { text-wrap: pretty; }
+
 html { scroll-padding-top: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 body { background: var(--paper); color: var(--ink); font: 400 var(--size-body) / 1.5 var(--sans); }
@@ -83,15 +85,9 @@ main:focus { outline: none; }
 /* Barra e primeira dobra */
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 24px; padding: 6px var(--edge); background: var(--date); }
 
-.bar nav { display: flex; gap: 24px; }
-
-.bar a, .about-links a, footer a, .limits a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.bar a, .about-links a, footer p:first-child a, .limits a { display: inline-flex; align-items: center; min-height: var(--tap); }
 
 .brand { font: 800 1.125rem / 1.2 var(--title); }
-
-@media (max-width: 30rem) {
-    .bar nav a:first-child { display: none; }
-}
 
 .hero { background: var(--date); }
 
@@ -141,19 +137,36 @@ h1 { padding: 8px var(--edge) 0; font-size: 1rem; }
 
 .about p { max-width: 62ch; }
 
-.about-links { display: flex; flex-wrap: wrap; gap: 0 24px; font-weight: 600; }
+.about-links { font-weight: 600; }
 
 @media (min-width: 48rem) {
+    .words { font-size: 13vw; }
+
     .stage img { aspect-ratio: 16 / 9; }
 
     .about { grid-template-columns: 1fr auto; align-items: center; gap: 48px; padding-block: 32px 64px; }
 }
 
 @media (min-width: 64rem) {
+    :root { --size-word: min(6.7vw, 9.5rem); }
+
     /* Duas linhas: casal e amizade, aniversário e retrospectiva. A segunda ocupa a largura toda. */
-    .words { flex-flow: row wrap; column-gap: 0.12em; font-size: min(7.1vw, 9.5rem); }
+    .words { flex-flow: row wrap; column-gap: 0.12em; font-size: var(--size-word); }
 
     .word:nth-child(2) { margin-right: 30%; }
+}
+
+@supports selector(:has(*)) {
+    @media (min-width: 64rem) {
+        /* Os modelos do tipo ficam no vão à direita da primeira linha. */
+        .hero { display: grid; grid-template-columns: minmax(0, 1fr); }
+
+        h1, .model-row { grid-area: 1 / 1; }
+
+        h1 { padding-bottom: 20px; }
+
+        .model-row { z-index: 1; align-self: end; justify-self: end; padding-block: 0; margin-bottom: calc(20px + var(--size-word) * 1.09 + var(--size-word) * 0.25); }
+    }
 }
 
 /* Uma figura por vez. Sem :has as doze aparecem em sequência, com legenda. */
@@ -191,9 +204,9 @@ h1 { padding: 8px var(--edge) 0; font-size: 1rem; }
 
 .intro p { max-width: 62ch; margin-top: 12px; color: var(--ink-2); }
 
-.rail ol { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; padding: 0 var(--edge); list-style: none; }
+.rail ol { display: grid; grid-template-columns: 1fr 1.25fr; gap: 0 12px; padding: 0 var(--edge); list-style: none; }
 
-.rail a { position: relative; display: flex; align-items: center; min-height: 48px; font-weight: 600; text-decoration: none; }
+.rail a { position: relative; display: flex; align-items: center; min-height: 48px; font-size: var(--size-small); font-weight: 600; text-decoration: none; }
 
 .rail a:hover { text-decoration: underline; }
 
@@ -219,7 +232,7 @@ h3 { font-size: min(13.5vw, 9.5rem); line-height: 0.92; letter-spacing: -0.03em;
 
 .shot img { border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-radius: var(--round-control); }
 
-.shot picture img { aspect-ratio: 390 / 640; object-fit: cover; object-position: top; }
+.shot picture img { aspect-ratio: 390 / 760; object-fit: cover; object-position: top; }
 
 .shots { display: grid; gap: 20px; align-content: start; }
 
@@ -230,6 +243,8 @@ h3 { font-size: min(13.5vw, 9.5rem); line-height: 0.92; letter-spacing: -0.03em;
 @media (min-width: 48rem) {
     .rail ol { grid-template-columns: repeat(4, 1fr); }
 
+    .rail a { font-size: inherit; }
+
     .shot picture img { aspect-ratio: auto; }
 
     .wide-only { display: block; }
@@ -238,9 +253,12 @@ h3 { font-size: min(13.5vw, 9.5rem); line-height: 0.92; letter-spacing: -0.03em;
 }
 
 @media (min-width: 64rem) {
+    /* A faixa dos estados fica presa no topo: o foco para abaixo dela. */
+    html { scroll-padding-top: 96px; }
+
     .rail { position: sticky; z-index: 2; top: 0; background: var(--paper); }
 
-    .scene { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 48px; padding: 72px 0 72px var(--edge); scroll-margin-top: 48px; }
+    .scene { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 48px; padding: 72px 0 72px var(--edge); scroll-margin-top: -32px; }
 
     .scene .side { display: block; position: sticky; top: 112px; align-self: start; }
 
@@ -297,6 +315,8 @@ th:last-child, td:last-child { padding-right: 0; text-align: right; white-space:
 
 .until fieldset { border: 0; }
 
+.until .chip { margin: 0 4px 4px 0; }
+
 .until legend { margin-bottom: 10px; font-weight: 600; }
 
 .date-stamp { display: inline-block; margin-top: 28px; padding: 14px 20px 16px; border: 4px solid var(--stamp); border-radius: var(--round-photo); color: var(--stamp); font-family: var(--mono); font-weight: 500; transform: rotate(var(--tilt)); }
@@ -344,7 +364,7 @@ th:last-child, td:last-child { padding-right: 0; text-align: right; white-space:
 .figures { margin-block: 28px 32px; font: 500 var(--size-small) / 1.6 var(--mono); }
 
 /* Linhas de mesma altura: cada foto cresce na proporção dela. */
-.mosaic { --row: 11rem; display: flex; flex-wrap: wrap; gap: 8px; padding: 0 8px; list-style: none; }
+.mosaic { --row: 12.5rem; display: flex; flex-wrap: wrap; gap: 8px; padding: 0 8px; list-style: none; }
 
 .mosaic li { flex: var(--r) 1 calc(var(--r) * var(--row)); min-width: 0; }
 

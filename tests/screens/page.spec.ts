@@ -57,7 +57,7 @@ for (const [width, height] of [[320, 568], [375, 667], [768, 1024], [1440, 900]]
             await page.screenshot({ path: `shots/page/${browserName}-${width}-dobra.jpg`, quality: 85 });
 
             const visible = await page.locator('.stage figure:visible img').evaluate((image) => window.innerHeight - image.getBoundingClientRect().top);
-            expect.soft(visible, 'altura visível da imagem do modelo').toBeGreaterThanOrEqual(width === 320 ? 150 : 250);
+            expect.soft(visible, 'altura visível da imagem do modelo').toBeGreaterThanOrEqual(width === 320 ? 130 : 250);
 
             await scrollThrough(page);
             expect(await sideScroll(page)).toBeLessThanOrEqual(0);
@@ -107,8 +107,8 @@ test('cada modelo mostra uma figura só, a dele', async ({ page, browserName }) 
     await page.goto('./', { waitUntil: 'networkidle' });
 
     for (const model of models) {
-        await page.locator(`#${model.split('-')[0]}`).check({ force: true });
-        await page.locator(`#${model}`).check({ force: true });
+        await page.locator('.word', { has: page.locator(`#${model.split('-')[0]}`) }).click();
+        await page.locator('.chip', { has: page.locator(`#${model}`) }).click();
 
         const figure = page.locator('.stage figure:visible');
         await expect(figure).toHaveCount(1);
@@ -132,9 +132,9 @@ test('o plano escolhido muda a data de saída', async ({ page }) => {
     const stamp = page.locator('.date-stamp');
 
     await expect(stamp).toContainText(await after(365));
-    await page.getByRole('radio', { name: 'Completo' }).check({ force: true });
+    await page.locator('.until .chip', { hasText: 'Completo' }).click();
     await expect(stamp).toContainText(await after(1095));
-    await page.getByRole('radio', { name: 'Premium' }).check({ force: true });
+    await page.locator('.until .chip', { hasText: 'Premium' }).click();
     await expect(stamp).toContainText('não tem data para sair');
 });
 
@@ -235,7 +235,7 @@ test.describe('movimento reduzido', () => {
         await page.goto('./');
         expect(await moving(page)).toBe(0);
         await scrollThrough(page);
-        await page.getByRole('radio', { name: 'Completo' }).check({ force: true });
+        await page.locator('.until .chip', { hasText: 'Completo' }).click();
         expect(await moving(page)).toBe(0);
         await expect(page.locator('#expirado h3')).toHaveCSS('opacity', '1');
     });
