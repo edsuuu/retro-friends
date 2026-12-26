@@ -12,11 +12,14 @@ use App\Models\Plan;
 use App\Models\User;
 use App\Services\CoupleSites\CoupleSiteService;
 use App\Services\Payments\DTO\CreatePaymentData;
+use App\Services\Payments\Exceptions\PlanSaleException;
 use App\Services\Payments\PaymentService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -36,6 +39,12 @@ final class Checkout extends Component
     public CoupleSite $site;
 
     public Plan $plan;
+
+    #[Locked]
+    public int $shownPriceCents = 0;
+
+    #[Locked]
+    public ?int $previousPriceCents = null;
 
     public string $buyer_name = '';
 
@@ -69,6 +78,7 @@ final class Checkout extends Component
         $this->site = $site;
 
         $this->plan = $plan;
+        $this->shownPriceCents = $plan->price_cents;
         $this->buyer_name = (string) $user->name;
         $this->buyer_email = (string) $user->email;
         $this->site_slug = $site->slug;
@@ -164,6 +174,8 @@ final class Checkout extends Component
     /**
      * Só entra na validação o que a tela deixou editar. E-mail vem sempre da conta; o nome,
      * da conta já atualizada quando o usuário precisou completá-lo aqui.
+     *
+     * Preço que mudou com a tela aberta não é cobrado: a tela passa a mostrar o novo, e o próximo envio confirma.
      */
     public function submit(PaymentService $paymentService, CoupleSiteService $siteService): mixed
     {
@@ -200,15 +212,36 @@ final class Checkout extends Component
             $siteService->updateSlug($this->site, $this->site_slug);
         }
 
-        $this->createdPayment = $paymentService->createPayment(new CreatePaymentData(
-            buyer: $user,
-            site: $this->site,
-            plan: $this->plan,
-            buyerName: (string) $user->name,
-            buyerEmail: (string) $user->email,
-            paymentMethod: (string) $validated['payment_method'],
-            savePaymentDetails: (bool) $validated['save_payment_details'],
-        ));
+        try {
+            $this->createdPayment = $paymentService->createPayment(new CreatePaymentData(
+                buyer: $user,
+                site: $this->site,
+                plan: $this->plan,
+                shownPriceCents: $this->shownPriceCents,
+                buyerName: (string) $user->name,
+                buyerEmail: (string) $user->email,
+                paymentMethod: (string) $validated['payment_method'],
+                savePaymentDetails: (bool) $validated['save_payment_details'],
+            ));
+        } catch (PlanSaleException $planSaleException) {
+            Log::channel('payments')->warning('[WARN] venda recusada pelo estado do plano', [
+                'exception' => $planSaleException,
+                'message' => $planSaleException->getMessage(),
+                'file' => $planSaleException->getFile(),
+                'line' => $planSaleException->getLine(),
+                'plan_id' => $this->plan->id,
+                'site_id' => $this->site->id,
+            ]);
+
+            if (! $this->plan->isOffSale()) {
+                $this->previousPriceCents = $this->shownPriceCents;
+                $this->shownPriceCents = $this->plan->price_cents;
+            }
+
+            return null;
+        }
+
+        $this->previousPriceCents = null;
 
         if (! $this->site->isPubliclyVisible()) {
             $this->site->update(['status' => CoupleSiteStatus::PendingPayment]);
@@ -232,6 +265,10 @@ final class Checkout extends Component
     {
         return view('livewire.payments.checkout', [
             'publicUrl' => CoupleSite::publicUrlFor($this->site->user_id, Str::slug($this->site_slug) ?: '...'),
+            'offSale' => $this->plan->isOffSale(),
+            'canChangePlan' => ! $this->site->isPubliclyVisible(),
+            'price' => $this->formatCents($this->shownPriceCents),
+            'previousPrice' => is_null($this->previousPriceCents) ? null : $this->formatCents($this->previousPriceCents),
         ]);
     }
 }

@@ -14,6 +14,7 @@ final readonly class CreatePaymentData
         public User $buyer,
         public CoupleSite $site,
         public Plan $plan,
+        public int $shownPriceCents,
         public string $buyerName,
         public string $buyerEmail,
         public string $paymentMethod = 'pix',

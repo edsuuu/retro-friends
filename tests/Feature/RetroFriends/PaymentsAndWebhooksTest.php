@@ -14,8 +14,14 @@ use App\Models\Plan;
 use App\Models\User;
 use App\Services\CoupleSites\CoupleSiteService;
 use App\Services\CoupleSites\DTO\CreateCoupleSiteData;
+use App\Services\Payments\DTO\CreatePaymentData;
+use App\Services\Payments\Exceptions\PlanSaleException;
+use App\Services\Payments\PaymentService;
+use Database\Seeders\Seeder003PlansAndThemes;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
 /**
@@ -140,6 +146,111 @@ test('checkout de página publicada não tira a página do ar', function (Couple
 })->with([
     'publicada continua no ar' => [CoupleSiteStatus::Active, CoupleSiteStatus::Active],
     'rascunho espera o pagamento' => [CoupleSiteStatus::Draft, CoupleSiteStatus::PendingPayment],
+]);
+
+/**
+ * O pedido ao gateway devolve um checkout válido: sem a conferência, a cobrança sairia.
+ */
+function openCheckout(Plan $plan): Testable
+{
+    config(['services.abacatepay.token' => 'test-token']);
+    Http::fake(['*' => Http::response(['data' => ['id' => 'ext_1', 'url' => 'https://pay.test/1']])]);
+
+    $user = User::factory()->create(['name' => 'Ana Silva']);
+    $site = CoupleSite::factory()->for($user)->create(['status' => CoupleSiteStatus::Draft]);
+
+    return Livewire::actingAs($user)->test(Checkout::class, ['site' => $site, 'plan' => $plan]);
+}
+
+test('plano fora de venda avisa no checkout e não gera cobrança', function (array $state): void {
+    $checkout = openCheckout(Plan::factory()->create($state))
+        ->assertSee('está fora de venda no momento')
+        ->assertDontSee('Ir para o pagamento')
+        ->call('submit')
+        ->assertNoRedirect()
+        ->assertSee('está fora de venda no momento');
+
+    Http::assertNothingSent();
+
+    expect(Payment::query()->count())->toBe(0)
+        ->and($checkout->instance()->site->fresh()->status)->toBe(CoupleSiteStatus::Draft);
+})->with([
+    'preço recusado' => [['sync_status' => Plan::SYNC_STATUS_FAILED]],
+    'preço em sincronização' => [['sync_status' => Plan::SYNC_STATUS_SYNCING]],
+    'sem produto no gateway' => [['sync_status' => Plan::SYNC_STATUS_PENDING, 'external_product_id' => null]],
+]);
+
+test('os planos do seeder, pendentes e com produto, continuam à venda', function (): void {
+    $this->seed(Seeder003PlansAndThemes::class);
+
+    expect(Plan::query()->pluck('sync_status')->unique()->all())->toBe([Plan::SYNC_STATUS_PENDING]);
+
+    openCheckout(Plan::query()->where('name', 'Completo')->sole())
+        ->assertDontSee('fora de venda')
+        ->call('submit')
+        ->assertRedirect('https://pay.test/1');
+
+    expect(Payment::query()->count())->toBe(1);
+});
+
+test('plano que sai de venda com o checkout aberto não cobra, e volta a cobrar quando o preço é aceito', function (): void {
+    $plan = Plan::factory()->create(['price_cents' => 2490]);
+    $checkout = openCheckout($plan)->assertDontSee('fora de venda');
+
+    $plan->update(['price_cents' => 3490, 'sync_status' => Plan::SYNC_STATUS_FAILED]);
+    $checkout->call('submit')->assertNoRedirect()->assertSee('está fora de venda no momento');
+
+    $plan->update(['sync_status' => Plan::SYNC_STATUS_SYNCED]);
+    $checkout->call('submit')->assertNoRedirect()->assertSee('mudou de R$ 24,90 para R$ 34,90');
+
+    Http::assertNothingSent();
+
+    $checkout->call('submit')->assertRedirect('https://pay.test/1');
+});
+
+test('preço que mudou com o checkout aberto só é cobrado depois de confirmado', function (): void {
+    $plan = Plan::factory()->create(['price_cents' => 2490]);
+    $checkout = openCheckout($plan)->assertSee('R$ 24,90')->assertDontSee('mudou de');
+
+    $plan->update(['price_cents' => 3490, 'external_product_id' => 'prod_novo']);
+
+    // Mexer na tela não troca o valor em silêncio.
+    $checkout->set('payment_method', 'credit_card')->assertSee('R$ 24,90')->assertDontSee('R$ 34,90');
+
+    $checkout->call('submit')
+        ->assertNoRedirect()
+        ->assertSee('mudou de R$ 24,90 para R$ 34,90')
+        ->assertSee('Confirmar e pagar R$ 34,90');
+
+    Http::assertNothingSent();
+    expect(Payment::query()->count())->toBe(0);
+
+    $checkout->call('submit')->assertRedirect('https://pay.test/1');
+
+    Http::assertSent(fn (Request $request): bool => $request['items'][0]['id'] === 'prod_novo');
+    expect(Payment::query()->count())->toBe(1);
+});
+
+test('o serviço recusa a cobrança mesmo com o plano carregado antes da mudança', function (array $change, string $message): void {
+    Http::fake();
+
+    $plan = Plan::factory()->create(['price_cents' => 2490]);
+    $site = CoupleSite::factory()->create();
+    Plan::query()->whereKey($plan->id)->update($change);
+
+    expect(fn () => resolve(PaymentService::class)->createPayment(new CreatePaymentData(
+        buyer: $site->user,
+        site: $site,
+        plan: $plan,
+        shownPriceCents: 2490,
+        buyerName: 'Ana Silva',
+        buyerEmail: 'ana@example.com',
+    )))->toThrow(PlanSaleException::class, $message);
+
+    Http::assertNothingSent();
+})->with([
+    'fora de venda' => [['sync_status' => Plan::SYNC_STATUS_FAILED], 'fora de venda'],
+    'preço diferente' => [['price_cents' => 3490], 'preço'],
 ]);
 
 test('checkout não oferece cupom que o gateway não cobra', function (): void {

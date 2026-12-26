@@ -131,10 +131,33 @@
 
                 <p class="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 border-t pt-5">
                     <span class="font-semibold">Total</span>
-                    <span class="font-title text-title whitespace-nowrap">{{ $plan->formattedPrice() }}</span>
+                    <span class="font-title text-title whitespace-nowrap">{{ $price }}</span>
                 </p>
 
-                <x-ui.button type="submit" form="checkout-form" target="submit" class="mt-5 w-full">Ir para o pagamento</x-ui.button>
+                @if ($offSale)
+                    <x-ui.notice tone="danger" class="mt-5">
+                        O plano {{ $plan->name }} está fora de venda no momento.
+                        {{ $canChangePlan ? 'Tente de novo mais tarde ou escolha outro plano.' : 'Tente de novo mais tarde.' }}
+
+                        @if ($canChangePlan)
+                            <x-ui.button variant="secondary" href="{{ route('pages.edit', [$site, 'publicar']) }}" class="mt-3 flex">Escolher outro plano</x-ui.button>
+                        @endif
+                    </x-ui.notice>
+                @elseif ($previousPrice)
+                    <x-ui.notice tone="danger" class="mt-5">
+                        O preço deste plano mudou de {{ $previousPrice }} para {{ $price }}. Nada foi cobrado. Confirme para continuar.
+                    </x-ui.notice>
+                @endif
+
+                <x-ui.button type="submit" form="checkout-form" target="submit" class="mt-5 w-full">
+                    @if ($offSale)
+                        Tentar de novo
+                    @elseif ($previousPrice)
+                        Confirmar e pagar {{ $price }}
+                    @else
+                        Ir para o pagamento
+                    @endif
+                </x-ui.button>
             </x-ui.card>
         </aside>
     </div>
