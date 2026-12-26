@@ -17,7 +17,8 @@ final class AbacatePayProductService
      * Sincroniza um plano com a AbacatePay.
      *
      * A API não tem endpoint de UPDATE, então quando o plano já tem um
-     * product_id, deletamos o antigo e criamos um novo.
+     * product_id, deletamos o antigo e criamos um novo. O produto novo só vale
+     * se o preço do plano ainda for o que foi enviado.
      *
      * @throws Throwable
      */
@@ -27,6 +28,10 @@ final class AbacatePayProductService
             $previousId = $plan->external_product_id;
 
             $newId = $this->createOnGateway($plan);
+
+            if ($plan->fresh()?->price_cents !== $plan->price_cents) {
+                throw AbacatePayException::outdatedPrice();
+            }
 
             $plan->forceFill([
                 'external_product_id' => $newId,

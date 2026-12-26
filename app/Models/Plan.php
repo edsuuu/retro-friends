@@ -51,6 +51,8 @@ final class Plan extends Model
 
     public const string SYNC_STATUS_PENDING = 'pending';
 
+    public const string SYNC_STATUS_SYNCING = 'syncing';
+
     public const string SYNC_STATUS_SYNCED = 'synced';
 
     public const string SYNC_STATUS_FAILED = 'failed';
@@ -95,6 +97,16 @@ final class Plan extends Model
     {
         return $this->sync_status === self::SYNC_STATUS_SYNCED
             && ! is_null($this->external_product_id);
+    }
+
+    /**
+     * Pendente com produto continua à venda: é como o seeder grava os planos. Falhou e Sincronizando são os
+     * estados em que o preço da tela pode não ser o do produto que o gateway cobra.
+     */
+    public function isOffSale(): bool
+    {
+        return in_array($this->sync_status, [self::SYNC_STATUS_SYNCING, self::SYNC_STATUS_FAILED], true)
+            || is_null($this->external_product_id);
     }
 
     /**
