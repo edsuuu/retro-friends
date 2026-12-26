@@ -13,6 +13,8 @@ Route::view('{userId}/memorias/{slug}', 'pages.public-site')
 
 Route::view('/conta-bloqueada', 'pages.account-blocked')->name('account.blocked');
 
+Route::view('design-system', 'design-system')->middleware('can:viewDesignSystem')->name('design-system');
+
 Route::get('/oauth2/google', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
 Route::get('/oauth2/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 
