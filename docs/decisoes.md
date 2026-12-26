@@ -83,3 +83,42 @@ Registro das escolhas feitas sem pedir aprovação. Uma por bloco: opções, esc
 - Escolha: Bricolage Grotesque (título), Instrument Sans (texto, já no build), DM Mono (datas e números),
   baixadas no build pelo mesmo `bunny()` de hoje. Material Symbols fica nesta entrega.
 - Motivo: nenhuma dependência nova; a troca dos ícones por SVG toca todas as telas e vai para as pendências.
+
+## Etapa 1
+
+### 15. Como as contas de teste entram no Playwright
+- Opções: senha fixa no código; senha sorteada pelo seeder.
+- Escolha: sorteada, gravada com os endereços das telas em `storage/app/private/screens.json`, fora do git.
+- Motivo: repositório público sem senha nenhuma, nem de teste. Os endereços do cliente são cifrados com a
+  `APP_KEY`, então já precisavam vir do Laravel de qualquer jeito.
+
+### 16. Ambiente do trabalho `screens`
+- Opções: `.env.example` com `APP_ENV=local`; `APP_ENV=testing` com o `.env.testing`.
+- Escolha: `testing`, com sqlite em arquivo e sessão e cache em arquivo.
+- Motivo: fora de `testing` o login consulta o DNS do domínio do e-mail, e `example.com` não recebe e-mail. A
+  barra de depuração, ligada no `.env.example`, também sairia nas fotos.
+
+### 17. Quem abre `/paginas/criar`
+- Escolha: a conta de administrador de teste.
+- Motivo: abrir a tela grava um rascunho (T7). Na conta do cliente, cada foto encheria o painel das seguintes.
+
+### 18. O que já reprova no Playwright
+- Escolha: resposta diferente de 200 e sessão perdida reprovam desde já; rolagem lateral, console, contraste e
+  alvo de toque só anotam em `shots/relatorio.json` até a etapa 5.
+- Motivo: sem as duas primeiras, a foto poderia ser da tela errada e passar.
+
+### 19. Total do checkout
+- Escolha: a tela mostra o preço do plano, não o cálculo com desconto. Complementa a decisão 8.
+- Motivo: é o valor que o gateway cobra. O cálculo continua na classe, sem uso na tela.
+
+### 20. Administrador criado sem `ADMIN_SEED_PASSWORD`
+- Escolha: senha aleatória, que não é mostrada; o acesso sai por "Esqueceu sua senha?".
+- Motivo: mostrar no terminal deixaria a senha em log de deploy.
+
+### 21. Mensagens de erro do editor
+- Escolha: texto fixo, "Não foi possível ... Tente de novo em alguns instantes.".
+- Motivo: a exceção já vai para o log; na tela ela podia mostrar caminho de disco ou consulta ao banco.
+
+### 22. Estilo no trabalho `check`
+- Escolha: `git diff --exit-code` depois do `composer check`.
+- Motivo: o `composer lint` corrige o arquivo em vez de reprovar; sem isso, erro de estilo passaria calado.
