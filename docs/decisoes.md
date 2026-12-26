@@ -530,6 +530,10 @@ Sem foto: criar a senha nova pelo link do e-mail, páginas 419 e 500, e os e-mai
 - Vale para a edição de nome também: o estado Falhou não diz qual dos dois foi recusado.
 - `PaymentService` relê o plano antes de cobrar e compara o preço com o que a tela mostrou. Se mudou, a tela mostra os
   dois valores e só o envio seguinte cobra.
-- Se o preço mudar de novo durante a sincronização, o produto criado não é usado e o plano fica como Falhou.
+- Se o nome ou o preço mudar de novo durante a sincronização, o produto criado não é usado e o plano fica como Falhou,
+  a não ser que a mudança mais nova já tenha sido aceita: aí continua Sincronizado.
+- Dois administradores podem editar quase juntos. Por isso o estado é gravado por `UPDATE` no banco, com a condição na
+  própria gravação, e não pelo que o plano carregado lembra: preço novo sempre grava Sincronizando, e Sincronizado só
+  entra se o nome e o preço ainda forem os enviados.
 - O plano fora de venda continua na página inicial e no editor. O aviso aparece no checkout, e "Fora de venda" aparece
   embaixo do nome do plano no painel.
