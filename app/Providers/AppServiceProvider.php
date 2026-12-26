@@ -14,6 +14,8 @@ use App\Services\Payments\Gateways\AbacatePay\AbacatePayClient;
 use App\Services\Payments\Gateways\AbacatePay\AbacatePayWebhookHandler;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\Response;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -52,6 +54,14 @@ final class AppServiceProvider extends ServiceProvider
                 'max:'.config()->integer('uploads.max_kilobytes'),
             ],
         ]);
+
+        // É o único e-mail que o Laravel manda com o visual dele; os outros já usam o layout do site.
+        ResetPassword::toMailUsing(fn (User $user, string $token): MailMessage => (new MailMessage)
+            ->subject(__('Crie uma senha nova'))
+            ->view('emails.reset-password', [
+                'resetUrl' => route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()]),
+                'minutes' => config()->integer('auth.passwords.users.expire'),
+            ]));
 
         Route::model('site', CoupleSite::class);
         Route::model('plano', Plan::class);

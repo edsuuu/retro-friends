@@ -11,6 +11,7 @@ use App\Models\UserIpLog;
 use App\Notifications\AccountCreated;
 use App\Notifications\NewLoginDetected;
 use App\Notifications\PurchaseCompleted;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Notification;
 
 test('account created e-mail renders with the dashboard link', function (): void {
@@ -63,6 +64,17 @@ test('purchase e-mail carries the ready public link', function (): void {
         ->toContain(url('/p/ana-e-joao'))
         ->toContain('Premium')
         ->toContain('R$ 49,90');
+});
+
+test('o e-mail de senha nova usa o layout do site e leva o link com o e-mail da conta', function (): void {
+    $user = User::factory()->create(['email' => 'ana@example.com']);
+    $mail = new ResetPassword('codigo-do-link')->toMail($user);
+
+    expect($mail->subject)->toBe('Crie uma senha nova')
+        ->and((string) $mail->render())
+        ->toContain(e(route('password.reset', ['token' => 'codigo-do-link', 'email' => 'ana@example.com'])))
+        ->toContain('60 minutos')
+        ->toContain('#b3361a');
 });
 
 test('registering a user sends the account created e-mail', function (): void {
