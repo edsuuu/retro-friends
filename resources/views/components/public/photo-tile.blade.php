@@ -3,7 +3,7 @@
 
 <div {{ $attributes->class(['photo-tile', 'photo-slot' => $editable]) }}>
     @if ($photo['url'] === '')
-        <button type="button" class="photo-empty" x-on:click="$dispatch('abrir-secao', { secao: 'galeria' })" wire:click="pickPhoto('gallery', {{ $photo['slot'] }})">
+        <button type="button" class="photo-empty" wire:click="pickPhoto('gallery', {{ $photo['slot'] }})">
             <span class="material-symbols-outlined !text-3xl" aria-hidden="true">add</span>
             Adicionar foto
         </button>
@@ -11,7 +11,7 @@
         <img src="{{ $photo['url'] }}" alt="{{ $photo['caption'] }}" style="object-position: {{ $site->sectionPhotoPosition('gallery', $photo['slot']) }}">
 
         <div class="absolute inset-x-4 bottom-4 flex flex-wrap justify-end gap-2">
-            <button type="button" class="photo-action" x-on:click="$dispatch('abrir-secao', { secao: 'galeria' })" wire:click="pickPhoto('gallery', {{ $photo['slot'] }})">
+            <button type="button" class="photo-action" wire:click="pickPhoto('gallery', {{ $photo['slot'] }})">
                 <span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>
                 Trocar
             </button>

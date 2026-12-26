@@ -10,7 +10,6 @@ use App\Models\CoupleSite;
 use App\Models\User;
 use App\Services\CoupleSites\DTO\CreateCoupleSiteData;
 use App\Services\CoupleSites\DTO\UpdateCoupleSiteData;
-use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
 
 final class CoupleSiteService
@@ -33,14 +32,15 @@ final class CoupleSiteService
 
     public function update(CoupleSite $site, UpdateCoupleSiteData $data): CoupleSite
     {
-
         $attributes = array_filter([
             'type' => $data->type,
             'title' => $data->title,
-            'main_date' => $data->mainDate,
-            'message' => $this->cleanMessage($data->message),
             'music_url' => $data->musicUrl,
-        ], static fn (CoupleSiteType|CarbonInterface|string|null $value): bool => ! is_null($value));
+        ], static fn (CoupleSiteType|string|null $value): bool => ! is_null($value));
+
+        // O editor manda os dois sempre: vazio quer dizer que o cliente apagou.
+        $attributes['main_date'] = $data->mainDate;
+        $attributes['message'] = $this->cleanMessage($data->message);
 
         if (! is_null($data->content)) {
             $attributes['content'] = $data->content;

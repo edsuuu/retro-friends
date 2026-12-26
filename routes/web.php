@@ -32,7 +32,9 @@ Route::middleware(['auth'])->group(function (): void {
 
     Route::prefix('paginas')->name('pages.')->group(function (): void {
         Route::view('criar', 'client.pages.create')->name('create');
-        Route::view('editar/{site}', 'client.pages.edit')->name('edit');
+        Route::view('editar/{site}/{etapa?}', 'client.pages.edit')
+            ->whereIn('etapa', ['modelo', 'capa', 'fotos', 'momentos', 'publicar'])
+            ->name('edit');
         Route::view('previa/{site}', 'client.pages.preview')->name('preview');
         Route::view('compartilhar/{site}', 'client.pages.share')->name('share');
     });

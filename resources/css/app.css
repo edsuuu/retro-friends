@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import '../../vendor/livewire/flux/dist/flux.css';
-@import 'flatpickr/dist/flatpickr.min.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -284,6 +283,11 @@ select:focus[data-flux-control] {
         outline-offset: 0;
     }
 
+    /* O Safari do iPhone desenha a data com largura própria. */
+    .field-control[type='date'] {
+        @apply min-w-0 appearance-none;
+    }
+
     .field-control[aria-invalid='true'],
     .retro-input[aria-invalid='true'] {
         @apply border-danger;
@@ -421,10 +425,18 @@ select:focus[data-flux-control] {
         animation: rise var(--mid) var(--curve);
     }
 
-    /* Passos: faixa no celular, lista no desktop. */
+    /* Passos: uma faixa. A etapa atual fica com a largura do nome; em tela estreita as outras
+       mostram só o número. */
     .steps {
-        @apply grid gap-2 lg:gap-1;
-        grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+        @apply flex gap-2;
+    }
+
+    .steps > li {
+        @apply min-w-0 flex-1;
+    }
+
+    .steps > li:has([aria-current]) {
+        @apply flex-none;
     }
 
     .step {
@@ -444,13 +456,113 @@ select:focus[data-flux-control] {
         @apply border-stamp font-semibold text-ink;
     }
 
+    /* Faixa de botões que filtram: no celular ela rola sozinha, sem empurrar a tela. */
+    .chips {
+        @apply -mx-edge flex gap-2 overflow-x-auto overscroll-x-contain px-edge py-1;
+        scrollbar-width: none;
+    }
+
+    .chip {
+        @apply inline-flex min-h-tap shrink-0 items-center gap-1.5 rounded-control border border-line bg-card px-4 text-base font-medium whitespace-nowrap text-ink hover:border-ink;
+    }
+
+    .chip:is([aria-pressed='true'], [aria-current='page']) {
+        @apply border-stamp font-semibold;
+        background-color: color-mix(in srgb, var(--stamp) 8%, var(--card));
+        box-shadow: inset 0 0 0 1px var(--stamp);
+    }
+
+    /* Escolha com figura: o cartão inteiro responde ao toque. */
+    .type-card {
+        @apply relative cursor-pointer rounded-control border border-line bg-card p-1.5 hover:border-ink sm:p-3;
+    }
+
+    .type-card input {
+        @apply absolute top-3.5 left-3.5 size-6 cursor-pointer sm:top-5 sm:left-5;
+        accent-color: var(--stamp);
+    }
+
+    .type-card:has(:checked) {
+        @apply border-stamp;
+        box-shadow: inset 0 0 0 1px var(--stamp);
+    }
+
+    .type-card:has(:focus-visible) {
+        outline: 2px solid var(--stamp);
+        outline-offset: 2px;
+    }
+
+    /* Foto pequena que é botão: lugar da galeria e foto do acervo. */
+    .slot-button {
+        @apply relative flex aspect-square min-h-tap w-full items-center justify-center overflow-hidden rounded-photo border border-dashed border-line bg-card text-ink-2 hover:border-stamp;
+    }
+
+    .slot-button img {
+        @apply absolute inset-0 size-full object-cover;
+    }
+
+    .slot-button[aria-pressed='true'] {
+        outline: 3px solid var(--stamp);
+        outline-offset: 1px;
+    }
+
+    .slot-number {
+        @apply absolute bottom-0 left-0 rounded-tr-photo bg-card px-1.5 font-mono text-small text-ink;
+    }
+
+    .crop-button {
+        @apply size-11 rounded-photo border border-line bg-card hover:border-stamp;
+    }
+
+    .crop-button[aria-pressed='true'] {
+        @apply border-stamp bg-stamp;
+    }
+
+    /* Editor: no celular a etapa ocupa a tela e "Ver página" troca pela página. A partir de 1024 px
+       os dois ficam lado a lado, e só a página rola com a janela. */
+    .editor-form {
+        @apply space-y-8 px-edge py-5;
+    }
+
+    .editor-bar {
+        @apply fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col items-center gap-2 border-t bg-card px-edge;
+        height: var(--editor-bar);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .editor-bar .btn {
+        @apply px-1 whitespace-nowrap;
+    }
+
+    @media (max-width: 63.99rem) {
+        .editor:not([data-preview]) .editor-page,
+        .editor[data-preview] .editor-form,
+        :root:has(.editor) .tabbar,
+        :root:has(.editor[data-preview]) .client-header {
+            display: none !important;
+        }
+    }
+
     @media (min-width: 64rem) {
-        .steps {
-            grid-template-columns: minmax(0, 1fr);
+        .editor-form,
+        .editor-bar {
+            left: var(--rail);
+            width: var(--editor-panel);
+            transition: left var(--mid) var(--curve);
         }
 
-        .step {
-            @apply flex-row items-center gap-3 border-t-0 border-l-4 px-4 py-2;
+        .editor-form {
+            @apply fixed overflow-y-auto overscroll-contain border-r bg-card px-6 py-6;
+            top: var(--sandbox-bar, 0px);
+            bottom: var(--editor-bar);
+        }
+
+        .editor-bar {
+            @apply right-auto border-r px-6;
+        }
+
+        .editor-page {
+            margin-left: var(--editor-panel);
         }
     }
 
@@ -763,19 +875,6 @@ select:focus[data-flux-control] {
         display: none;
     }
 
-    .retro-accordion {
-        @apply overflow-hidden rounded-lg border border-outline-variant/30;
-    }
-
-    .retro-accordion > summary,
-    .retro-accordion-summary {
-        @apply flex w-full cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-left font-label-md text-label-md text-on-surface transition-colors hover:bg-surface-container;
-    }
-
-    .retro-accordion:has(> [x-show]:not([style*='display: none'])) > .retro-accordion-summary {
-        @apply border-b border-outline-variant/30;
-    }
-
     .retro-chip {
         @apply inline-flex items-center gap-2 rounded-full bg-primary-container/20 px-3 py-1 font-caption text-caption text-on-primary-container;
     }
@@ -794,10 +893,16 @@ select:focus[data-flux-control] {
 :root {
     --rail: 0px;
     --tabbar: 0px;
+    --editor-panel: 26.25rem;
+    --editor-bar: calc(4.5rem + env(safe-area-inset-bottom));
 }
 
 :root:has(.tabbar) {
     --tabbar: calc(4rem + env(safe-area-inset-bottom));
+}
+
+:root:has(.editor-bar) {
+    --tabbar: var(--editor-bar);
 }
 
 @media (min-width: 64rem) {

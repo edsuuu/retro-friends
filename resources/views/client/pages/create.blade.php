@@ -1,3 +1,3 @@
-<x-layout title="Criar página" layout="client">
-    <livewire:couple-sites.couple-site />
+<x-layout title="Nova página" layout="client">
+    <livewire:couple-sites.start-couple-site />
 </x-layout>

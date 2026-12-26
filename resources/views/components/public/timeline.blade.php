@@ -33,7 +33,6 @@
                                 <button
                                     type="button"
                                     class="photo-action absolute right-3 bottom-3"
-                                    x-on:click="$dispatch('abrir-secao', { secao: 'timeline' })"
                                     wire:click="pickPhoto('timeline', {{ $index }})"
                                     aria-label="Trocar a foto do capítulo {{ $index + 1 }}"
                                     title="Trocar a foto deste capítulo"
