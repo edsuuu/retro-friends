@@ -79,9 +79,9 @@
                                 </tr>
                             </table>
 
-                            <p style="margin:20px 0 0 0;font-family:'Instrument Sans',Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5a4f47;word-break:break-all;">
+                            <p style="margin:20px 0 0 0;font-family:'Instrument Sans',Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#5a4f47;">
                                 {{ __('Se o botão não funcionar, copie e cole este endereço:') }}<br>
-                                <a href="{{ $ctaUrl }}" target="_blank" rel="noopener" style="color:#b3361a;">{{ $ctaUrl }}</a>
+                                <a href="{{ $ctaUrl }}" target="_blank" rel="noopener" style="color:#b3361a;word-break:break-all;">{{ $ctaUrl }}</a>
                             </p>
                         @endif
                     </td>

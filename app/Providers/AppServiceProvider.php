@@ -56,10 +56,10 @@ final class AppServiceProvider extends ServiceProvider
         ]);
 
         // É o único e-mail que o Laravel manda com o visual dele; os outros já usam o layout do site.
-        ResetPassword::toMailUsing(fn (User $user, string $token): MailMessage => (new MailMessage)
+        ResetPassword::toMailUsing(fn (mixed $user, string $token): MailMessage => (new MailMessage)
             ->subject(__('Crie uma senha nova'))
             ->view('emails.reset-password', [
-                'resetUrl' => route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()]),
+                'resetUrl' => route('password.reset', ['token' => $token, 'email' => $user instanceof User ? $user->getEmailForPasswordReset() : null]),
                 'minutes' => config()->integer('auth.passwords.users.expire'),
             ]));
 
