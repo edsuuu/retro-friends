@@ -1,6 +1,6 @@
 <main class="min-h-screen p-margin-mobile md:p-margin-desktop">
     <header class="mb-12">
-        <h1 class="mb-2 font-display-lg text-display-lg-mobile text-primary md:text-display-lg">{{ __('Configurações') }}</h1>
+        <h1 class="mb-2 font-display-lg text-display-lg-mobile text-ink md:text-display-lg">{{ __('Configurações') }}</h1>
         <p class="max-w-xl font-body-lg text-body-lg text-on-surface-variant">{{ __('Gerencie suas informações de perfil e conta.') }}</p>
     </header>
 
@@ -28,7 +28,7 @@
                     },
                  }"
                  x-on:theme-changed.window="theme = $event.detail.theme">
-                <h2 class="mb-2 font-headline-sm text-headline-sm text-primary">{{ __('Aparência') }}</h2>
+                <h2 class="mb-2 font-headline-sm text-headline-sm text-ink">{{ __('Aparência') }}</h2>
                 <p class="mb-8 font-body-md text-body-md text-on-surface-variant">{{ __('Escolha como o Retro Friends aparece para você. O tema claro é o padrão; o escuro é opcional.') }}</p>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">

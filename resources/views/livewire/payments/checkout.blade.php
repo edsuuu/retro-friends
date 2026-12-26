@@ -137,7 +137,7 @@
 
     <aside class="lg:col-span-5">
         <div class="keepsake-card rounded-lg p-8">
-            <h2 class="mb-6 font-headline-sm text-headline-sm text-primary">Resumo do plano</h2>
+            <h2 class="mb-6 font-headline-sm text-headline-sm text-ink">Resumo do plano</h2>
             <div class="mb-6 flex items-center gap-4 rounded-lg border border-outline-variant/20 bg-background p-4">
                 <img src="{{ $site->coverImageUrl() }}" alt="{{ $site->title }}" class="h-16 w-16 rounded object-cover">
                 <div>

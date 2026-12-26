@@ -1,7 +1,7 @@
 <main class="min-h-screen p-margin-mobile md:p-margin-desktop">
     <header class="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div>
-            <h1 class="mb-2 break-words font-display-lg text-display-lg-mobile text-primary md:text-display-lg">Bem-vindo, {{ auth()->user()?->shortName() }}</h1>
+            <h1 class="mb-2 break-words font-display-lg text-display-lg-mobile text-ink md:text-display-lg">Bem-vindo, {{ auth()->user()?->shortName() }}</h1>
             <p class="max-w-xl font-body-lg text-body-lg text-on-surface-variant">Aqui estão suas páginas criadas, rascunhos e links prontos para compartilhar.</p>
         </div>
         <x-ui.button href="{{ route('pages.create') }}" class="w-full shrink-0 md:w-auto">
@@ -12,15 +12,15 @@
 
     <section class="mb-12 grid grid-cols-3 gap-3 md:gap-gutter">
         <div class="keepsake-card rounded-xl p-4 md:p-gutter">
-            <p class="font-caption text-caption uppercase tracking-wider text-secondary md:font-label-md md:text-label-md">Total de páginas</p>
+            <p class="text-small text-ink-2 md:text-base">Total de páginas</p>
             <p class="font-display-lg text-headline-sm text-primary md:text-headline-md">{{ $total }}</p>
         </div>
         <div class="keepsake-card rounded-xl p-4 md:p-gutter">
-            <p class="font-caption text-caption uppercase tracking-wider text-secondary md:font-label-md md:text-label-md">Ativas</p>
+            <p class="text-small text-ink-2 md:text-base">Ativas</p>
             <p class="font-display-lg text-headline-sm text-primary md:text-headline-md">{{ $active }}</p>
         </div>
         <div class="keepsake-card rounded-xl p-4 md:p-gutter">
-            <p class="font-caption text-caption uppercase tracking-wider text-secondary md:font-label-md md:text-label-md">Pendentes</p>
+            <p class="text-small text-ink-2 md:text-base">Pendentes</p>
             <p class="font-display-lg text-headline-sm text-primary md:text-headline-md">{{ $pending }}</p>
         </div>
     </section>
@@ -77,7 +77,7 @@
         @empty
             <div class="keepsake-card col-span-full rounded-2xl border-dashed p-8 text-center md:p-16">
                 <span class="material-symbols-outlined mb-4 text-5xl text-primary">auto_stories</span>
-                <h2 class="mb-3 font-headline-sm text-headline-sm text-primary md:font-headline-md md:text-headline-md">Sua primeira história começa aqui</h2>
+                <h2 class="mb-3 font-headline-sm text-headline-sm text-ink md:font-headline-md md:text-headline-md">Sua primeira história começa aqui</h2>
                 <p class="mx-auto mb-8 max-w-xl font-body-md text-body-md text-on-surface-variant">Crie uma página para uma data especial, uma amizade, um casal ou uma retrospectiva completa.</p>
                 <x-ui.button href="{{ route('pages.create') }}">Criar página</x-ui.button>
             </div>

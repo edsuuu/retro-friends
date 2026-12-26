@@ -1,7 +1,7 @@
 <div class="keepsake-card rounded-2xl p-8" wire:poll.60s>
     <div class="mb-8 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div>
-            <h2 class="mb-2 font-headline-sm text-headline-sm text-primary">{{ __('Sessões ativas') }}</h2>
+            <h2 class="mb-2 font-headline-sm text-headline-sm text-ink">{{ __('Sessões ativas') }}</h2>
             <p class="font-body-md text-body-md text-on-surface-variant">
                 {{ __('Veja os dispositivos conectados à sua conta e revogue sessões que você não reconhece.') }}
             </p>

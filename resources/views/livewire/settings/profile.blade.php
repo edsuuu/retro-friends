@@ -1,6 +1,6 @@
 <main class="min-h-screen p-margin-mobile md:p-margin-desktop">
     <header class="mb-12">
-        <h1 class="mb-2 font-display-lg text-display-lg-mobile text-primary md:text-display-lg">{{ __('Configurações') }}</h1>
+        <h1 class="mb-2 font-display-lg text-display-lg-mobile text-ink md:text-display-lg">{{ __('Configurações') }}</h1>
         <p class="max-w-xl font-body-lg text-body-lg text-on-surface-variant">{{ __('Gerencie suas informações de perfil e conta.') }}</p>
     </header>
 
@@ -11,7 +11,7 @@
 
         <section class="flex-1 max-w-3xl space-y-12">
             <div class="keepsake-card rounded-2xl p-8">
-                <h2 class="mb-2 font-headline-sm text-headline-sm text-primary">{{ __('Informações do Perfil') }}</h2>
+                <h2 class="mb-2 font-headline-sm text-headline-sm text-ink">{{ __('Informações do Perfil') }}</h2>
                 <p class="mb-8 font-body-md text-body-md text-on-surface-variant">{{ __('Atualize seu nome e endereço de e-mail.') }}</p>
                 
                 <form wire:submit="updateProfileInformation" class="space-y-6">
@@ -52,7 +52,7 @@
             </div>
 
             <div class="keepsake-card rounded-2xl p-8">
-                <h2 class="mb-2 font-headline-sm text-headline-sm text-primary">{{ __('Contas vinculadas') }}</h2>
+                <h2 class="mb-2 font-headline-sm text-headline-sm text-ink">{{ __('Contas vinculadas') }}</h2>
                 <p class="mb-8 font-body-md text-body-md text-on-surface-variant">{{ __('Conecte outra forma de entrar na sua conta, sem precisar digitar a senha.') }}</p>
 
                 @if (session('status'))

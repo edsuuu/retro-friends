@@ -1,6 +1,6 @@
 <main class="min-h-screen p-margin-mobile md:p-margin-desktop">
     <header class="mb-12">
-        <h1 class="mb-2 font-display-lg text-display-lg-mobile text-primary md:text-display-lg">{{ __('Configurações') }}</h1>
+        <h1 class="mb-2 font-display-lg text-display-lg-mobile text-ink md:text-display-lg">{{ __('Configurações') }}</h1>
         <p class="max-w-xl font-body-lg text-body-lg text-on-surface-variant">{{ __('Gerencie suas informações de perfil e conta.') }}</p>
     </header>
 
@@ -11,7 +11,7 @@
 
         <section class="flex-1 max-w-2xl space-y-12">
             <div class="keepsake-card rounded-2xl p-8">
-                <h2 class="mb-2 font-headline-sm text-headline-sm text-primary">{{ __('Atualizar senha') }}</h2>
+                <h2 class="mb-2 font-headline-sm text-headline-sm text-ink">{{ __('Atualizar senha') }}</h2>
                 <p class="mb-8 font-body-md text-body-md text-on-surface-variant">{{ __('Certifique-se de que sua conta está usando uma senha longa e aleatória para se manter segura.') }}</p>
                 
                 <form method="POST" wire:submit="updatePassword" class="space-y-6">
@@ -57,7 +57,7 @@
 
             @if ($canManageTwoFactor)
                 <div class="keepsake-card rounded-2xl p-8">
-                    <h2 class="mb-2 font-headline-sm text-headline-sm text-primary">{{ __('Autenticação de dois fatores') }}</h2>
+                    <h2 class="mb-2 font-headline-sm text-headline-sm text-ink">{{ __('Autenticação de dois fatores') }}</h2>
                     <p class="mb-8 font-body-md text-body-md text-on-surface-variant">{{ __('Adicione segurança extra à sua conta usando autenticação de dois fatores.') }}</p>
 
                     <div class="space-y-6" wire:cloak>

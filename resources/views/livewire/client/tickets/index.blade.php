@@ -1,7 +1,7 @@
 <main class="min-h-screen p-margin-mobile md:p-margin-desktop">
     <header class="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-            <h1 class="mb-2 font-display-lg text-display-lg-mobile text-primary md:text-display-lg">Ajuda</h1>
+            <h1 class="mb-2 font-display-lg text-display-lg-mobile text-ink md:text-display-lg">Ajuda</h1>
             <p class="font-body-lg text-body-lg text-on-surface-variant">Abra um chamado e converse com a nossa equipe por aqui.</p>
         </div>
 

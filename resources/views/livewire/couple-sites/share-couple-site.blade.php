@@ -39,7 +39,7 @@
                     </div>
                 @endif
                 <div>
-                    <h2 class="mb-3 font-headline-sm text-headline-sm text-primary">QR Code</h2>
+                    <h2 class="mb-3 font-headline-sm text-headline-sm text-ink">QR Code</h2>
                     <p class="font-body-md text-body-md text-on-surface-variant">{{ $site->isPubliclyVisible() ? 'Use em convites, presentes, cartões ou telas para abrir a página instantaneamente.' : 'Disponível somente após a publicação.' }}</p>
                 </div>
 
@@ -117,7 +117,7 @@
     </div>
 
     <div class="mt-section-gap flex flex-col items-center gap-4 text-center">
-        <h2 class="font-headline-sm text-headline-sm text-primary">Deseja fazer algum ajuste final?</h2>
+        <h2 class="font-headline-sm text-headline-sm text-ink">Deseja fazer algum ajuste final?</h2>
         <div class="flex gap-gutter">
             <x-ui.button variant="secondary" href="{{ route('pages.edit', $site) }}">Voltar para edição</x-ui.button>
             <x-ui.button href="{{ $site->isPubliclyVisible() ? $site->publicLink() : route('pages.preview', $site) }}">
