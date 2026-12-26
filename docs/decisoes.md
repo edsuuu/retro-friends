@@ -415,4 +415,24 @@ das larguras. Firefox e WebKit passaram pelas mesmas verificações, mas as foto
   fotografadas.
 - Janelas, galeria aberta, foco no primeiro campo e roteiro de 375 px: sem defeito.
 
-Sem foto: código de dois fatores, criar a senha nova pelo link do e-mail, páginas 419 e 500, e os e-mails.
+Sem foto: criar a senha nova pelo link do e-mail, páginas 419 e 500, e os e-mails.
+
+## Correções da revisão
+
+### 67. Campo vazio apaga no banco
+- Escolha: `CoupleSiteService::update` grava `music_url` sempre, como já fazia com data e mensagem.
+- Motivo: só o editor chama esse método, e ele manda os três. Vale para rascunho e para página no ar.
+
+### 68. Código de dois fatores em toda entrada
+- Opções: pedir o código só na entrada por senha; pedir em toda entrada.
+- Escolha: em toda entrada, inclusive com o Google. A sessão só abre depois do código.
+- Motivo: a tela de Segurança promete o código a quem liga a proteção, sem exceção. Quem não ligou não nota diferença.
+- Senha e código aceitam cinco tentativas por minuto: a senha por e-mail e IP, o código por conta.
+
+### 69. Entrada do administrador
+- Opções: configurar outro código de dois fatores dentro do Filament; usar a entrada do site.
+- Escolha: `/admin/login` leva para `/entrar`, e depois de entrar a pessoa volta para `/admin`.
+- Motivo: uma entrada só, com a mesma regra. A permissão para abrir o painel não mudou.
+
+### 70. Plano de página no ar
+- Escolha: o servidor recusa a troca de plano pelo editor em página no ar, como a tela já escondia.
