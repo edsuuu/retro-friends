@@ -204,6 +204,44 @@ test('approved webhook activates couple site', function (): void {
         ->and($site->refresh()->status)->toBe(CoupleSiteStatus::Active);
 });
 
+test('pagamento que não vingou só derruba a página sem outro pagamento valendo', function (string $event, ?PaymentStatus $other, int $paidDaysAgo, ?int $duration, CoupleSiteStatus $after): void {
+    config(['services.abacatepay.webhook_secret' => null]);
+
+    $site = CoupleSite::factory()->create(['status' => CoupleSiteStatus::Active]);
+    $payment = Payment::factory()->for($site, 'coupleSite')->create([
+        'gateway' => PaymentGateway::AbacatePay,
+        'status' => PaymentStatus::Pending,
+        'external_payment_id' => 'cobranca_do_webhook',
+    ]);
+
+    if (! is_null($other)) {
+        Payment::factory()->for($site, 'coupleSite')->for(Plan::factory()->create(['duration_days' => $duration]))->create([
+            'status' => $other,
+            'external_payment_id' => 'outra_cobranca',
+            'paid_at' => now()->subDays($paidDaysAgo),
+        ]);
+    }
+
+    // Pagamento aprovado de outra página não segura esta no ar.
+    Payment::factory()->create(['status' => PaymentStatus::Approved, 'paid_at' => now()]);
+
+    $body = ['id' => 'evt_1', 'event' => $event, 'data' => ['checkout' => ['id' => 'cobranca_do_webhook', 'status' => str($event)->after('.')->upper()->value()]]];
+
+    $this->postJson(route('webhooks.abacatepay'), $body, abacateWebhookHeaders($body))->assertOk();
+
+    expect(PaymentWebhookLog::query()->sole()->processed)->toBeTrue()
+        ->and($payment->refresh()->status)->not->toBe(PaymentStatus::Pending)
+        ->and($site->refresh()->status)->toBe($after);
+})->with([
+    'expirado, com outro aprovado valendo' => ['checkout.expired', PaymentStatus::Approved, 10, 365, CoupleSiteStatus::Active],
+    'cancelado, com outro aprovado valendo' => ['checkout.cancelled', PaymentStatus::Approved, 10, 365, CoupleSiteStatus::Active],
+    'cancelado, com outro aprovado sem prazo' => ['checkout.cancelled', PaymentStatus::Approved, 900, null, CoupleSiteStatus::Active],
+    'cancelado, com outro aprovado já vencido' => ['checkout.cancelled', PaymentStatus::Approved, 400, 365, CoupleSiteStatus::Expired],
+    'expirado, com outro só pendente' => ['checkout.expired', PaymentStatus::Pending, 0, 365, CoupleSiteStatus::Expired],
+    'cancelado, sem outro pagamento' => ['checkout.cancelled', null, 0, null, CoupleSiteStatus::Expired],
+    'reembolso, mesmo com outro aprovado' => ['checkout.refunded', PaymentStatus::Approved, 10, 365, CoupleSiteStatus::Expired],
+]);
+
 test('checkout completed webhook activates couple site', function (): void {
     config(['services.abacatepay.webhook_secret' => null]);
 

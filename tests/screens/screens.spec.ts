@@ -104,11 +104,11 @@ const smallTargets = (page: Page): Promise<string[]> =>
             }),
     );
 
-const smallTexts = (page: Page): Promise<string[]> =>
-    page.evaluate(() => {
+const smallTexts = (page: Page, scope = 'body'): Promise<string[]> =>
+    page.evaluate((selector) => {
         const found = new Map<string, number>();
 
-        for (const element of document.body.querySelectorAll('*')) {
+        for (const element of document.querySelectorAll(`${selector} *`)) {
             const hasText = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
             const size = parseFloat(getComputedStyle(element).fontSize);
 
@@ -118,7 +118,7 @@ const smallTexts = (page: Page): Promise<string[]> =>
         }
 
         return [...found].map(([size, count]) => `${size}: ${count} textos`);
-    });
+    }, scope);
 
 // Animação que ainda anda. O tokens.css corta tudo para 0,01 ms com movimento reduzido.
 const moving = (page: Page): Promise<string[]> =>
@@ -434,6 +434,71 @@ for (const touch of [true, false]) {
             await button.focus();
             await expect(button).toHaveCSS('opacity', '1');
         });
+    });
+}
+
+// Contraste, letra e rolagem do que não é tela inteira: janela do painel e e-mail.
+const expectReadable = async (page: Page, browserName: string, scope: string): Promise<void> => {
+    expectNone('rolagem lateral', await sideScroll(page));
+    expectNone('texto menor que 14 px', await smallTexts(page, scope));
+
+    if (browserName !== 'chromium') {
+        return;
+    }
+
+    const { violations } = await new AxeBuilder({ page }).include(scope).options({ runOnly: ['color-contrast'] }).analyze();
+
+    for (const violation of violations) {
+        expectNone(violation.id, violation.nodes.map((node) => `${node.target.join(' ')}: ${node.any[0]?.message ?? ''}`));
+    }
+};
+
+const details = [
+    { name: 'conversa', path: '/admin/tickets', button: 'Conversa', text: 'Como eu troco a foto da capa?' },
+    { name: 'webhook', path: '/admin/payment-webhook-logs', button: 'Ver payload', text: 'evento_de_exemplo' },
+    { name: 'acesso', path: '/admin/user-ip-logs', button: 'Detalhes', text: 'Recife' },
+    { name: 'acesso-negado', path: '/admin/unauthorized-access-logs', button: 'Detalhes', text: 'ordem' },
+];
+
+for (const { width, height } of [sizes[1], sizes[2], sizes[4]]) {
+    for (const theme of ['light', 'dark'] as const) {
+        const suffix = theme === 'dark' ? '-escuro' : '';
+
+        test.describe(() => {
+            test.use({ viewport: { width, height }, storageState: session('administrador'), colorScheme: theme });
+
+            for (const { name, path, button, text } of details) {
+                test(`painel ${name} ${width}${suffix}`, async ({ page, browserName }) => {
+                    test.skip(theme === 'dark' && browserName !== 'chromium', 'tema escuro só no chromium');
+
+                    await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
+                    await page.goto(path, { waitUntil: 'networkidle' });
+                    // O registro semeado: a entrada dos próprios testes também anota acessos.
+                    const row = name.startsWith('acesso') ? page.getByRole('row').filter({ hasText: '203.0.113.7' }) : page.getByRole('row');
+                    await row.getByRole('button', { name: button }).first().click();
+
+                    const dialog = page.locator('.fi-modal-window:visible');
+                    await expect(dialog.getByText(text).first()).toBeVisible();
+                    await page.waitForLoadState('networkidle');
+                    // Conteúdo comprido abre pelo começo, não rolado até o botão de fechar.
+                    await expect(dialog.getByRole('heading').first()).toBeInViewport();
+                    await page.screenshot({ path: `shots/${browserName}/${width}/admin-janela-${name}${suffix}.jpg`, quality: 80, animations: 'disabled' });
+                    await expectReadable(page, browserName, '.fi-modal-window');
+                });
+            }
+        });
+    }
+
+    test.describe(() => {
+        test.use({ viewport: { width, height } });
+
+        for (const [name, html] of Object.entries(seed.emails)) {
+            test(`e-mail ${name} ${width}`, async ({ page, browserName }) => {
+                await page.setContent(html);
+                await page.screenshot({ path: `shots/${browserName}/${width}/email-${name}.jpg`, quality: 80, fullPage: true });
+                await expectReadable(page, browserName, 'body');
+            });
+        }
     });
 }
 

@@ -3,7 +3,7 @@
 @if ($editable)
     <div class="page-width py-8">
         <button type="button" wire:click="toggleSection('{{ $section }}')" class="photo-empty min-h-20 !flex-row">
-            <span class="material-symbols-outlined" aria-hidden="true">undo</span>
+            <x-ui.icon name="undo" />
             {{ $label }} removida. Restaurar
         </button>
     </div>

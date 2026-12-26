@@ -54,7 +54,7 @@ Registro das escolhas feitas sem pedir aprovação. Uma por bloco: opções, esc
 ### 9. Senha de administrador no seeder
 - Opções: trocar por outra senha no código; ler de variável de ambiente.
 - Escolha: variável de ambiente, sem padrão; sem ela, o seeder não regrava a senha de quem já existe.
-- Motivo: repositório público. O histórico não é reescrito (sem force); a troca da senha em produção é do dono.
+- Motivo: repositório público. A troca da senha em produção é do dono.
 
 ### 10. `APP_KEY` do `.env.testing`
 - Opções: gerar chave real e versionar; chave zerada; gerar no `setUp` dos testes.
@@ -441,3 +441,38 @@ Sem foto: criar a senha nova pelo link do e-mail, páginas 419 e 500, e os e-mai
 - Fotografada pela primeira vez. As casas do código tinham 32 x 40 px e borda apagada; agora têm 48 px de altura e pelo
   menos 44 de largura na tela de entrada. Na janela de ligar a proteção, em 320 px, a largura fica menor.
 - Os avisos de código inválido e os textos da janela saíam em inglês. Faltavam em `lang/pt_BR.json`.
+
+## Pendências técnicas
+
+### 72. Pagamento que não vingou
+- Escolha: expirado ou cancelado só derruba a página sem outro pagamento aprovado ainda no prazo do plano dele. O prazo
+  é contado do pagamento, não lido da página, porque o da página pode ser justamente o do pagamento cancelado.
+- Reembolso não mudou: continua derrubando sempre. O caso de dois pagamentos aprovados está em `pendencias.md`.
+
+### 73. Janelas de detalhe do painel
+- Opções: tema próprio do Filament, com outra compilação; poucas classes em `filament/styles.blade.php`.
+- Escolha: as classes `detail-*`, com as cores que o Filament já põe na página, no claro e no escuro.
+- Motivo: são quatro janelas. O tema próprio volta a valer a pena se o painel ganhar telas próprias.
+
+### 74. E-mails
+- Escolha: as cores do tema claro escritas por extenso no layout, a data carimbada no topo e o botão com o filete do
+  carimbo. Letra de 14 px ou mais. A largura agora acompanha o celular; antes era fixa em 600 px.
+- O e-mail de senha nova saía com o visual do Laravel. Agora usa o mesmo layout.
+
+### 75. Ícones
+- Escolha: `ui.icon` aponta para `public/images/icons.svg`, com os mesmos desenhos do Material Symbols (Apache 2.0).
+- Motivo: o navegador guarda um arquivo pequeno só, e o HTML não repete o desenho. `IconsTest` reprova ícone que falta
+  ou que sobra.
+
+### 76. Gerenciador de pacote
+- Escolha: pnpm em tudo, inclusive em `tests/screens`. O `lint.yml` não instala mais pacote de Node: Pint e Rector não
+  usam.
+- O `screens.yml` roda em toda branch `work/`.
+
+### 77. Por que o `tests.yml` passava
+- A `APP_KEY` do `.env.testing` era válida quando o `tests.yml` rodou. Ela ficou inválida depois.
+- Conferido aqui com a suíte: com a chave quebrada, 136 dos 181 testes falham com o erro de tamanho da chave, com ou sem
+  `.env`.
+
+### 78. Arquivos dos agentes
+- Escolha: `CLAUDE.md` e `.claude/` continuam como estavam, pelo motivo do item 65.

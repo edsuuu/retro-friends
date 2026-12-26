@@ -74,7 +74,8 @@
         x-bind:class="arrastando && 'field-drop-over'"
         @class(['field-drop relative', 'field-locked' => $attributes->get('disabled')])
     >
-        <span class="material-symbols-outlined !text-3xl text-stamp" aria-hidden="true" x-text="arrastando ? 'file_download' : 'cloud_upload'">cloud_upload</span>
+        <x-ui.icon name="cloud_upload" class="!text-3xl text-stamp" x-show="! arrastando" />
+        <x-ui.icon name="download" class="!text-3xl text-stamp" x-show="arrastando" x-cloak />
 
         <span class="text-base font-semibold text-ink">
             Escolher {{ $multiple ? 'fotos' : 'foto' }}

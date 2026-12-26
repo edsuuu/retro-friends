@@ -8,7 +8,7 @@
 
     @if ($editable)
         <button type="button" class="photo-action absolute top-3 right-3 z-20" x-on:click="document.getElementById('background_image')?.click()">
-            <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+            <x-ui.icon name="photo_camera" />
             Trocar capa
         </button>
     @endif

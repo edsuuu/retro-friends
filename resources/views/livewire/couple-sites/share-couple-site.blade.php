@@ -1,6 +1,6 @@
 <main class="page-width py-8 md:py-14">
     <x-ui.button variant="ghost" href="{{ route('dashboard') }}" class="mb-6 !px-0">
-        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <x-ui.icon name="arrow_back" />
         Minhas páginas
     </x-ui.button>
 
@@ -38,12 +38,13 @@
 
                     <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                         <x-ui.button x-on:click="copy()">
-                            <span class="material-symbols-outlined" aria-hidden="true" x-text="copied ? 'check' : 'content_copy'">content_copy</span>
+                            <x-ui.icon name="content_copy" x-show="! copied" />
+                            <x-ui.icon name="check" x-show="copied" x-cloak />
                             <span aria-live="polite" x-text="copied ? 'Link copiado' : 'Copiar link'">Copiar link</span>
                         </x-ui.button>
 
                         <x-ui.button variant="secondary" x-cloak x-show="canShare" x-on:click="share()">
-                            <span class="material-symbols-outlined" aria-hidden="true">share</span>
+                            <x-ui.icon name="share" />
                             Compartilhar
                         </x-ui.button>
 

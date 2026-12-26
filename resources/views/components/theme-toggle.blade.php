@@ -33,6 +33,6 @@
     x-on:theme-changed.window="theme = $event.detail.theme"
     {{ $attributes->merge(['class' => 'inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-2 hover:bg-paper-2 hover:text-ink '.$class]) }}
 >
-    <span class="material-symbols-outlined" aria-hidden="true" x-show="!isDark()" x-cloak>light_mode</span>
-    <span class="material-symbols-outlined" aria-hidden="true" x-show="isDark()" x-cloak>dark_mode</span>
+    <x-ui.icon name="light_mode" x-show="!isDark()" x-cloak />
+    <x-ui.icon name="dark_mode" x-show="isDark()" x-cloak />
 </button>

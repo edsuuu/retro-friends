@@ -146,7 +146,7 @@
                         </ul>
 
                         <button type="button" class="btn btn-secondary mt-4" x-on:click="replay()">
-                            <span class="material-symbols-outlined" aria-hidden="true">replay</span>
+                            <x-ui.icon name="replay" />
                             Repetir
                         </button>
                     </div>
@@ -178,6 +178,14 @@
     <x-ui.button variant="ghost" icon="share" label="Compartilhar" />
     <x-ui.button variant="danger" icon="delete" label="Excluir página" />
 </div>
+                        @endverbatim</x-design.demo>
+
+                        <x-design.demo title="Ícone" note="Segue a cor e o tamanho da letra. Os disponíveis estão em public/images/icons.svg.">@verbatim
+<p class="flex items-center gap-4">
+    <x-ui.icon name="photo_camera" />
+    <x-ui.icon name="photo_camera" class="!text-3xl text-stamp" />
+    <x-ui.icon name="photo_camera" class="!text-5xl text-film" />
+</p>
                         @endverbatim</x-design.demo>
                     </div>
                 </x-design.section>
@@ -411,7 +419,7 @@
 <div class="photo-tile photo-slot aspect-[4/3] max-w-sm">
     <img src="/images/placeholders/amizade-pizza.svg" alt="Ilustração de uma pizza na mesa">
     <button type="button" class="photo-action absolute right-4 bottom-4">
-        <span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>
+        <x-ui.icon name="swap_horiz" />
         Trocar
     </button>
 </div>

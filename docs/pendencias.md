@@ -4,8 +4,7 @@ O que ficou de fora do redesenho, em ordem de urgência. Tudo aqui depende do do
 
 ## Segurança
 
-1. **Trocar a senha dos administradores em produção**, se o seeder já rodou lá. A senha antiga saiu do código, mas
-   continua no histórico público. Apagar do histórico pede `push --force`.
+1. **Trocar a senha dos administradores em produção**, se o seeder já rodou lá.
 2. Há outros itens de segurança. Os detalhes foram entregues ao dono fora daqui, porque o repositório é público.
    Resolver antes de ir para a main.
 
@@ -20,8 +19,9 @@ O que ficou de fora do redesenho, em ordem de urgência. Tudo aqui depende do do
 
 6. Cupom: cobrar o desconto no gateway e só então devolver o campo ao checkout. `applyCoupon` e `config/coupons.php`
    continuam no código, sem uso na tela.
-7. Pagamento expirado ou cancelado expira a página mesmo que outro pagamento já a tenha publicado
-   (`PaymentWebhookService`, por leitura).
+7. Reembolso tira a página do ar mesmo com outro pagamento aprovado valendo, como no cliente que pagou duas vezes e
+   recebeu uma de volta. E, quando a contestação de um pagamento deixa a página no ar por causa de outro, ela continua
+   com o plano e o prazo do último aprovado (`PaymentWebhookService`).
 8. Página sem plano aceita qualquer quantidade de fotos; ao escolher um plano menor, o excedente fica guardado e some
    da página.
 9. Página publicada sem foto mostra ilustração de apoio. Definir se a seção deveria sumir.
@@ -31,13 +31,8 @@ O que ficou de fora do redesenho, em ordem de urgência. Tudo aqui depende do do
 
 ## Técnico
 
-13. As janelas de detalhe do painel (conversa do chamado, acessos, avisos de pagamento) usam classes do Tailwind que o
-    CSS do Filament não traz, então saem sem estilo (`resources/views/filament`). Pede um tema próprio do Filament.
-14. A capa no cartão de link usa endereço assinado que vence em 24 horas. Página sem capa própria sai sem imagem.
-15. Os e-mails (`resources/views/emails`, `components/mail/layout.blade.php`) seguem com a cara antiga.
-16. A fonte Material Symbols inteira é baixada para usar poucas dezenas de ícones. Trocar por SVG.
-17. Dois gerenciadores de pacote: npm no `tests.yml`, pnpm no projeto.
-18. Sem explicação: por que o `tests.yml` passava nos PRs com a `APP_KEY` inválida que estava no `.env.testing`.
+13. A capa no cartão de link usa endereço assinado que vence em 24 horas. Página sem capa própria sai sem imagem.
+14. `public/favicon.svg` e `public/apple-touch-icon.png` ainda são o logotipo do Laravel. Falta uma marca própria.
 
 ## Arquivos de instrução dos agentes
 
@@ -57,5 +52,7 @@ O que ficou de fora do redesenho, em ordem de urgência. Tudo aqui depende do do
 - Botão Compartilhar, que só aparece com `navigator.share`.
 - Volta de verdade do Google. O teste simula a resposta dele em `GoogleAuthTest`.
 - Aparelho de verdade. Os testes usam os navegadores do Playwright.
-- Fotos da senha nova pelo link do e-mail, das páginas 419 e 500 e das outras telas do
-  Filament.
+- Fotos da senha nova pelo link do e-mail, das páginas 419 e 500 e das outras telas do Filament. As janelas de detalhe
+  do painel já são fotografadas.
+- E-mails em programa de e-mail de verdade (Gmail, Outlook, Mail). As fotos são deles abertos no navegador.
+- `tests.yml` e `lint.yml` depois da troca para pnpm: só rodam em PR. Os mesmos passos rodam no `check` do `screens.yml`.

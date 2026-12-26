@@ -6,7 +6,7 @@
         </div>
 
         <x-ui.button href="{{ route('pages.create') }}" class="w-full shrink-0 md:w-auto">
-            <span class="material-symbols-outlined" aria-hidden="true">add</span>
+            <x-ui.icon name="add" />
             Criar nova página
         </x-ui.button>
     </header>
@@ -44,7 +44,7 @@
                 @endforeach
 
                 <button type="button" wire:click="toggleSort" class="chip lg:ml-auto" title="Inverter a ordem">
-                    <span class="material-symbols-outlined" aria-hidden="true">swap_vert</span>
+                    <x-ui.icon name="swap_vert" />
                     {{ $sort === 'desc' ? 'Mais recentes' : 'Mais antigas' }}
                 </button>
             </div>

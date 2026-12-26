@@ -64,7 +64,7 @@
                     class="slot-button"
                 >
                     @if ($tile['url'] === '')
-                        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                        <x-ui.icon name="add" />
                     @else
                         <img src="{{ $tile['url'] }}" alt="" style="object-position: {{ $this->previewSite->sectionPhotoPosition('gallery', $tile['slot']) }}">
                     @endif

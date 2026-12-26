@@ -37,7 +37,7 @@ o `tests.yml` passa nos PRs com a chave inválida do `.env.testing`.
 
 | # | Onde | Defeito |
 | --- | --- | --- |
-| D1 | `database/seeders/Seeder002AdminUser.php:17` | Senha dos administradores escrita no código de um repositório público, e o seeder a regrava a cada execução. A senha antiga não deve ser usada em nenhum servidor. |
+| D1 | `database/seeders/Seeder002AdminUser.php:17` | O seeder regrava a senha dos administradores a cada execução. Trocar a senha antiga em qualquer servidor onde ele já rodou. |
 | D2 | `app/Livewire/Payments/Checkout.php:132` e `:203` | Cupom é só visual. A tela mostra desconto e total menor, mas `createPayment` manda só o produto do plano: o gateway cobra o preço cheio. |
 | D3 | `app/Livewire/Payments/Checkout.php:213` | Todo envio do checkout põe a página em "pagamento pendente", inclusive uma já publicada: abrir o checkout de uma página ativa e enviar tira a página do ar. |
 | D4 | `app/Livewire/CoupleSites/CoupleSite.php:124-126` | `normalizeTemplate()` grava no site antes da checagem de dono. Quem abre o editor da página de outro leva 404, mas a escrita já aconteceu. |
@@ -398,8 +398,7 @@ Arquivos:
 - `README.md`: reescrito para o projeto (o que é, como rodar, como testar, como rodar as telas no Actions, onde
   fica o design system e a área de conteúdo). `CLAUDE.md`: tirar o que não existe mais (T23) e apontar para
   `docs/`.
-- `tests.yml` e `lint.yml` não mudam nesta entrega: o `package-lock.json` fica e a escolha de um gerenciador
-  só vai para as pendências (T24).
+- Resolvido depois: só pnpm, sem `package-lock.json` (T24).
 - `docs/decisoes.md` completo e `docs/pendencias.md` com o que ficou de fora (seção 6).
 
 Prova:
@@ -415,8 +414,7 @@ Prova:
 
 ## 6. Pendências (não entram, ficam registradas)
 
-1. **Trocar a senha dos administradores em produção** se o seeder já rodou lá: a senha antiga é pública e está
-   no histórico. Limpar o histórico pede `push --force`, proibido aqui: decisão do dono.
+1. **Trocar a senha dos administradores em produção**, se o seeder já rodou lá.
 2. Cupom de verdade: cobrar o desconto no gateway (produto com preço menor ou cupom da AbacatePay) e só então
    devolver o campo ao checkout.
 3. Página sem plano aceita qualquer quantidade de fotos; ao escolher um plano menor, o excedente fica guardado
@@ -428,7 +426,7 @@ Prova:
 6. Textos legais (Privacidade, Termos): precisam ser escritos pelo dono; a área de conteúdo já aceita o endereço.
 7. E-mails (`resources/views/emails/*`, `components/mail/layout.blade.php`) seguem com a cara antiga.
 8. Ícones: a fonte Material Symbols inteira é baixada para usar poucas dezenas de ícones. Trocar por SVG.
-9. Dois gerenciadores de pacote (npm no `tests.yml`, pnpm no projeto).
+9. Resolvido: só pnpm, no projeto e nos testes.
 10. Rotas do cliente pedem `auth`, não `verified` (só segurança e aparência pedem). Confirmar se é de propósito.
 11. `Seeder004DemoPages` cria um usuário de teste com senha fraca; conferir se já rodou em produção.
 12. Não verificado: por que o `tests.yml` passa nos PRs com a `APP_KEY` inválida do `.env.testing`.

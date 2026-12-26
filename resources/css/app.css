@@ -105,21 +105,14 @@ select:focus[data-flux-control] {
         @apply cursor-not-allowed;
     }
 
-    /* A família vinha do stylesheet do Google; agora a fonte é nossa e a classe precisa
-       declarar tudo o que faz a ligadura virar ícone em vez de mostrar a palavra. */
-    .material-symbols-outlined {
-        font-family: var(--font-material-symbols-outlined);
-        font-weight: normal;
-        font-style: normal;
-        letter-spacing: normal;
-        text-transform: none;
-        white-space: nowrap;
-        word-wrap: normal;
-        direction: ltr;
+    /* Ícone do ui.icon: acompanha a cor do texto, e o tamanho dele é o da letra. */
+    .icon {
         display: inline-block;
-        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        flex-shrink: 0;
+        width: 1em;
+        height: 1em;
         font-size: 1.15rem;
-        line-height: 1;
+        fill: currentColor;
     }
 }
 
@@ -169,7 +162,7 @@ select:focus[data-flux-control] {
         @apply bg-transparent text-stamp underline decoration-1 underline-offset-4 hover:bg-paper-2 hover:decoration-2;
     }
 
-    .btn-ghost:has(.material-symbols-outlined) {
+    .btn-ghost:has(.icon) {
         @apply no-underline;
     }
 
@@ -346,7 +339,7 @@ select:focus[data-flux-control] {
         overflow-wrap: anywhere;
     }
 
-    .notice > .material-symbols-outlined {
+    .notice > .icon {
         color: var(--tone);
         font-size: 1.5rem;
     }
@@ -520,11 +513,11 @@ select:focus[data-flux-control] {
         display: none;
     }
 
-    .accordion > summary > .material-symbols-outlined {
+    .accordion > summary > .icon {
         transition: rotate var(--mid) var(--curve);
     }
 
-    .accordion[open] > summary > .material-symbols-outlined {
+    .accordion[open] > summary > .icon {
         rotate: 180deg;
     }
 
@@ -549,7 +542,7 @@ select:focus[data-flux-control] {
         @apply bg-card font-semibold text-ink shadow-short;
     }
 
-    .nav-item[aria-current='page'] .material-symbols-outlined {
+    .nav-item[aria-current='page'] .icon {
         @apply text-stamp;
     }
 
@@ -600,11 +593,11 @@ select:focus[data-flux-control] {
         @apply border-stamp font-semibold text-ink;
     }
 
-    .tabbar a .material-symbols-outlined {
+    .tabbar a .icon {
         font-size: 1.5rem;
     }
 
-    .tabbar a[aria-current='page'] .material-symbols-outlined {
+    .tabbar a[aria-current='page'] .icon {
         @apply text-stamp;
     }
 

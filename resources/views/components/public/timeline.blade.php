@@ -37,7 +37,7 @@
                                     aria-label="Trocar a foto do capítulo {{ $index + 1 }}"
                                     title="Trocar a foto deste capítulo"
                                 >
-                                    <span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>
+                                    <x-ui.icon name="swap_horiz" />
                                 </button>
                             @endif
                         </div>
@@ -60,7 +60,7 @@
                                     class="mt-2 inline-flex min-h-tap items-center gap-1 font-medium text-danger underline underline-offset-4"
                                     wire:click="askConfirm('removeTimelineItem', '{{ $index }}', 'Remover este capítulo?', 'O texto e a foto ligada a ele saem da linha do tempo.')"
                                 >
-                                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                                    <x-ui.icon name="delete" />
                                     Remover capítulo
                                 </button>
                             @endif
@@ -72,7 +72,7 @@
             @if ($editable && $site->canAddTimelineItem())
                 <div @class(['mt-10', '@5xl:col-span-8 @5xl:col-start-5' => $variant === 'lista'])>
                     <x-ui.button variant="secondary" wire:click="addTimelineItem" target="addTimelineItem">
-                        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                        <x-ui.icon name="add" />
                         Adicionar capítulo
                     </x-ui.button>
                 </div>

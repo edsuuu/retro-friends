@@ -53,7 +53,8 @@
                 aria-label="Mostrar senha"
                 :aria-pressed="visible"
             >
-                <span class="material-symbols-outlined !text-[22px]" aria-hidden="true" x-text="visible ? 'visibility_off' : 'visibility'">visibility</span>
+                <x-ui.icon name="visibility" class="!text-[22px]" x-show="! visible" />
+                <x-ui.icon name="visibility_off" class="!text-[22px]" x-show="visible" x-cloak />
             </button>
         @endif
     </div>

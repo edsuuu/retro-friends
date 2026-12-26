@@ -37,7 +37,7 @@
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="nav-item w-full">
-                <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+                <x-ui.icon name="logout" />
                 Sair
             </button>
         </form>
@@ -50,7 +50,7 @@
     class="sidebar-toggle hidden size-11 items-center justify-center rounded-control text-ink-2 hover:bg-card hover:text-ink lg:inline-flex"
     aria-label="Mostrar ou ocultar o menu"
 >
-    <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+    <x-ui.icon name="menu" />
 </button>
 
 <div class="app-content min-w-0 flex-1">
@@ -60,7 +60,7 @@
 <nav aria-label="Menu principal" class="tabbar lg:hidden">
     @foreach ($links as $link)
         <a href="{{ route($link['route']) }}" wire:navigate @if (request()->routeIs(...$link['match'])) aria-current="page" @endif>
-            <span class="material-symbols-outlined" aria-hidden="true">{{ $link['icon'] }}</span>
+            <x-ui.icon :name="$link['icon']" />
             {{ $link['label'] }}
         </a>
     @endforeach
