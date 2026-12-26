@@ -1,10 +1,10 @@
 name: screens
 
-# Prova da branch do redesign, sem PR: qualidade (check) e fotos das telas (screens).
+# Prova das branches de trabalho, sem PR: qualidade (check) e fotos das telas (screens).
 # Não usa environment nem segredo: o composer.lock só tem o Flux gratuito.
 on:
   push:
-    branches: [work/redesign]
+    branches: ['work/**']
     paths-ignore: ['docs/**']
   workflow_dispatch:
 
@@ -91,12 +91,12 @@ jobs:
       - name: Instalar o Playwright
         working-directory: tests/screens
         run: |
-          npm ci
-          npx playwright install --with-deps
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps
 
       - name: Fotografar as telas
         working-directory: tests/screens
-        run: npx playwright test
+        run: pnpm exec playwright test
 
       - name: Mostrar o erro do servidor
         if: always()
