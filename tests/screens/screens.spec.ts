@@ -485,6 +485,26 @@ test.describe(() => {
     });
 });
 
+// Para antes de confirmar: sem o código certo a proteção não liga, e a próxima visita à tela descarta a chave.
+test.describe(() => {
+    test.use({ viewport: { width: 320, height: 568 }, storageState: session('administrador') });
+
+    test('dois fatores 320: a janela de ligar chega ao código', async ({ page, browserName }) => {
+        await page.goto('/configuracoes/seguranca', { waitUntil: 'networkidle' });
+        await page.getByRole('button', { name: 'Ativar 2FA' }).click();
+
+        const dialog = page.getByRole('dialog').filter({ hasText: 'Ligar a autenticação de dois fatores' });
+        await expect(dialog.locator('svg').first()).toBeVisible();
+        await dialog.getByRole('button', { name: 'Continuar', exact: true }).click();
+
+        const digit = page.getByLabel('Número 1 de 6');
+        await expect(digit).toBeVisible();
+        expect((await digit.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+        expect(await sideScroll(page)).toEqual([]);
+        await page.screenshot({ path: `shots/${browserName}/320/ligar-dois-fatores.jpg`, quality: 80, animations: 'disabled' });
+    });
+});
+
 // Usa as fotos do rascunho semeado: em APP_ENV=testing o Livewire troca o disco do envio por um que só existe no Pest.
 // Escolhe a foto que já estava no lugar e volta o recorte ao centro, para não mudar as fotos dos outros navegadores.
 test.describe(() => {

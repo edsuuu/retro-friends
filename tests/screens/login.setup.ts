@@ -44,6 +44,9 @@ test('entrar com dois fatores pede o código', async ({ page, browser }) => {
     await expect(other).toHaveURL(/\/autenticacao-dois-fatores$/);
     await other.waitForLoadState('networkidle');
     await other.getByRole('button', { name: 'Usar um código de recuperação' }).click();
+    await other.locator('#recovery_code').fill('codigo-errado');
+    await other.getByRole('button', { name: 'Continuar', exact: true }).click();
+    await expect(other.getByText('Código de recuperação inválido.')).toBeVisible();
     await other.locator('#recovery_code').fill(seed.recoveryCode);
     await other.getByRole('button', { name: 'Continuar', exact: true }).click();
     await expect(other).toHaveURL(/\/painel$/);
