@@ -1,9 +1,9 @@
-{{-- O foco começa aqui: sem isso a janela abre rolada até o primeiro controle, que fica no fim. --}}
-<table class="detail-table" tabindex="-1" autofocus>
+{{-- O foco começa na primeira linha: sem isso a janela abre rolada até o primeiro controle, que fica no fim. --}}
+<table class="detail-table">
     <tbody>
         @foreach ($record->detailRows() as $label => $value)
             <tr>
-                <th scope="row">{{ $label }}</th>
+                <th scope="row" @if ($loop->first) tabindex="-1" autofocus @endif>{{ $label }}</th>
                 <td>{{ $value ?: '-' }}</td>
             </tr>
         @endforeach
