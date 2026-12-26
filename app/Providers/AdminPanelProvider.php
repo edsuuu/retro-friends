@@ -60,6 +60,7 @@ final class AdminPanelProvider extends PanelProvider
                 Authenticate::class,
             ])
             // Mesma faixa do site: quem administra também precisa ver que está em teste.
-            ->renderHook(PanelsRenderHook::BODY_START, fn (): View => view('components.ui.sandbox-banner'));
+            ->renderHook(PanelsRenderHook::BODY_START, fn (): View => view('components.ui.sandbox-banner'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('filament.styles'));
     }
 }
