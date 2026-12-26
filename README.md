@@ -3,6 +3,8 @@
 Site em que a pessoa monta uma página com fotos, datas e textos de um casal, uma amizade, um aniversário ou uma
 retrospectiva, paga uma vez e compartilha o link ou o QR Code.
 
+Página do projeto: https://edsuuu.github.io/retro-friends/
+
 - **Modelos:** 12, três por tipo de página, abertos em `/modelos`.
 - **Editor:** cinco telas (modelo, capa, fotos, momentos e publicar), com a página de verdade ao lado.
 - **Pagamento:** AbacatePay. A página vai ao ar quando o aviso de pagamento chega.
@@ -30,6 +32,10 @@ ninguém vê: o primeiro acesso sai por "Esqueceu sua senha?".
 As outras variáveis estão em `.env.example`. Sem `ABACATEPAY_*` não há cobrança, e sem `GOOGLE_*` não há entrada
 com o Google.
 
+`ABACATEPAY_WEBHOOK_SECRET` é obrigatória para receber pagamentos. Use o mesmo segredo cadastrado no webhook da
+AbacatePay. Sem ela, o aviso de pagamento é recusado, a página não vai ao ar e o motivo fica em
+`storage/logs/payments-<data>.log`.
+
 ## Mudar os textos do site
 
 Em `/admin`, menu **Conteúdo do site**: textos da página inicial, rodapé, endereço do suporte e os textos prontos de
@@ -49,7 +55,7 @@ o trecho Blade para copiar. Fora da produção fica aberto; em produção, só p
 
 ```bash
 php artisan test       # Pest, com SQLite em memória
-composer phpstan       # análise estática, nível 9
+composer phpstan       # análise estática, nível máximo (10)
 composer lint:check    # estilo e Rector, sem alterar arquivo
 composer check         # os três; aqui o lint corrige os arquivos
 ```
@@ -64,7 +70,7 @@ O Playwright roda no GitHub Actions, em `.github/workflows/screens.yml`: Chromiu
 - controle que o Tab não alcança, foco sem contorno ou coberto, na página inicial e no editor;
 - animação com movimento reduzido ligado.
 
-O workflow roda a cada push na branch `work/redesign`, menos quando só `docs/` mudou. Para acompanhar e baixar as
+O workflow roda a cada push em branch `work/`, menos quando só `docs/` ou a página do projeto mudou. Para acompanhar e baixar as
 fotos:
 
 ```bash
@@ -75,6 +81,8 @@ gh run download <id> --name telas --dir telas
 
 As fotos vêm em `telas/<navegador>/<largura>/<tela>.jpg`, e `telas/relatorio.json` lista o que falhou. Os testes
 ficam em `tests/screens`, e o banco deles vem do `ScreensSeeder`.
+
+A página do projeto fica em `page/` e tem o teste dela, `page.yml`, com as fotos no artefato `page`.
 
 ## Documentação
 

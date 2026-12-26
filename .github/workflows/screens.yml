@@ -5,7 +5,8 @@ name: screens
 on:
   push:
     branches: ['work/**']
-    paths-ignore: ['docs/**']
+    # A página do projeto tem o teste dela, em page.yml.
+    paths-ignore: ['docs/**', 'page/**', 'tests/screens/page.*', '.github/workflows/page*.yml']
   workflow_dispatch:
 
 permissions:

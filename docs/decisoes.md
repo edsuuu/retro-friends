@@ -476,3 +476,36 @@ Sem foto: criar a senha nova pelo link do e-mail, páginas 419 e 500, e os e-mai
 
 ### 78. Arquivos dos agentes
 - Escolha: `CLAUDE.md` e `.claude/` continuam como estavam, pelo motivo do item 65.
+
+## Página do projeto
+
+### 79. Onde mora e como sai
+- Escolha: HTML, CSS e JavaScript puros em `page/`, publicados por `pages.yml` só quando `page/**` muda na `main`.
+- O `page.yml` testa a página nos três navegadores, servida em `/retro-friends/`, o mesmo subcaminho do GitHub Pages.
+- O `screens.yml` ignora `page/**`: uma mudança de texto da página não custa os 17 minutos das telas.
+
+### 80. Cara da página
+- Escolha: as fontes e as cores de `tokens.css`, com o âmbar `--date` como chão da primeira dobra e do rodapé. O
+  vermelho `--stamp` só aparece no carimbo e nunca sobre o âmbar, onde dá 2,94:1.
+- Só o tema claro: o âmbar é a identidade e as imagens são do tema claro do produto.
+- A primeira dobra tem as palavras em cima e a imagem na largura toda embaixo. Em duas colunas, "retrospectiva" não
+  cabia ao lado da imagem no tamanho pedido.
+- Sem `:has()` as doze imagens aparecem em sequência. Sem JavaScript somem só o cálculo da data e as entradas animadas.
+
+### 81. Imagens da página
+- `tests/screens/page-shots.spec.ts` roda depois das outras fotos, troca os degradês semeados pelas ilustrações do
+  produto e grava em `shots/pagina`. As imagens de `page/media` saem dali, convertidas para WebP com `cwebp`.
+- No celular cada modelo é cortado onde o título dele aparece; o teste fotografa os 12 em 375 e em 1440 px.
+- `editor-partes-390.webp` é a coluna do formulário recortada da foto de `editor-momentos` em 1440 px.
+- O mosaico usa recortes das fotos da execução 51976300102, a mesma dos números da página.
+
+### 82. O que a página não diz
+- Não aponta para endereço no ar: o nome citado em `DEPLOY.md` não resolvia em 26/12/2026.
+- Os limites trazem link para este arquivo.
+- A página conta o que o código faz hoje: o prazo vencido fecha o link, mas não grava o estado Expirado, e mudar o
+  preço no painel não muda o produto na AbacatePay. Quando isso for corrigido no produto, o texto muda junto.
+
+### 83. Segredo do webhook de pagamento
+- Escolha: `ABACATEPAY_WEBHOOK_SECRET` é obrigatória em todo ambiente. A rota responde sempre o mesmo 401, e a falta da
+  variável aparece só no log `payments`.
+- Motivo: quem opera o site descobre a causa no log, e a resposta não fala da configuração do servidor.

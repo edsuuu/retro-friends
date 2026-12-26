@@ -21,5 +21,20 @@ export default defineConfig({
             use: { browserName },
             dependencies: ['entrada'],
         })),
+        // Troca os arquivos das fotos semeadas, então espera as fotos de todas as telas.
+        {
+            name: 'pagina-fotos',
+            testMatch: 'page-shots.spec.ts',
+            grep: /ilustrações/,
+            use: { browserName: 'chromium' as const },
+            dependencies: ['chromium', 'firefox', 'webkit'],
+        },
+        {
+            name: 'pagina',
+            testMatch: 'page-shots.spec.ts',
+            grepInvert: /ilustrações/,
+            use: { browserName: 'chromium' as const },
+            dependencies: ['pagina-fotos'],
+        },
     ],
 });
