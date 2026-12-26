@@ -512,11 +512,24 @@ Sem foto: criar a senha nova pelo link do e-mail, páginas 419 e 500, e os e-mai
 
 ### 84. Preço alterado no painel
 - Opções: devolver o `PlanObserver`, que valia para qualquer gravação; sincronizar só na edição do painel.
-- Escolha: editar nome ou preço no painel marca o plano como pendente na mesma gravação e chama a sincronização do botão
-  Re-sincronizar. Os outros campos não vão para a AbacatePay e não disparam nada.
+- Escolha: editar nome ou preço no painel marca o plano como Sincronizando na mesma gravação e chama a sincronização do
+  botão Re-sincronizar. Os outros campos não vão para a AbacatePay e não disparam nada.
 - A documentação da AbacatePay diz que o preço não muda depois que o produto é criado, e a referência da API não traz
   rota de edição. Por isso a sincronização cria outro produto e o plano passa a apontar para ele.
 - Motivo: o seeder grava planos com id de produto que já existe, e gravar por ele não pode criar produto novo.
-- Se a AbacatePay recusar, o plano fica como Falhou, o botão aparece e o checkout continua cobrando pelo produto
-  anterior, enquanto a tela mostra o preço novo. Recusar a venda nesse estado é regra de negócio, a decidir pelo dono.
+- Se a AbacatePay recusar, o plano fica como Falhou, o botão aparece e a venda para, como explica o item 85.
 - Plano criado no painel continua nascendo pendente, sem produto, até alguém clicar em Re-sincronizar.
+
+### 85. Venda parada enquanto o preço não é aceito
+- Decisão do dono: plano com preço recusado não é vendido até a AbacatePay aceitar.
+- Opções: vender só o plano Sincronizado; parar só nos estados em que a tela e a cobrança podem discordar.
+- Escolha: ficam fora de venda os planos Falhou, Sincronizando e os sem produto na AbacatePay, que já não geravam
+  cobrança. Pendente com produto continua à venda, porque é assim que o seeder grava os três planos.
+- "Sincronizando" é um valor novo da coluna que já existia, sem migration. Se a sincronização morrer no meio, o plano
+  continua fora de venda e o botão Re-sincronizar resolve.
+- Vale para a edição de nome também: o estado Falhou não diz qual dos dois foi recusado.
+- `PaymentService` relê o plano antes de cobrar e compara o preço com o que a tela mostrou. Se mudou, a tela mostra os
+  dois valores e só o envio seguinte cobra.
+- Se o preço mudar de novo durante a sincronização, o produto criado não é usado e o plano fica como Falhou.
+- O plano fora de venda continua na página inicial e no editor. O aviso aparece no checkout, e "Fora de venda" aparece
+  embaixo do nome do plano no painel.
