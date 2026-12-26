@@ -191,8 +191,9 @@ Achados que não estavam no plano, para as etapas 2 a 4:
 - `--rail` e `--tabbar` dizem quanto a casca ocupa; o botão "Editar" e o da música desviam por elas.
 
 ### 31. Calha da barra de rolagem
-- Escolha: `scrollbar-gutter` só a partir de 1024 px.
-- Motivo: ela evita o pulo da página ao abrir janela no computador; no celular só roubava 15 px.
+- Escolha: `scrollbar-gutter` só na área do cliente e a partir de 1024 px.
+- Motivo: ela evita o pulo da página nas janelas que travam a rolagem, e todas ficam lá. Nas outras telas só
+  deixava uma faixa vazia de 15 px.
 
 ### 32. Janela
 - Escolha: `<dialog>` aberto por `showModal()`. Ainda sem ligação com propriedade do Livewire.
