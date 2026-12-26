@@ -32,44 +32,24 @@
         @fonts
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-        <!-- @fluxAppearance -->
 
         @livewireStyles
     </head>
-    <body @class(['flex min-h-screen flex-col bg-background text-on-background', 'overflow-hidden' => $layout === 'auth'])>
+    <body class="flex min-h-dvh flex-col">
+        <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
+
         <x-ui.sandbox-banner />
 
-        @if($layout === 'sidebar')
-            <x-sidebar />
-        @elseif($layout === 'client')
-            <div class="sidebar-panel">
-                <x-client.sidebar />
-            </div>
-
-            <button
-                type="button"
-                onclick="document.documentElement.classList.toggle('sidebar-hidden'); localStorage.setItem('sidebar', document.documentElement.classList.contains('sidebar-hidden') ? 'hidden' : 'shown')"
-                class="sidebar-toggle z-40 hidden h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-primary md:inline-flex"
-                aria-label="Mostrar ou ocultar o menu"
-            >
-                <span class="material-symbols-outlined">menu</span>
-            </button>
-        @elseif(in_array($layout, ['navbar', 'checkout'], true))
+        @if (in_array($layout, ['navbar', 'checkout', 'auth'], true))
             <x-ui.navbar :context="$layout" />
-        @elseif($layout === 'public')
-            {{-- No navbar for public share page --}}
         @endif
 
-        @if($layout === 'auth')
-            {{-- flex-1 em vez de h-dvh: com a faixa de sandbox no topo, altura cheia estouraria a tela. --}}
-            <div class="app-shell relative min-h-0 w-full flex-1 overflow-hidden">
-                <x-ui.navbar :context="$layout" />
-                {{ $slot }}
-            </div>
+        @if ($layout === 'client')
+            <x-client.shell>
+                <div id="conteudo" tabindex="-1" class="outline-none">{{ $slot }}</div>
+            </x-client.shell>
         @else
-            <div @class(['app-shell min-w-0 flex-1 transition-[margin] duration-300', 'md:ml-64' => $layout === 'sidebar', 'app-content pt-14 md:pt-0' => $layout === 'client'])>
-                {{ $slot }}
-            </div>
+            <div id="conteudo" tabindex="-1" @class(['min-w-0 flex-1 outline-none', 'flex flex-col' => $layout === 'auth'])>{{ $slot }}</div>
         @endif
 
         @livewireScripts

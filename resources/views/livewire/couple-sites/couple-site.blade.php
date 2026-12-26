@@ -10,7 +10,7 @@
             x-show="! editor"
             x-on:click="editor = true"
             x-transition.opacity
-            class="retro-btn retro-btn-primary fixed bottom-6 right-6 z-40 cursor-pointer !rounded-full shadow-lg"
+            class="retro-btn retro-btn-primary fixed bottom-[calc(var(--tabbar)+1rem)] right-6 z-40 cursor-pointer !rounded-full shadow-lg"
     >
         <span class="material-symbols-outlined">edit</span>
         Editar
