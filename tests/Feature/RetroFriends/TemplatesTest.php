@@ -15,7 +15,10 @@ test('a galeria leva aos doze modelos e cada um abre sem gravar nada', function 
             $this->get(route('templates.show', [$type, $template]))
                 ->assertOk()
                 ->assertSee('Exemplo do modelo '.$name)
-                ->assertSee('<title>Modelo '.$name, false);
+                ->assertSee('<title>Modelo '.$name, false)
+                // Classe com "@" e parêntese dentro de @class faz o Blade deixar o código na tela.
+                ->assertDontSee('@class')
+                ->assertDontSee('$variant');
 
             expect(CoupleSite::example(CoupleSiteType::from($type), $template)->templateComponent())
                 ->toBe('public.templates.'.$type.'.'.$template);

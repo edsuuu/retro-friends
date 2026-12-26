@@ -562,8 +562,15 @@ select:focus[data-flux-control] {
         overflow-wrap: anywhere;
     }
 
+    /* As mesmas medidas de tokens.css, com a largura da página (cqi) no lugar da janela (vw). */
+    .public-page > * {
+        --size-subtitle: clamp(1.25rem, 1.125rem + 0.625cqi, 1.625rem);
+        --size-title: clamp(1.75rem, 1.417rem + 1.667cqi, 2.75rem);
+        --size-hero: clamp(2.25rem, 1.5rem + 3.75cqi, 4.5rem);
+    }
+
     .page-section {
-        padding-block: clamp(3rem, 2rem + 4vw, 6rem);
+        padding-block: clamp(3rem, 2rem + 4cqi, 6rem);
     }
 
     /* Foto da capa atrás da página inteira: a seção sem cor própria vira papel para o texto se ler. */
@@ -641,7 +648,7 @@ select:focus[data-flux-control] {
 
     .stats dd {
         @apply font-mono leading-none font-medium whitespace-nowrap;
-        font-size: clamp(1.75rem, 1rem + 2.6vw, 3.5rem);
+        font-size: clamp(1.75rem, 1rem + 2.6cqi, 3.5rem);
     }
 
     /* Foto da galeria na borda de papel. */

@@ -6,7 +6,7 @@
             <div class="retro-container flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between">
                 <p><strong class="font-semibold">Exemplo do modelo {{ $name }}.</strong> <span class="text-ink-2">Textos, data e imagens são de demonstração.</span></p>
 
-                <div class="flex flex-wrap gap-3">
+                <div class="flex flex-wrap gap-3 md:shrink-0 md:flex-nowrap">
                     <x-ui.button variant="secondary" href="{{ route('templates.index') }}" class="max-sm:flex-1">Todos os modelos</x-ui.button>
                     <x-ui.button href="{{ route('dashboard') }}" class="max-sm:flex-1">Criar minha página</x-ui.button>
                 </div>

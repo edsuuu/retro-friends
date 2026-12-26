@@ -11,7 +11,7 @@
         <div class="film-strip" role="region" aria-label="Fotos, role para o lado" tabindex="0">
             <div class="flex w-max gap-3 px-edge">
                 @foreach ($site->galleryTiles(8, $editable) as $index => $photo)
-                    <x-public.photo-tile :site="$site" :photo="$photo" :index="$index" :editable="$editable" class="aspect-[4/3] w-[clamp(15rem,28vw,30rem)] !border-0 !bg-black [--rim:0px]" />
+                    <x-public.photo-tile :site="$site" :photo="$photo" :index="$index" :editable="$editable" class="aspect-[4/3] w-[clamp(15rem,28cqi,30rem)] !border-0 !bg-black [--rim:0px]" />
                 @endforeach
             </div>
         </div>

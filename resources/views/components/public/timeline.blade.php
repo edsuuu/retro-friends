@@ -16,7 +16,7 @@
                 @foreach ($site->timelineItems() as $index => $item)
                     <li wire:key="timeline-{{ $index }}" @class([
                         'grid items-center gap-6 @3xl:grid-cols-2 @3xl:gap-12 @5xl:gap-16' => $variant !== 'lista',
-                        'grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-4 py-6 @2xl:grid-cols-[11rem_minmax(0,1fr)] @2xl:gap-8 @2xl:py-8' => $variant === 'lista',
+                        'grid grid-cols-[5.5rem_1fr] items-start gap-4 py-6 @2xl:grid-cols-[11rem_1fr] @2xl:gap-8 @2xl:py-8' => $variant === 'lista',
                     ])>
                         <div
                             @class(['photo-frame relative', '!p-1.5 @2xl:!p-2.5' => $variant === 'lista', '@3xl:order-2' => $variant !== 'lista' && $loop->even, 'photo-slot' => $editable])
