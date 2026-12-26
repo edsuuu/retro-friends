@@ -436,3 +436,8 @@ Sem foto: criar a senha nova pelo link do e-mail, páginas 419 e 500, e os e-mai
 
 ### 70. Plano de página no ar
 - Escolha: o servidor recusa a troca de plano pelo editor em página no ar, como a tela já escondia.
+
+### 71. Tela do código de dois fatores
+- Fotografada pela primeira vez. As casas do código tinham 32 x 40 px e borda apagada; agora têm 48 px de altura e pelo
+  menos 44 de largura na tela de entrada. Na janela de ligar a proteção, em 320 px, a largura fica menor.
+- Os avisos de código inválido e os textos da janela saíam em inglês. Faltavam em `lang/pt_BR.json`.
