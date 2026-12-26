@@ -230,6 +230,8 @@ final class Checkout extends Component
 
     public function render(): View
     {
-        return view('livewire.payments.checkout');
+        return view('livewire.payments.checkout', [
+            'publicUrl' => CoupleSite::publicUrlFor($this->site->user_id, Str::slug($this->site_slug) ?: '...'),
+        ]);
     }
 }
