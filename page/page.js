@@ -3,7 +3,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 page.classList.add('js');
 
-// Cada estado bate uma vez ao entrar; os carimbos dos anteriores ficam riscados.
+// Cada estado bate uma vez ao entrar.
 const scenes = [...document.querySelectorAll('.scene')];
 const watcher = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
@@ -12,19 +12,23 @@ const watcher = new IntersectionObserver((entries) => {
         }
 
         watcher.unobserve(target);
-
-        if (target.matches('.mosaic')) {
-            target.classList.add('in');
-            continue;
-        }
-
-        const scene = target.closest('.scene');
-        scene.classList.add('in');
-        scenes.slice(0, scenes.indexOf(scene)).forEach((earlier) => earlier.classList.add('in', 'past'));
+        (target.closest('.scene') ?? target).classList.add('in');
     }
 }, { rootMargin: '0px 0px -15% 0px' });
 
 document.querySelectorAll('.scene h3, .mosaic').forEach((element) => watcher.observe(element));
+
+// O carimbo do estado anterior só é riscado quando o seguinte passa do meio da tela.
+const striker = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) {
+            striker.unobserve(target);
+            scenes.slice(0, scenes.indexOf(target.closest('.scene'))).forEach((earlier) => earlier.classList.add('in', 'past'));
+        }
+    }
+}, { rootMargin: '0px 0px -50% 0px' });
+
+document.querySelectorAll('.scene h3').forEach((element) => striker.observe(element));
 
 // Os outros onze modelos só baixam quando alguém chega perto da escolha.
 const hero = document.querySelector('.hero');

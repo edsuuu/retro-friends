@@ -93,9 +93,11 @@ for (const [width, height] of [[375, 667], [1440, 900]]) {
         await page.goto('./', { waitUntil: 'networkidle' });
 
         for (const id of ['rascunho', 'pendente', 'ativo', 'expirado']) {
+            await page.locator(`#${id}`).evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - 200));
             await page.locator(`#${id}`).evaluate((element) => element.scrollIntoView());
             await page.waitForTimeout(900);
             await expect(page.locator(`#${id} h3`)).toHaveCSS('opacity', '1');
+            await expect(page.locator(`#${id}`), 'riscado antes da hora').not.toHaveClass(/past/);
             await page.screenshot({ path: `shots/page/${browserName}-${width}-${id}.jpg`, quality: 85 });
         }
 
