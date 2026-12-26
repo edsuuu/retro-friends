@@ -374,7 +374,7 @@ th:last-child, td:last-child { padding-right: 0; text-align: right; white-space:
 
 .figures { margin-block: 28px 32px; font: 500 var(--size-small) / 1.6 var(--mono); }
 
-/* Linhas de mesma altura: cada foto cresce na proporção dela. */
+/* Linhas de mesma altura: cada foto cresce na proporção dela. A altura em vw mantém as mesmas fotos em cada linha. */
 .mosaic { --row: 12.5rem; display: flex; flex-wrap: wrap; gap: 8px; padding: 0 8px; list-style: none; }
 
 .mosaic img { aspect-ratio: var(--r); object-fit: cover; object-position: top; }
@@ -397,11 +397,11 @@ th:last-child, td:last-child { padding-right: 0; text-align: right; white-space:
 @media (min-width: 48rem) {
     .proof-text { grid-template-columns: 1fr 1fr; }
 
-    .mosaic { --row: 14rem; }
+    .mosaic { --row: 29vw; }
 }
 
 @media (min-width: 64rem) {
-    .mosaic { --row: 17rem; }
+    .mosaic { --row: 18vw; }
 
     .system { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: 48px; }
 }
@@ -426,7 +426,7 @@ pre { overflow-x: auto; min-width: 0; padding: 20px; border: 1px solid var(--lin
 
     .run { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 48px; padding-block: 96px; }
 
-    pre { padding: 32px; font-size: 1.125rem; }
+    pre { padding: clamp(24px, 2.2vw, 32px); font-size: clamp(1rem, 1.25vw, 1.125rem); }
 }
 
 footer { display: grid; gap: 8px 48px; padding: 40px var(--edge); background: var(--date); }
