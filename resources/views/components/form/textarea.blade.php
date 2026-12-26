@@ -1,9 +1,9 @@
 @props([
+    'id'         => null,
     'label'      => '',
     'wire'       => null,
     'placeholder' => '',
     'required'   => false,
-    'optional'   => false,
     'rows'       => 5,
     'help_text'  => null,
     'error'      => null,
@@ -13,44 +13,41 @@
 
 <div>
     @if($label)
-        <label for="{{ $attributes->get('id') }}" class="retro-label">
+        <label for="{{ $id }}" class="field-label">
             {{ $label }}
-            @if($required)
-                <span class="text-error">*</span>
-            @elseif($optional)
-                <span class="text-on-surface-variant font-normal">(opcional)</span>
+            @if(! $required && ! $attributes->get('readonly') && ! $attributes->get('disabled'))
+                <span class="font-normal text-ink-2">(opcional)</span>
             @endif
         </label>
     @endif
 
-    <div class="retro-field">
-        <textarea
-            id="{{ $attributes->get('id') }}"
-            @if ($wire) wire:model{{ $live ? '.live.debounce.400ms' : '' }}="{{ $wire }}" @endif
-            @if ($required) required @endif
-            @if ($attributes->get('readonly') || $attributes->get('disabled')) tabindex="-1" @endif
-            aria-invalid="{{ ($error ?? false) || $errors->has($wire ?? $attributes->get('id')) ? 'true' : 'false' }}"
-            rows="{{ $rows }}"
-            placeholder="{{ $placeholder }}"
-            aria-invalid="{{ filled($error) || $errors->has($wire ?? (string) $attributes->get('id')) ? 'true' : 'false' }}"
-            {{ $attributes->except(['id', 'required', 'optional', 'class']) }}
-            @class([
-                'retro-input resize-none',
-                'retro-locked' => $attributes->get('readonly') || $attributes->get('disabled'),
-                $attributes->get('class', ''),
-            ])
+    <textarea
+        id="{{ $id }}"
+        @if ($wire) wire:model{{ $live ? '.live.debounce.400ms' : '' }}="{{ $wire }}" @endif
+        @if ($required) required @endif
+        @if ($attributes->get('readonly') || $attributes->get('disabled')) tabindex="-1" @endif
+        rows="{{ $rows }}"
+        @if(filled($placeholder)) placeholder="{{ $placeholder }}" @endif
+        aria-invalid="{{ filled($error) || $errors->has($wire ?? (string) $id) ? 'true' : 'false' }}"
+        @if ($help_text) aria-describedby="{{ $id }}-help" @endif
+        aria-errormessage="{{ $id }}-error"
+        {{ $attributes->except('class') }}
+        @class([
+            'field-control resize-y',
+            'field-locked' => $attributes->get('readonly') || $attributes->get('disabled'),
+            $attributes->get('class', ''),
+        ])
 >{{ $value ?? (isset(${$wire}) ? ${$wire} : '') }}</textarea>
-    </div>
 
     @if($help_text)
-        <p class="mt-2 text-sm text-on-surface-variant">{{ $help_text }}</p>
+        <p id="{{ $id }}-help" class="field-help">{{ $help_text }}</p>
     @endif
 
     @if ($error)
-        <p class="mt-2 text-sm text-error">{{ $error }}</p>
+        <p id="{{ $id }}-error" class="field-error" role="alert">{{ $error }}</p>
     @else
-        @error($wire ?? $attributes->get('id'))
-            <p class="mt-2 text-sm text-error">{{ $message }}</p>
+        @error($wire ?? $id)
+            <p id="{{ $id }}-error" class="field-error" role="alert">{{ $message }}</p>
         @enderror
     @endif
 </div>

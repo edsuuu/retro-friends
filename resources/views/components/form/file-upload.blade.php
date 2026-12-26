@@ -55,15 +55,15 @@
     x-on:livewire-upload-error="enviando = false; erro = 'Não foi possível enviar. Confira o tamanho do arquivo e tente de novo.'"
     x-on:livewire-upload-progress="progresso = $event.detail.progress"
 >
-    <label for="{{ $campo ?? $attributes->get('id') ?? 'file-upload' }}" class="retro-label">
+    <label for="{{ $campo ?? $attributes->get('id') ?? 'file-upload' }}" class="field-label">
         {{ $label }}
         @if($attributes->get('optional'))
-            <span class="text-on-surface-variant font-normal">(opcional)</span>
+            <span class="font-normal text-ink-2">(opcional)</span>
         @endif
     </label>
 
     @if($description)
-        <p class="mb-3 text-sm text-on-surface-variant">{{ $description }}</p>
+        <p class="mb-3 text-small text-ink-2">{{ $description }}</p>
     @endif
 
     <label
@@ -71,16 +71,17 @@
         x-on:dragover.prevent="arrastando = true"
         x-on:dragleave.prevent="arrastando = false"
         x-on:drop.prevent="soltar($event)"
-        x-bind:class="arrastando ? 'border-primary bg-primary-container/20' : 'border-outline-variant/60 bg-surface-container-lowest hover:border-primary hover:bg-surface-container'"
-        class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors"
+        x-bind:class="arrastando && 'field-drop-over'"
+        @class(['field-drop relative', 'field-locked' => $attributes->get('disabled')])
     >
-        <span class="material-symbols-outlined text-3xl text-primary" x-text="arrastando ? 'file_download' : 'cloud_upload'">cloud_upload</span>
+        <span class="material-symbols-outlined !text-3xl text-stamp" aria-hidden="true" x-text="arrastando ? 'file_download' : 'cloud_upload'">cloud_upload</span>
 
-        <span class="font-label-md text-label-md text-on-surface">
-            Clique para escolher ou arraste {{ $multiple ? 'as imagens' : 'a imagem' }} aqui
+        <span class="text-base font-semibold text-ink">
+            Escolher {{ $multiple ? 'fotos' : 'foto' }}
+            <span class="hidden font-normal pointer-fine:inline">ou arrastar para cá</span>
         </span>
 
-        <span class="font-caption text-caption text-on-surface-variant">
+        <span class="text-small text-ink-2">
             JPG, PNG, WEBP ou GIF até {{ config('uploads.max_megabytes') }}MB
         </span>
 
@@ -97,7 +98,7 @@
             accept="{{ $accept }}"
             @if($multiple) multiple @endif
             {{ $attributes->except(['id', 'optional', 'wire-change', 'class']) }}
-            class="sr-only"
+            class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
             x-on:change="if (! aceitar($el.files)) $el.value = ''"
         >
     </label>
@@ -105,30 +106,28 @@
     @if ($wire)
         {{-- Progresso real do upload, vindo dos eventos do Livewire. --}}
         <div x-cloak x-show="enviando" class="mt-3 space-y-2">
-            <div class="flex items-center justify-between font-caption text-caption text-on-surface-variant">
+            <div class="flex items-center justify-between text-small text-ink-2">
                 <span>{{ $loading_message }}</span>
                 <span x-text="progresso + '%'"></span>
             </div>
-            <div class="h-2 overflow-hidden rounded-full bg-surface-container-low">
-                <div class="h-full rounded-full bg-primary transition-all duration-200" x-bind:style="`width: ${progresso}%`"></div>
+            <div class="h-2 overflow-hidden rounded-full bg-paper-2">
+                <div class="h-full rounded-full bg-stamp transition-all" x-bind:style="`width: ${progresso}%`"></div>
             </div>
         </div>
 
-        <div wire:loading wire:target="{{ $attributes->get('wire-change') ?: $wire }}" x-show="! enviando" class="mt-3 flex items-center gap-2 font-caption text-caption text-on-surface-variant">
-            <span class="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"></span>
+        <div wire:loading wire:target="{{ $attributes->get('wire-change') ?: $wire }}" x-show="! enviando" class="mt-3 flex items-center gap-2 text-small text-ink-2">
+            <span class="spinner" aria-hidden="true"></span>
             Processando...
         </div>
     @endif
 
-    <p x-cloak x-show="erro" x-text="erro" class="mt-2 font-caption text-caption text-error"></p>
+    <p x-cloak x-show="erro" x-text="erro" class="field-error" role="alert"></p>
 
-    {{-- Help Text --}}
     @if($help_text)
-        <p class="mt-2 text-sm text-on-surface-variant">{{ $help_text }}</p>
+        <p class="field-help">{{ $help_text }}</p>
     @endif
 
-    {{-- Error Message --}}
     @if($error)
-        <p class="mt-2 text-sm text-error">{{ $error }}</p>
+        <p class="field-error" role="alert">{{ $error }}</p>
     @endif
 </div>

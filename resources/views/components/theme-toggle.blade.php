@@ -31,8 +31,8 @@
     }"
     x-on:click="toggle()"
     x-on:theme-changed.window="theme = $event.detail.theme"
-    {{ $attributes->merge(['class' => 'inline-flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary '.$class]) }}
+    {{ $attributes->merge(['class' => 'inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-2 hover:bg-paper-2 hover:text-ink '.$class]) }}
 >
-    <span class="material-symbols-outlined" x-show="!isDark()" x-cloak>light_mode</span>
-    <span class="material-symbols-outlined" x-show="isDark()" x-cloak>dark_mode</span>
+    <span class="material-symbols-outlined" aria-hidden="true" x-show="!isDark()" x-cloak>light_mode</span>
+    <span class="material-symbols-outlined" aria-hidden="true" x-show="isDark()" x-cloak>dark_mode</span>
 </button>

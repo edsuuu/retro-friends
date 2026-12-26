@@ -1,14 +1,14 @@
-<footer class="mt-auto border-t border-outline-variant/20 bg-surface-container-highest">
+<footer class="mt-auto border-t bg-paper-2">
     <div class="retro-container flex flex-col items-center justify-between gap-5 py-8 text-center sm:flex-row sm:text-left">
         <div>
-            <div class="font-headline-sm text-headline-sm text-secondary">Retro Friends</div>
-            <p class="font-caption text-caption text-secondary">© {{ now()->year }} Retro Friends. Memórias especiais, páginas únicas.</p>
+            <div class="brand">Retro Friends</div>
+            <p class="text-small text-ink-2">© {{ now()->year }} Retro Friends. Memórias especiais, páginas únicas.</p>
         </div>
 
         <div class="flex flex-wrap justify-center gap-5 sm:justify-end">
-            <a href="#" class="font-caption text-caption text-secondary hover:text-primary">Privacidade</a>
-            <a href="#" class="font-caption text-caption text-secondary hover:text-primary">Termos</a>
-            <a href="#" class="font-caption text-caption text-secondary hover:text-primary">Contato</a>
+            <a href="#" class="inline-flex min-h-tap items-center text-small text-ink-2 hover:text-stamp">Privacidade</a>
+            <a href="#" class="inline-flex min-h-tap items-center text-small text-ink-2 hover:text-stamp">Termos</a>
+            <a href="#" class="inline-flex min-h-tap items-center text-small text-ink-2 hover:text-stamp">Contato</a>
         </div>
     </div>
     <!-- pipeline: deploy automatico via runner retro-main -->
