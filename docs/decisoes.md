@@ -295,3 +295,55 @@ existente. Tabela vazia quer dizer "use o padrão de `config/site_content.php`".
 - `/paginas/criar` respondeu 500 em visitas ao mesmo tempo: dois rascunhos disputaram o mesmo endereço
   (`couple_sites.user_id, slug`). É o rascunho criado ao abrir a tela, que sai na etapa 4 (item 5). Até lá, o teste
   dessa tela tenta de novo e o resultado aparece como "flaky".
+
+## Etapa 4: área do cliente e editor
+
+### 50. Uma etapa por endereço
+- Escolha: `/paginas/editar/{site}/{etapa?}` com `modelo`, `capa`, `fotos`, `momentos` e `publicar`. Sem etapa abre
+  `modelo`. Trocar de etapa valida e grava só os campos da tela, e vai para o endereço da outra.
+- Motivo: o botão voltar do navegador funciona, o link de uma etapa pode ser aberto direto e nada se perde no caminho.
+
+### 51. Nova página
+- Escolha: `/paginas/criar` pede tipo e título. O rascunho nasce no envio, não na visita.
+- O teste "tela de criar cria o rascunho e manda para a edição" descrevia o fluxo antigo (abrir já gravava). Virou
+  "só cria o rascunho no envio e manda para a primeira etapa".
+- Resolve também o erro 500 de visitas ao mesmo tempo, anotado no item 49.
+
+### 52. Celular e tela larga
+- Escolha: no celular a etapa ocupa a tela e a barra de baixo troca o menu por Voltar, Ver página e Continuar. "Ver
+  página" mostra a página inteira e o mesmo botão volta para o formulário, na altura em que ele estava. A partir de
+  1024 px o formulário fica fixo com 420 px e a página rola ao lado.
+- O Salvar aparece na barra da última etapa. Nas outras, Continuar e Voltar já gravam.
+
+### 53. Correções no salvar
+- Apagar a data ou a mensagem não chegava ao banco: o valor antigo voltava ao recarregar.
+- Página no ar com campo inválido gravava o valor inválido antes de mostrar o erro. Agora só rascunho é gravado assim.
+- Link de música só vira botão na página pública se for `http` ou `https`.
+
+### 54. Plano
+- Escolha: os planos saíram da prévia e do editor inteiro e ficam em `publicar`. Página já paga mostra o plano como
+  texto, sem opção de troca. A regra de limite não mudou: sem plano, a tela diz "Escolha um plano para ver o limite de
+  fotos".
+
+### 55. Data com o campo do navegador
+- Escolha: `<input type="date">` no lugar do `flatpickr`, que saiu do projeto.
+- Motivo: no celular abre o calendário do aparelho, e é uma dependência a menos.
+
+### 56. Janelas
+- Escolha: `ui.modal` ganhou `wire`, o nome da propriedade do Livewire que a abre. Escolher foto, confirmar remoção,
+  aviso de pagamento, excluir página, escolher plano e excluir conta usam a mesma janela. A do código de dois fatores
+  continua no Flux.
+
+### 57. Listas em cartão
+- Escolha: pagamentos e chamados são cartões em qualquer largura, e não só abaixo de 768 px.
+- Motivo: são poucos itens por cliente, e uma versão só não deixa a tabela e o cartão se desencontrarem.
+- Pagamento pendente mostrava "Sem expiração" antes de a página ir ao ar. Agora mostra um traço.
+
+### 58. Compartilhar
+- Escolha: saiu o botão do Instagram, que não fazia nada. O botão Compartilhar só aparece quando o navegador tem
+  `navigator.share`; o WhatsApp abre com `rel="noopener"`.
+
+### 59. O que as fotos mostraram na etapa 4
+- Rodada 1: roteiro de 375 px verde nos três navegadores. As três telas de configurações passavam até 34 px da largura
+  em 320, "Retrospectiva" vazava do cartão em 320, os nomes das etapas se encostavam no formulário de 420 px, o campo de
+  cor vazio aparecia preto e, em 1440, a galeria do editor caía para uma coluna por 4 px. Corrigidos.
