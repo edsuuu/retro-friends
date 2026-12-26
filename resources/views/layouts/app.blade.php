@@ -21,9 +21,22 @@
             })();
         </script>
 
-        <title>
-            {{ filled($title ?? null) ? $title.' - '.config('app.name', 'Laravel') : config('app.name', 'Laravel') }}
-        </title>
+        {{-- Quem só sabe o título depois de buscar no banco (página pública, modelo) manda por section. --}}
+        <title>@hasSection('title')@yield('title') - {{ config('app.name') }}@else{{ filled($title) ? $title.' - '.config('app.name') : config('app.name') }}@endif</title>
+        <meta property="og:title" content="@yield('title', $title ?? config('app.name'))">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="{{ config('app.name') }}">
+        <meta property="og:url" content="{{ url()->current() }}">
+
+        @if (filled($description) || $__env->hasSection('description'))
+            <meta name="description" content="@yield('description', $description)">
+            <meta property="og:description" content="@yield('description', $description)">
+        @endif
+
+        @hasSection('image')
+            <meta property="og:image" content="@yield('image')">
+            <meta name="twitter:card" content="summary_large_image">
+        @endif
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">

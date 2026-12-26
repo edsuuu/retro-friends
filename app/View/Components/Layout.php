@@ -15,6 +15,7 @@ final class Layout extends Component
     public function __construct(
         public ?string $title = null,
         public string $layout = 'navbar', // navbar, auth, checkout, client, public ou blank
+        public ?string $description = null,
     ) {}
 
     /**
