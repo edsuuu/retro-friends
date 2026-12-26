@@ -1,34 +1,19 @@
-<section class="mt-10 space-y-6">
-    <div class="relative mb-5">
-        <flux:heading>{{ __('Delete account') }}</flux:heading>
-        <flux:subheading>{{ __('Delete your account and all of its resources') }}</flux:subheading>
-    </div>
+<div class="card">
+    <h2 class="font-title text-subtitle">{{ __('Excluir a conta') }}</h2>
+    <p class="mt-1 mb-6 text-ink-2">{{ __('Apaga a conta com as páginas, as fotos e os textos. Não dá para desfazer.') }}</p>
 
-    <flux:modal.trigger name="confirm-user-deletion">
-        <flux:button variant="danger" x-data="" x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')">
-            {{ __('Delete account') }}
-        </flux:button>
-    </flux:modal.trigger>
+    <x-ui.button variant="danger" class="w-full sm:w-auto" onclick="document.getElementById('delete-account').showModal()">{{ __('Excluir conta') }}</x-ui.button>
 
-    <flux:modal name="confirm-user-deletion" :show="$errors->isNotEmpty()" focusable class="max-w-lg">
-        <form method="POST" wire:submit="deleteUser" class="space-y-6">
-            <div>
-                <flux:heading size="lg">{{ __('Are you sure you want to delete your account?') }}</flux:heading>
+    <x-ui.modal id="delete-account" title="{{ __('Excluir a sua conta?') }}">
+        <form wire:submit="deleteUser" class="space-y-6">
+            <p class="text-ink-2">{{ __('Tudo que está nela é apagado de vez. Digite sua senha para confirmar.') }}</p>
 
-                <flux:subheading>
-                    {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
-                </flux:subheading>
-            </div>
+            <x-form.input id="delete_password" label="{{ __('Senha') }}" wire="password" type="password" autocomplete="current-password" required />
 
-            <flux:input wire:model="password" :label="__('Password')" type="password" viewable />
-
-            <div class="flex justify-end space-x-2 rtl:space-x-reverse">
-                <flux:modal.close>
-                    <flux:button variant="filled">{{ __('Cancel') }}</flux:button>
-                </flux:modal.close>
-
-                <flux:button variant="danger" type="submit">{{ __('Delete account') }}</flux:button>
+            <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <x-ui.button variant="secondary" onclick="this.closest('dialog').close()">{{ __('Cancelar') }}</x-ui.button>
+                <x-ui.button type="submit" variant="danger" target="deleteUser">{{ __('Excluir conta') }}</x-ui.button>
             </div>
         </form>
-    </flux:modal>
-</section>
+    </x-ui.modal>
+</div>
