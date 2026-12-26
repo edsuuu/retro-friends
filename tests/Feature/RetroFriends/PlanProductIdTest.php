@@ -2,9 +2,17 @@
 
 declare(strict_types=1);
 
+use App\Filament\Resources\Plans\Pages\ManagePlans;
 use App\Models\Plan;
+use App\Models\User;
 use Database\Seeders\Seeder003PlansAndThemes;
+use Filament\Actions\Testing\TestAction;
+use Filament\Facades\Filament;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 
 test('o seeder grava os ids de produto dos planos', function (): void {
     config(['services.abacatepay.token' => 'test-token']);
@@ -48,3 +56,89 @@ test('renomear ou repreçar plano com id não mexe no produto do gateway', funct
 
     Http::assertNothingSent();
 });
+
+test('mudar o preço ou o nome no painel cria outro produto no gateway', function (array $changes, string $name, int $price): void {
+    $plan = Plan::factory()->create(['name' => 'Essencial', 'price_cents' => 2490, 'external_product_id' => 'prod_antigo']);
+    $statusDuringCall = null;
+
+    Http::fake([
+        '*/products/create' => function () use ($plan, &$statusDuringCall) {
+            $statusDuringCall = $plan->fresh()?->sync_status;
+
+            return Http::response(['data' => ['id' => 'prod_novo'], 'success' => true, 'error' => null]);
+        },
+        '*' => Http::response(),
+    ]);
+
+    editPlanInPanel($plan, $changes)->assertNotified('Plano sincronizado com a AbacatePay.');
+
+    expect($statusDuringCall)->toBe(Plan::SYNC_STATUS_PENDING)
+        ->and($plan->refresh()->isSynced())->toBeTrue()
+        ->and($plan->external_product_id)->toBe('prod_novo')
+        ->and($plan->price_cents)->toBe($price);
+
+    Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/products/create')
+        && $request['price'] === $price
+        && $request['name'] === $name);
+})->with([
+    'preço' => [['price_cents' => '34.90'], 'Essencial', 3490],
+    'nome' => [['name' => 'Essencial novo'], 'Essencial novo', 2490],
+]);
+
+test('se o gateway recusar, o plano editado fica como falho e com o botão de re-sincronizar', function (): void {
+    Http::fake([
+        '*/products/create' => Http::sequence()
+            ->push(['error' => 'Preço recusado'], 400)
+            ->push(['data' => ['id' => 'prod_novo'], 'success' => true, 'error' => null]),
+        '*' => Http::response(),
+    ]);
+
+    $plan = Plan::factory()->create(['price_cents' => 2490, 'external_product_id' => 'prod_antigo']);
+
+    $panel = editPlanInPanel($plan, ['price_cents' => '34.90'])
+        ->assertNotified('Falha ao sincronizar')
+        ->assertActionVisible(TestAction::make('resync')->table($plan));
+
+    expect($plan->refresh()->sync_status)->toBe(Plan::SYNC_STATUS_FAILED)
+        ->and($plan->sync_error)->toBe('Preço recusado')
+        ->and($plan->price_cents)->toBe(3490)
+        ->and($plan->external_product_id)->toBe('prod_antigo');
+
+    $panel->callAction(TestAction::make('resync')->table($plan))
+        ->assertNotified('Plano sincronizado com a AbacatePay.')
+        ->assertActionHidden(TestAction::make('resync')->table($plan));
+
+    expect($plan->refresh()->isSynced())->toBeTrue()
+        ->and($plan->external_product_id)->toBe('prod_novo');
+});
+
+test('editar o que não vai para o gateway não sincroniza', function (): void {
+    Http::fake();
+
+    $plan = Plan::factory()->create(['photo_limit' => 5]);
+
+    editPlanInPanel($plan, ['photo_limit' => 8, 'highlight' => true]);
+
+    expect($plan->refresh()->photo_limit)->toBe(8)
+        ->and($plan->isSynced())->toBeTrue();
+
+    Http::assertNothingSent();
+});
+
+/**
+ * @param  array<string, mixed>  $changes
+ */
+function editPlanInPanel(Plan $plan, array $changes): Testable
+{
+    config(['services.abacatepay.token' => 'test-token']);
+    Filament::setCurrentPanel('admin');
+    Role::findOrCreate('Administrador');
+
+    $admin = User::factory()->create();
+    $admin->assignRole('Administrador');
+
+    return Livewire::actingAs($admin)
+        ->test(ManagePlans::class)
+        ->callAction(TestAction::make('edit')->table($plan), $changes)
+        ->assertHasNoFormErrors();
+}
