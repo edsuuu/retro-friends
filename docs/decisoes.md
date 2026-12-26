@@ -157,3 +157,43 @@ Achados que não estavam no plano, para as etapas 2 a 4:
 - No painel em 320 o rótulo "PENDENTES" sai do cartão, e o título da página é cortado com reticências.
 - Botão de excluir conta em `/configuracoes/perfil`: branco sobre vermelho em 3,8:1.
 - Nenhum erro de console em nenhuma tela.
+
+## Etapa 2
+
+### 25. Tokens e apelidos
+- Escolha: `resources/css/tokens.css` guarda os valores e a ponte para o Tailwind; os nomes antigos (`primary`,
+  `surface-container`, `display-lg`, `retro-*`) apontam para eles em `app.css` até a etapa 5.
+- Motivo: toda tela muda de cor, letra e tamanho agora, sem reescrever as que são das etapas 3 e 4.
+- `text-xs` do Tailwind vale 14 px aqui: é o jeito de o piso valer também onde a classe já estava escrita.
+
+### 26. Uma cor a mais: `--album`
+- Escolha: verde-filme escuro nos dois temas, só atrás de foto. Fora da tabela 4.2 do plano.
+- Motivo: a folha do álbum precisa ser escura para a moldura saltar; `--film` fica claro no tema escuro.
+
+### 27. Campo opcional
+- Escolha: o rótulo diz "(opcional)" quando o campo não é obrigatório nem travado; sai o asterisco vermelho.
+- Motivo: na entrada todo campo é obrigatório, e o asterisco em todos não informa nada.
+
+### 28. Exemplo e código na página viva
+- Escolha: `design.demo` recebe o Blade em texto e o desenha com `Blade::render`; o trecho para copiar é o mesmo.
+- Motivo: exemplo e código não têm como ficar diferentes. O contraste mostrado é medido no navegador.
+
+### 29. Entrada
+- Escolha: três ilustrações próprias em SVG (`public/images/album`) na moldura do design system, com a data do
+  dia carimbada na primeira. No celular a folha vira uma faixa curta no topo.
+- Sai o `autofocus`: no celular ele abria o teclado por cima do título. Entram os `autocomplete`, para o
+  gerenciador de senhas.
+- Entrar com o Google vira um botão com texto, abaixo do principal. O anterior só mostrava o texto no mouse.
+
+### 30. Casca do cliente
+- Escolha: barra embaixo até 1023 px, lateral a partir de 1024 (antes, 768). "Dashboard" vira "Páginas".
+- Motivo: em 768 a lateral espremia o perfil e criava rolagem lateral. O teste do menu mudou junto.
+- `--rail` e `--tabbar` dizem quanto a casca ocupa; o botão "Editar" e o da música desviam por elas.
+
+### 31. Calha da barra de rolagem
+- Escolha: `scrollbar-gutter` só a partir de 1024 px.
+- Motivo: ela evita o pulo da página ao abrir janela no computador; no celular só roubava 15 px.
+
+### 32. Janela
+- Escolha: `<dialog>` aberto por `showModal()`. Ainda sem ligação com propriedade do Livewire.
+- Motivo: as janelas que usam Livewire são trocadas na etapa 4, e é lá que essa ligação pode ser testada.
