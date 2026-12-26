@@ -39,7 +39,7 @@
         /* Quem se prende no topo da tela (sidebar, topbar) começa abaixo da faixa. */
         .fixed.top-0, .fixed.inset-0, .fi-sidebar, .fi-topbar { top: var(--sandbox-bar); }
         .fixed.top-0.h-screen, .fi-sidebar { height: calc(100vh - var(--sandbox-bar)); }
-        .sidebar-toggle { top: calc(1.25rem + var(--sandbox-bar)); }
+        .sidebar-toggle { top: calc(1rem + var(--sandbox-bar)); }
 
         /* A sidebar é fixa: não acompanha o canto do body, então arredonda o seu. */
         .fixed.top-0.h-screen, .fi-sidebar { border-top-left-radius: 24px; }

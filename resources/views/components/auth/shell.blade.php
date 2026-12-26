@@ -7,11 +7,11 @@
         </div>
     </div>
 
-    <aside aria-label="Exemplos de página" class="album-sheet order-first h-24 overflow-hidden px-edge pt-4 sm:h-32 lg:order-none lg:flex lg:h-auto lg:items-center lg:px-12 lg:py-12">
+    <aside aria-label="Exemplos de página" class="album-sheet order-first h-20 overflow-hidden px-edge pt-4 sm:h-32 lg:order-none lg:flex lg:h-auto lg:items-center lg:px-12 lg:py-12">
         <div class="mx-auto grid w-full max-w-[40rem] grid-cols-3 gap-3 lg:max-w-[min(40rem,62dvh)] lg:grid-cols-12 lg:gap-0">
-            <x-ui.photo-frame class="develop lg:col-span-9 lg:row-start-1" src="/images/album/praia.svg" caption="Casal" :date="now()->format('d/m/Y')" turn="-2" />
-            <x-ui.photo-frame class="develop lg:z-10 lg:col-span-6 lg:col-start-1 lg:row-start-2 lg:-mt-6" style="--order: 1" src="/images/album/bolo.svg" caption="Aniversário" ratio="1 / 1" turn="1.5" />
-            <x-ui.photo-frame class="develop lg:col-span-7 lg:col-start-6 lg:row-start-2 lg:-mt-16 lg:self-start" style="--order: 2" src="/images/album/estrada.svg" caption="Amizade" turn="3" />
+            <x-ui.photo-frame class="develop lg:z-20 lg:col-span-10 lg:col-start-2 lg:row-start-1" src="/images/album/praia.svg" caption="Casal" :date="now()->format('d/m/Y')" turn="-2" />
+            <x-ui.photo-frame class="develop lg:col-span-5 lg:row-start-2 lg:-mt-4" style="--order: 1" src="/images/album/bolo.svg" caption="Aniversário" ratio="1 / 1" turn="1.5" />
+            <x-ui.photo-frame class="develop lg:z-10 lg:col-span-7 lg:col-start-6 lg:row-start-2 lg:-mt-8 lg:self-start" style="--order: 2" src="/images/album/estrada.svg" caption="Amizade" turn="3" />
         </div>
     </aside>
 </main>
