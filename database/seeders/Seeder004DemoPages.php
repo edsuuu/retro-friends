@@ -76,7 +76,7 @@ final class Seeder004DemoPages extends Seeder
                     'main_date' => $page['main_date'],
                     'message' => $page['message'],
                     'status' => CoupleSiteStatus::Active,
-                    'public_url' => url('/p/'.$page['slug']),
+                    'public_url' => CoupleSite::publicUrlFor($demo->id, $page['slug']),
                     'published_at' => now(),
                     'music_url' => $page['music_url'],
                 ]
