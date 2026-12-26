@@ -1,0 +1,109 @@
+name: screens
+
+# Prova da branch do redesign, sem PR: qualidade (check) e fotos das telas (screens).
+# Não usa environment nem segredo: o composer.lock só tem o Flux gratuito.
+on:
+  push:
+    branches: [work/redesign]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: cp .env.example .env
+      - run: php artisan key:generate
+      - run: composer check
+
+      # O composer check corrige o estilo em vez de reprovar; sobrou diferença, faltou rodar antes.
+      - run: git diff --exit-code
+
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # O ambiente testing tira do login a consulta de DNS do e-mail, que example.com não passa.
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      APP_URL: http://127.0.0.1:8000
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ${{ github.workspace }}/database/screens.sqlite
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      PHP_CLI_SERVER_WORKERS: '8'
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd
+          tools: composer:v2
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+
+      - name: Preparar o banco
+        run: |
+          touch "$DB_DATABASE"
+          php artisan migrate --force
+          php artisan db:seed --class=ScreensSeeder --force
+
+      - name: Subir o servidor
+        run: |
+          php artisan serve --host=127.0.0.1 --port=8000 --no-reload > /tmp/serve.log 2>&1 &
+          curl --silent --show-error --fail --retry 20 --retry-delay 1 --retry-connrefused --output /dev/null http://127.0.0.1:8000/up
+
+      - name: Instalar o Playwright
+        working-directory: tests/screens
+        run: |
+          npm ci
+          npx playwright install --with-deps
+
+      - name: Fotografar as telas
+        working-directory: tests/screens
+        run: npx playwright test
+
+      - name: Mostrar o erro do servidor
+        if: failure()
+        run: tail -n 60 /tmp/serve.log storage/logs/*.log
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: telas
+          path: tests/screens/shots/**
+          retention-days: 14

@@ -1,0 +1,140 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { seed, session, type Account } from './seed';
+
+type Screen = { name: string; path: string; account?: Account };
+
+const sizes = [
+    { width: 320, height: 568 },
+    { width: 375, height: 667 },
+    { width: 768, height: 1024 },
+    { width: 1024, height: 768 },
+    { width: 1440, height: 900 },
+    { width: 1920, height: 1080 },
+];
+
+const darkWidths = [375, 1440];
+
+const screens: Screen[] = [
+    { name: 'landing', path: '/' },
+    { name: 'entrar', path: '/entrar' },
+    { name: 'cadastro', path: '/cadastro' },
+    { name: 'esqueci-minha-senha', path: '/esqueci-minha-senha' },
+    { name: 'conta-bloqueada', path: '/conta-bloqueada' },
+    { name: 'painel', path: '/painel', account: 'cliente' },
+    // Abrir esta tela grava um rascunho: fica na conta do administrador para não encher o painel do cliente.
+    { name: 'criar', path: '/paginas/criar', account: 'administrador' },
+    { name: 'pagamentos', path: '/pagamentos', account: 'cliente' },
+    { name: 'ajuda', path: '/ajuda', account: 'cliente' },
+    { name: 'perfil', path: '/configuracoes/perfil', account: 'cliente' },
+    { name: 'seguranca', path: '/configuracoes/seguranca', account: 'cliente' },
+    { name: 'aparencia', path: '/configuracoes/aparencia', account: 'cliente' },
+    ...Object.entries(seed.screens).map(([name, path]): Screen => ({
+        name,
+        path,
+        account: name.startsWith('publica-') ? undefined : 'cliente',
+    })),
+];
+
+// Nesta etapa os achados só ficam anotados no relatório; viram falha na etapa 5 do plano.
+const note = (type: string, found: string[]): void => {
+    if (found.length > 0) {
+        test.info().annotations.push({ type, description: found.join('\n') });
+    }
+};
+
+// Passa pela página inteira para carregar imagem preguiçosa e disparar o que depende da rolagem.
+const settle = async (page: Page): Promise<void> => {
+    await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => undefined);
+    await page.evaluate(async () => {
+        await document.fonts.ready;
+
+        for (let top = 0; top < document.documentElement.scrollHeight; top += window.innerHeight) {
+            window.scrollTo(0, top);
+            await new Promise((resolve) => setTimeout(resolve, 60));
+        }
+
+        window.scrollTo(0, 0);
+    });
+    await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => undefined);
+};
+
+const sideScroll = (page: Page): Promise<string[]> =>
+    page.evaluate(() => {
+        const limit = document.documentElement.clientWidth;
+
+        if (document.documentElement.scrollWidth <= limit) {
+            return [];
+        }
+
+        const wide = [...document.body.querySelectorAll('*')]
+            .filter((element) => element.getBoundingClientRect().right > limit + 1)
+            .slice(0, 5)
+            .map((element) => `${element.tagName.toLowerCase()}.${element.getAttribute('class') ?? ''}`);
+
+        return [`${document.documentElement.scrollWidth} px em ${limit} px`, ...wide];
+    });
+
+for (const screen of screens) {
+    for (const { width, height } of sizes) {
+        for (const theme of ['light', 'dark']) {
+            const dark = theme === 'dark';
+
+            if (dark && ! darkWidths.includes(width)) {
+                continue;
+            }
+
+            test.describe(() => {
+                test.use({
+                    viewport: { width, height },
+                    storageState: screen.account ? session(screen.account) : undefined,
+                });
+
+                test(`${screen.name} ${width}${dark ? ' escuro' : ''}`, async ({ page, browserName }) => {
+                    test.skip(dark && browserName !== 'chromium', 'tema escuro só no chromium');
+
+                    const errors: string[] = [];
+                    page.on('pageerror', (error) => errors.push(error.message));
+                    page.on('console', (message) => {
+                        if (message.type() === 'error') {
+                            errors.push(`${message.text()} ${message.location().url}`);
+                        }
+                    });
+
+                    await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
+
+                    const response = await page.goto(screen.path);
+                    expect(response?.status()).toBe(200);
+
+                    // Sessão perdida manda para a entrada com 200: a foto sairia da tela errada.
+                    if (screen.account) {
+                        await expect(page).not.toHaveURL(/\/(entrar|usuario\/confirmar-senha)$/);
+                    }
+
+                    await settle(page);
+
+                    await page.screenshot({
+                        path: `shots/${browserName}/${width}/${screen.name}${dark ? '-escuro' : ''}.png`,
+                        fullPage: true,
+                        animations: 'disabled',
+                    });
+
+                    note('rolagem lateral', await sideScroll(page));
+                    note('console', errors);
+
+                    if (browserName !== 'chromium') {
+                        return;
+                    }
+
+                    const { violations } = await new AxeBuilder({ page })
+                        .options({ runOnly: ['color-contrast', 'target-size'] })
+                        .analyze();
+
+                    for (const violation of violations) {
+                        note(violation.id, violation.nodes.map((node) => `${node.target.join(' ')}: ${node.any[0]?.message ?? ''}`));
+                    }
+                });
+            });
+        }
+    }
+}
