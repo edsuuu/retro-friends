@@ -84,7 +84,8 @@ const smallTargets = (page: Page): Promise<string[]> =>
         [...document.querySelectorAll('a[href], button, input, select, textarea, summary, [role="button"]')]
             .filter((element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
             .filter((element) => getComputedStyle(element).display !== 'inline')
-            .map((element) => ({ element, box: element.getBoundingClientRect() }))
+            // Rádio e caixa dentro do cartão: quem recebe o toque é o cartão inteiro.
+            .map((element) => ({ element, box: (element.closest('.choice') ?? element).getBoundingClientRect() }))
             .filter(({ box }) => box.width > 0 && (box.width < 43.5 || box.height < 43.5))
             .map(({ element, box }) => {
                 const label = element.getAttribute('aria-label') ?? element.getAttribute('title') ?? element.id;
