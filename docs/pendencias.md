@@ -2,14 +2,10 @@
 
 O que ficou de fora do redesenho, em ordem de urgência. Tudo aqui depende do dono ou mexe em regra de negócio.
 
-## Segurança
-
-1. **Trocar a senha dos administradores em produção**, se o seeder já rodou lá.
-2. Há outros itens de segurança. Os detalhes foram entregues ao dono fora daqui, porque o repositório é público.
-   Resolver antes de ir para a main.
-
 ## Antes de ir para a main
 
+1. Preencher as variáveis `ABACATEPAY_*` no servidor, com o segredo do webhook igual ao cadastrado na AbacatePay.
+2. Conferir os acessos do painel.
 3. Preencher o endereço do suporte em Conteúdo do site, aba Rodapé e contato. Sem ele, o botão da tela de conta
    bloqueada não aparece.
 4. Escrever Privacidade e Termos e informar os endereços na mesma aba. Até lá os links não aparecem no rodapé.

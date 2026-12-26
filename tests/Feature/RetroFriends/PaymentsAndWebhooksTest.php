@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Services\CoupleSites\CoupleSiteService;
 use App\Services\CoupleSites\DTO\CreateCoupleSiteData;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Livewire\Livewire;
 
 /**
@@ -32,6 +33,11 @@ function abacateWebhookHeaders(array $body): array
             hash_hmac('sha256', (string) json_encode($body), $publicKey, true)
         ),
     ];
+}
+
+function abacateWebhookUrl(): string
+{
+    return route('webhooks.abacatepay', ['webhookSecret' => config('services.abacatepay.webhook_secret')]);
 }
 
 test('checkout creates a pending payment through livewire', function (): void {
@@ -149,11 +155,9 @@ test('checkout não oferece cupom que o gateway não cobra', function (): void {
 });
 
 test('webhook logs invalid payload before returning error', function (): void {
-    config(['services.abacatepay.webhook_secret' => null]);
-
     $body = ['event' => 'transparent.completed'];
 
-    $this->postJson(route('webhooks.abacatepay'), $body, abacateWebhookHeaders($body))
+    $this->postJson(abacateWebhookUrl(), $body, abacateWebhookHeaders($body))
         ->assertUnprocessable();
 
     $log = PaymentWebhookLog::query()->sole();
@@ -164,22 +168,46 @@ test('webhook logs invalid payload before returning error', function (): void {
 });
 
 test('webhook sem assinatura válida é rejeitado', function (): void {
-    config(['services.abacatepay.webhook_secret' => null]);
-
     $body = ['id' => 'evt_forjado', 'event' => 'checkout.completed'];
 
-    $this->postJson(route('webhooks.abacatepay'), $body)->assertUnauthorized();
-    $this->postJson(route('webhooks.abacatepay'), $body, ['X-Webhook-Signature' => 'assinatura-errada'])
+    $this->postJson(abacateWebhookUrl(), $body)->assertUnauthorized();
+    $this->postJson(abacateWebhookUrl(), $body, ['X-Webhook-Signature' => 'assinatura-errada'])
         ->assertUnauthorized();
-    $this->postJson(route('webhooks.abacatepay'), ['id' => 'outro'], abacateWebhookHeaders($body))
+    $this->postJson(abacateWebhookUrl(), ['id' => 'outro'], abacateWebhookHeaders($body))
         ->assertUnauthorized();
 
     expect(PaymentWebhookLog::query()->count())->toBe(0);
 });
 
-test('approved webhook activates couple site', function (): void {
-    config(['services.abacatepay.webhook_secret' => null]);
+test('webhook com segredo ausente ou inválido é rejeitado', function (array $query): void {
+    config(['services.abacatepay.webhook_secret' => 'segredo-do-teste']);
 
+    $body = ['id' => 'evt_1', 'event' => 'checkout.completed'];
+
+    $this->postJson(route('webhooks.abacatepay', $query), $body, abacateWebhookHeaders($body))
+        ->assertUnauthorized();
+
+    expect(PaymentWebhookLog::query()->count())->toBe(0);
+})->with([
+    'ausente' => [[]],
+    'errado' => [['webhookSecret' => 'outro-segredo']],
+    'em lista' => [['webhookSecret' => ['segredo-do-teste']]],
+]);
+
+test('webhook sem segredo configurado é rejeitado e avisa no log', function (?string $secret): void {
+    config(['services.abacatepay.webhook_secret' => $secret]);
+
+    Log::shouldReceive('channel')->once()->with('payments')->andReturnSelf();
+    Log::shouldReceive('error')->once()->with('[ERRO] webhook recusado: ABACATEPAY_WEBHOOK_SECRET não está configurado');
+
+    $body = ['id' => 'evt_1', 'event' => 'checkout.completed'];
+
+    $this->postJson(abacateWebhookUrl(), $body, abacateWebhookHeaders($body))->assertUnauthorized();
+
+    expect(PaymentWebhookLog::query()->count())->toBe(0);
+})->with(['nulo' => [null], 'vazio' => ['']]);
+
+test('approved webhook activates couple site', function (): void {
     $site = CoupleSite::factory()->create(['status' => CoupleSiteStatus::PendingPayment]);
     $plan = Plan::factory()->create(['duration_days' => 365]);
     $payment = Payment::factory()->for($site, 'coupleSite')->for($plan)->create([
@@ -198,15 +226,13 @@ test('approved webhook activates couple site', function (): void {
         ],
     ];
 
-    $this->postJson(route('webhooks.abacatepay'), $body, abacateWebhookHeaders($body))->assertOk();
+    $this->postJson(abacateWebhookUrl(), $body, abacateWebhookHeaders($body))->assertOk();
 
     expect($payment->refresh()->status)->toBe(PaymentStatus::Approved)
         ->and($site->refresh()->status)->toBe(CoupleSiteStatus::Active);
 });
 
 test('pagamento que não vingou só derruba a página sem outro pagamento valendo', function (string $event, ?PaymentStatus $other, int $paidDaysAgo, ?int $duration, CoupleSiteStatus $after): void {
-    config(['services.abacatepay.webhook_secret' => null]);
-
     $site = CoupleSite::factory()->create(['status' => CoupleSiteStatus::Active]);
     $payment = Payment::factory()->for($site, 'coupleSite')->create([
         'gateway' => PaymentGateway::AbacatePay,
@@ -227,7 +253,7 @@ test('pagamento que não vingou só derruba a página sem outro pagamento valend
 
     $body = ['id' => 'evt_1', 'event' => $event, 'data' => ['checkout' => ['id' => 'cobranca_do_webhook', 'status' => str($event)->after('.')->upper()->value()]]];
 
-    $this->postJson(route('webhooks.abacatepay'), $body, abacateWebhookHeaders($body))->assertOk();
+    $this->postJson(abacateWebhookUrl(), $body, abacateWebhookHeaders($body))->assertOk();
 
     expect(PaymentWebhookLog::query()->sole()->processed)->toBeTrue()
         ->and($payment->refresh()->status)->not->toBe(PaymentStatus::Pending)
@@ -243,8 +269,6 @@ test('pagamento que não vingou só derruba a página sem outro pagamento valend
 ]);
 
 test('checkout completed webhook activates couple site', function (): void {
-    config(['services.abacatepay.webhook_secret' => null]);
-
     $site = CoupleSite::factory()->create(['status' => CoupleSiteStatus::PendingPayment]);
     $plan = Plan::factory()->create(['duration_days' => 365]);
     $payment = Payment::factory()->for($site, 'coupleSite')->for($plan)->create([
@@ -265,15 +289,13 @@ test('checkout completed webhook activates couple site', function (): void {
         ],
     ];
 
-    $this->postJson(route('webhooks.abacatepay'), $body, abacateWebhookHeaders($body))->assertOk();
+    $this->postJson(abacateWebhookUrl(), $body, abacateWebhookHeaders($body))->assertOk();
 
     expect($payment->refresh()->status)->toBe(PaymentStatus::Approved)
         ->and($site->refresh()->status)->toBe(CoupleSiteStatus::Active);
 });
 
 test('every delivery is logged, including duplicates, without reprocessing', function (): void {
-    config(['services.abacatepay.webhook_secret' => null]);
-
     $site = CoupleSite::factory()->create(['status' => CoupleSiteStatus::PendingPayment]);
     $plan = Plan::factory()->create(['duration_days' => 365]);
     $payment = Payment::factory()->for($site, 'coupleSite')->for($plan)->create([
@@ -289,8 +311,8 @@ test('every delivery is logged, including duplicates, without reprocessing', fun
     ];
     $headers = abacateWebhookHeaders($body);
 
-    $this->postJson(route('webhooks.abacatepay'), $body, $headers)->assertOk();
-    $this->postJson(route('webhooks.abacatepay'), $body, $headers)->assertOk();
+    $this->postJson(abacateWebhookUrl(), $body, $headers)->assertOk();
+    $this->postJson(abacateWebhookUrl(), $body, $headers)->assertOk();
 
     $logs = PaymentWebhookLog::query()->where('event_id', 'evt_dup_1')->orderBy('id')->get();
 
@@ -303,9 +325,7 @@ test('every delivery is logged, including duplicates, without reprocessing', fun
 });
 
 test('a payload the gateway cannot read is still logged', function (): void {
-    config(['services.abacatepay.webhook_secret' => null]);
-
-    $this->postJson(route('webhooks.abacatepay'), ['lixo' => true], abacateWebhookHeaders(['lixo' => true]))
+    $this->postJson(abacateWebhookUrl(), ['lixo' => true], abacateWebhookHeaders(['lixo' => true]))
         ->assertUnprocessable();
 
     $log = PaymentWebhookLog::query()->sole();

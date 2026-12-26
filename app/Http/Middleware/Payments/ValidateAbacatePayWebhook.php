@@ -6,6 +6,7 @@ namespace App\Http\Middleware\Payments;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 final class ValidateAbacatePayWebhook
@@ -17,9 +18,19 @@ final class ValidateAbacatePayWebhook
 
         $secret = config('services.abacatepay.webhook_secret');
 
-        if (is_string($secret) && filled($secret)) {
-            abort_if($request->query('webhookSecret') !== $secret, 401, 'Webhook secret inválido.');
+        if (! is_string($secret) || blank($secret)) {
+            Log::channel('payments')->error('[ERRO] webhook recusado: ABACATEPAY_WEBHOOK_SECRET não está configurado');
+
+            abort(401, 'Webhook secret inválido.');
         }
+
+        $receivedSecret = $request->query('webhookSecret');
+
+        abort_unless(
+            is_string($receivedSecret) && hash_equals($secret, $receivedSecret),
+            401,
+            'Webhook secret inválido.'
+        );
 
         $publicKey = config('services.abacatepay.webhook_public_key');
 
