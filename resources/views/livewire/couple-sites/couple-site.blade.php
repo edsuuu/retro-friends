@@ -17,8 +17,15 @@
     }"
     x-bind:data-preview="preview"
 >
-    {{-- novalidate: quem valida é o Livewire, com a mensagem ao lado do campo. --}}
-    <form id="editor-form" class="editor-form" wire:submit="{{ $nextAction ?? 'save' }}" novalidate>
+    {{-- novalidate: quem valida é o Livewire, com a mensagem ao lado do campo. focusin: o Safari deixa atrás da
+         barra de baixo o campo que já aparecia pela metade. --}}
+    <form
+        id="editor-form"
+        class="editor-form"
+        wire:submit="{{ $nextAction ?? 'save' }}"
+        x-on:focusin="$event.target.scrollIntoView({ block: 'nearest' })"
+        novalidate
+    >
         <header>
             <p class="flex items-center justify-between gap-3">
                 <span class="truncate font-medium text-ink-2">{{ $title ?: 'Rascunho sem título' }}</span>

@@ -207,6 +207,8 @@ select:focus[data-flux-control] {
 
     .field-control:focus {
         @apply border-stamp;
+        /* O Safari não conta o campo de data como foco de teclado; o contorno vale em todo foco. */
+        outline: 2px solid var(--stamp);
         outline-offset: 0;
     }
 

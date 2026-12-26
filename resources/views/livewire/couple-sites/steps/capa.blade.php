@@ -35,10 +35,12 @@
     <label for="background_color" class="field-label">Cor de fundo da página <span class="font-normal text-ink-2">(opcional)</span></label>
 
     <div class="flex flex-wrap items-center gap-3">
-        {{-- Sem cor escolhida o navegador mostraria preto; a chave refaz o campo quando a cor muda por fora. --}}
+        {{-- Sem cor escolhida o navegador mostraria preto; a chave refaz o campo quando a cor muda por fora.
+             tabindex: sem ele o Safari pula o campo de cor no Tab. --}}
         <input
             id="background_color"
             type="color"
+            tabindex="0"
             wire:key="cor-{{ $this->previewSite->backgroundColor() }}"
             wire:change="setText('background_color', $event.target.value)"
             value="{{ $this->previewSite->backgroundColor() ?: '#f5efe4' }}"
