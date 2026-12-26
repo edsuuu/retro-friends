@@ -5,7 +5,7 @@
 
             <div class="mt-6 grid gap-8 md:mt-10 lg:grid-cols-12 lg:gap-12">
                 <figure class="photo-frame lg:order-2 lg:col-span-7" style="--turn: 1">
-                    <x-public.template-thumb :site="$example" class="template-thumb-lg h-72 sm:h-96 lg:h-[28rem]" />
+                    <x-public.template-thumb :site="$example" class="template-thumb-lg aspect-[4/5] sm:aspect-auto sm:h-96 lg:h-[28rem]" />
 
                     <figcaption>
                         <span>Exemplo: modelo Polaroid</span>
@@ -46,14 +46,14 @@
         <section class="page-section">
             <div class="retro-container">
                 <h2 class="font-title text-title">{{ $content['steps']['title'] }}</h2>
-                <p class="mt-3 max-w-prose text-ink-2">{{ $content['steps']['text'] }}</p>
+                <p class="mt-3 max-w-prose text-ink-2 md:text-lg">{{ $content['steps']['text'] }}</p>
 
                 <ol class="mt-8 grid gap-8 md:mt-12 md:grid-cols-3 md:gap-10">
                     @foreach ($content['steps']['items'] as $step)
                         <li class="border-t-4 border-stamp pt-4">
                             <p class="font-mono text-title text-stamp" aria-hidden="true">{{ $loop->iteration }}</p>
                             <h3 class="mt-3 font-title text-subtitle">{{ $step['title'] }}</h3>
-                            <p class="mt-2 max-w-prose text-ink-2">{{ $step['text'] }}</p>
+                            <p class="mt-2 max-w-prose text-ink-2 md:text-lg">{{ $step['text'] }}</p>
                         </li>
                     @endforeach
                 </ol>
@@ -63,7 +63,7 @@
         <section id="planos" class="page-section scroll-mt-16 bg-paper-2">
             <div class="retro-container">
                 <h2 class="font-title text-title">{{ $content['plans']['title'] }}</h2>
-                <p class="mt-3 max-w-prose text-ink-2">{{ $content['plans']['text'] }}</p>
+                <p class="mt-3 max-w-prose text-ink-2 md:text-lg">{{ $content['plans']['text'] }}</p>
 
                 <div class="mt-8 grid gap-6 md:mt-12 lg:grid-cols-3">
                     @foreach ($plans as $plan)

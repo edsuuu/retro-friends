@@ -20,7 +20,7 @@ return [
             'title' => 'Guarde momentos especiais em uma página pública, linda e fácil de compartilhar',
             'text' => 'Crie uma experiência emocional com fotos, textos, datas importantes, contador de tempo, tema visual e QR Code para casais, amizades, aniversários e retrospectivas.',
             'primary' => 'Criar minha página',
-            'secondary' => 'Ver exemplos',
+            'secondary' => 'Ver modelos',
         ],
         'models' => [
             'title' => 'Exemplos de uso',

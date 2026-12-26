@@ -15,7 +15,7 @@
             <ol @class(['space-y-12 md:space-y-16' => $variant !== 'lista', 'divide-y border-y lg:col-span-8' => $variant === 'lista'])>
                 @foreach ($site->timelineItems() as $index => $item)
                     <li wire:key="timeline-{{ $index }}" @class([
-                        'grid items-center gap-6 md:grid-cols-2 md:gap-12' => $variant !== 'lista',
+                        'grid items-center gap-6 md:grid-cols-2 md:gap-12 lg:gap-16' => $variant !== 'lista',
                         'grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-4 py-6 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-8 sm:py-8' => $variant === 'lista',
                     ])>
                         <div
@@ -53,7 +53,7 @@
                                 class="mb-2 block font-mono text-base font-medium text-stamp"
                             />
                             <x-public.editable-text tag="h3" :site="$site" :editable="$editable" field="timeline.{{ $index }}.title" :default="$item['title']" class="mb-2 block font-title text-subtitle" />
-                            <x-public.editable-text tag="p" :site="$site" :editable="$editable" field="timeline.{{ $index }}.body" :default="$item['body']" class="block max-w-prose text-ink-2" />
+                            <x-public.editable-text tag="p" :site="$site" :editable="$editable" field="timeline.{{ $index }}.body" :default="$item['body']" class="block max-w-prose text-ink-2 md:text-lg" />
 
                             @if ($editable)
                                 <button

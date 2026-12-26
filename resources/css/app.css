@@ -197,7 +197,7 @@ select:focus[data-flux-control] {
 
 @layer components {
     .retro-container {
-        @apply mx-auto w-full max-w-[80rem] px-edge;
+        @apply mx-auto w-full max-w-[80rem] px-edge 2xl:max-w-[92rem];
     }
 
     /* Botão. O primário tem o filete interno de um carimbo e afunda ao ser apertado. */
@@ -634,6 +634,10 @@ select:focus[data-flux-control] {
         @apply flex items-baseline justify-between gap-4 py-3 sm:flex-col-reverse sm:justify-end sm:gap-1 sm:px-6 sm:py-6 sm:first:pl-0;
     }
 
+    .stats dt {
+        @apply sm:text-lg;
+    }
+
     .stats dd {
         @apply font-mono leading-none font-medium whitespace-nowrap;
         font-size: clamp(1.75rem, 1rem + 2.6vw, 3.5rem);
@@ -643,6 +647,8 @@ select:focus[data-flux-control] {
     .photo-tile {
         @apply relative rounded-photo border bg-card p-2 shadow-short;
         border-color: color-mix(in srgb, var(--line) 40%, transparent);
+        /* Quem manda no tamanho é a grade, não a foto: no Safari a foto alargava a tela de 320 px. */
+        contain: size;
     }
 
     .photo-tile img {
@@ -688,7 +694,8 @@ select:focus[data-flux-control] {
         --zoom: 0.75;
 
         @apply pointer-events-none rounded-photo bg-paper;
-        overflow: clip;
+        /* O tamanho é só o da moldura: a página de dentro não estica a grade. */
+        contain: strict;
     }
 
     .template-thumb > div {
