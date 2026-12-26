@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#2f6f8a"/>
+  <rect y="292" width="400" height="108" fill="#8d4a3f"/>
+  <path d="M0 292h400v14H0z" fill="#a85d4d"/>
+  <!-- bandeirinhas -->
+  <path d="M-10 40c120 60 290 60 420 0" fill="none" stroke="#fffdf8" stroke-width="4"/>
+  <path d="M22 54l38 14-26 30z" fill="#f2a516"/>
+  <path d="M84 74l40 7-23 33z" fill="#fffdf8"/>
+  <path d="M150 84l42 2-22 36z" fill="#e2573a"/>
+  <path d="M216 86l42-4-18 38z" fill="#f2a516"/>
+  <path d="M282 79l38-10-12 40z" fill="#fffdf8"/>
+  <path d="M340 62l34-15-4 41z" fill="#e2573a"/>
+  <!-- prato -->
+  <ellipse cx="200" cy="330" rx="146" ry="22" fill="#5f2f27"/>
+  <ellipse cx="200" cy="322" rx="140" ry="20" fill="#fffdf8"/>
+  <!-- bolo -->
+  <path d="M92 232h216v84c-60 14-156 14-216 0z" fill="#e9b98a"/>
+  <path d="M92 268c60 12 156 12 216 0v14c-60 12-156 12-216 0z" fill="#b3361a"/>
+  <path d="M84 214c0-16 52-28 116-28s116 12 116 28v24c0 16-20 18-24 4-4 26-30 26-34 2-6 18-28 20-32 0-6 28-36 28-42 2-6 16-26 16-32-2-6 22-32 20-34-4-6 14-34 14-34-2z" fill="#fffdf8"/>
+  <ellipse cx="200" cy="214" rx="116" ry="26" fill="#fff4df"/>
+  <!-- velas -->
+  <path d="M140 210v-52M180 218v-58M222 218v-58M262 210v-52" stroke="#f2a516" stroke-width="12"/>
+  <path d="M134 196l12-8M134 178l12-8M174 204l12-8M174 184l12-8M216 204l12-8M216 184l12-8M256 196l12-8M256 178l12-8" stroke="#fffdf8" stroke-width="5"/>
+  <g fill="#ffe1a6">
+    <circle cx="140" cy="142" r="20" opacity=".35"/><circle cx="180" cy="144" r="20" opacity=".35"/>
+    <circle cx="222" cy="144" r="20" opacity=".35"/><circle cx="262" cy="142" r="20" opacity=".35"/>
+    <path d="M140 126c11 13 10 27 0 28-10-1-11-15 0-28zM180 128c11 13 10 27 0 28-10-1-11-15 0-28zM222 128c11 13 10 27 0 28-10-1-11-15 0-28zM262 126c11 13 10 27 0 28-10-1-11-15 0-28z"/>
+  </g>
+  <!-- copo e chapéu -->
+  <path d="M328 268h48l-8 74h-32z" fill="#f2a516"/>
+  <path d="M328 268h48l-2 16h-44z" fill="#fffdf8"/>
+  <path d="M26 346l34-78 34 78c-20 10-48 10-68 0z" fill="#1f5c4a"/>
+  <path d="M46 300l28 0 8 18-44 0z" fill="#fffdf8"/>
+  <circle cx="60" cy="266" r="11" fill="#e2573a"/>
+</svg>

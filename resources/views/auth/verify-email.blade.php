@@ -1,5 +1,5 @@
-<x-layout :title="__('Verificar email')" layout="auth">
-    <div class="mx-auto flex min-h-[calc(100vh-72px)] w-full max-w-md items-center px-margin-mobile py-12 md:py-0">
+<x-layout :title="__('Verificar e-mail')" layout="auth">
+    <x-auth.shell>
         <livewire:auth.verify-email />
-    </div>
+    </x-auth.shell>
 </x-layout>

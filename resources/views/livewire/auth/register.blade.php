@@ -1,64 +1,21 @@
-<div class="flex flex-col gap-3 md:gap-5">
-    <div class="flex w-full flex-col items-center text-center">
-        <h2 class="mb-1.5 font-headline-sm text-headline-sm leading-tight text-primary md:mb-2 md:font-headline-md md:text-headline-md">
-            {{ __('Criar conta') }}
-        </h2>
-    </div>
+<div>
+    <x-auth.heading :title="__('Criar conta')">{{ __('Com a conta você monta páginas de casal, amizade, aniversário e retrospectiva.') }}</x-auth.heading>
 
     @if (session('status'))
-        <div class="rounded-lg bg-emerald-50 p-3 text-center text-sm font-medium text-emerald-700">
-            {{ session('status') }}
-        </div>
+        <x-ui.notice tone="success" class="mb-5">{{ session('status') }}</x-ui.notice>
     @endif
 
     @if (session('google_error'))
-        <div class="rounded-lg bg-error-container p-3 text-center font-body-md text-body-md text-error">
-            {{ session('google_error') }}
-        </div>
+        <x-ui.notice tone="danger" class="mb-5">{{ session('google_error') }}</x-ui.notice>
     @endif
 
-    <form wire:submit="register" class="flex flex-col gap-2.5 md:gap-4">
-        <x-form.input
-            id="name"
-            label="{{ __('Nome') }}"
-            wire="name"
-            type="text"
-            required
-            autofocus
-            placeholder="{{ __('Nome completo') }}"
-            class="py-2.5 md:py-3"
-        />
+    <form wire:submit="register" class="flex flex-col gap-5">
+        <x-form.input id="name" :label="__('Nome completo')" wire="name" required autocomplete="name" />
+        <x-form.input id="email" :label="__('E-mail')" wire="email" type="email" required autocomplete="email" placeholder="email@exemplo.com" />
 
-        <x-form.input
-            id="email"
-            label="{{ __('E-mail') }}"
-            wire="email"
-            type="email"
-            required
-            placeholder="email@example.com"
-            class="py-2.5 md:py-3"
-        />
-
-        <div class="grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-4">
-            <x-form.input
-                id="password"
-                label="{{ __('Senha') }}"
-                wire="password"
-                type="password"
-                required
-                placeholder="{{ __('Senha') }}"
-                class="py-2.5 md:py-3"
-            />
-
-            <x-form.input
-                id="password_confirmation"
-                label="{{ __('Confirmar senha') }}"
-                wire="password_confirmation"
-                type="password"
-                required
-                placeholder="{{ __('Confirmar senha') }}"
-                class="py-2.5 md:py-3"
-            />
+        <div class="grid gap-5 sm:grid-cols-2">
+            <x-form.input id="password" :label="__('Senha')" wire="password" type="password" required autocomplete="new-password" />
+            <x-form.input id="password_confirmation" :label="__('Confirmar senha')" wire="password_confirmation" type="password" required autocomplete="new-password" />
         </div>
 
         <x-auth.submit-with-google
@@ -66,12 +23,11 @@
             :label="__('Criar conta')"
             :google-label="__('Criar conta com o Google')"
             data-test="register-button"
-            class="pt-1"
         />
     </form>
 
-    <div class="pt-0.5 text-center text-sm text-on-surface-variant md:pt-2">
-        <span>{{ __('Já tem conta?') }}</span>
-        <a href="{{ route('login') }}" class="ml-1 text-primary hover:underline" wire:navigate>{{ __('Entrar') }}</a>
-    </div>
+    <p class="mt-4 flex flex-wrap items-center gap-x-2 text-ink-2">
+        {{ __('Já tem conta?') }}
+        <a href="{{ route('login') }}" class="text-link" wire:navigate>{{ __('Entrar') }}</a>
+    </p>
 </div>

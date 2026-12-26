@@ -1,102 +1,46 @@
-<div class="flex flex-col gap-6">
-    <div
-        class="relative w-full h-auto"
-        x-cloak
-        x-data="{
-            showRecoveryInput: @js($errors->has('recovery_code')),
-            code: '',
-            recovery_code: '',
-            focusOtp() {
-                this.$nextTick(() => this.$refs.otp?.querySelector('input')?.focus());
-            },
-            init() {
-                if (! this.showRecoveryInput) {
-                    this.focusOtp();
-                }
-            },
-            toggleInput() {
-                this.showRecoveryInput = !this.showRecoveryInput;
+<div
+    x-cloak
+    x-data="{
+        showRecoveryInput: @js($errors->has('recovery_code')),
+        focusField() {
+            this.$nextTick(() => this.showRecoveryInput
+                ? document.getElementById('recovery_code').focus()
+                : this.$refs.otp?.querySelector('input')?.focus());
+        },
+        init() {
+            this.focusField();
+        },
+        toggleInput() {
+            this.showRecoveryInput = ! this.showRecoveryInput;
+            this.$wire.code = '';
+            this.$wire.recovery_code = '';
+            this.focusField();
+        },
+    }"
+>
+    <div x-show="! showRecoveryInput">
+        <x-auth.heading :title="__('Código de autenticação')">{{ __('Digite o código de 6 números do seu aplicativo autenticador.') }}</x-auth.heading>
+    </div>
 
-                this.code = '';
-                this.recovery_code = '';
+    <div x-show="showRecoveryInput">
+        <x-auth.heading :title="__('Código de recuperação')">{{ __('Digite um dos códigos de recuperação que você guardou ao ligar a autenticação de dois fatores.') }}</x-auth.heading>
+    </div>
 
-                $nextTick(() => {
-                    this.showRecoveryInput
-                        ? this.$refs.recovery_code?.focus()
-                        : this.focusOtp();
-                });
-            },
-        }"
-    >
-        <div x-show="!showRecoveryInput">
-            <div class="flex w-full flex-col text-center">
-                <flux:heading size="xl">{{ __('Authentication code') }}</flux:heading>
-                <flux:subheading>{{ __('Enter the authentication code provided by your authenticator application.') }}</flux:subheading>
-            </div>
+    <form wire:submit="login" class="flex flex-col gap-5">
+        <div x-show="! showRecoveryInput" x-ref="otp">
+            <flux:otp wire:model="code" length="6" name="code" aria-label="{{ __('Código de autenticação') }}" />
+            <x-ui.input-error for="code" />
         </div>
 
         <div x-show="showRecoveryInput">
-            <div class="flex w-full flex-col text-center">
-                <flux:heading size="xl">{{ __('Recovery code') }}</flux:heading>
-                <flux:subheading>{{ __('Please confirm access to your account by entering one of your emergency recovery codes.') }}</flux:subheading>
-            </div>
+            <x-form.input id="recovery_code" :label="__('Código de recuperação')" wire="recovery_code" required autocomplete="one-time-code" x-bind:required="showRecoveryInput" />
         </div>
 
-        <form wire:submit="login">
-            <div class="space-y-5 text-center">
-                <div x-show="!showRecoveryInput">
-                    <div class="flex items-center justify-center my-5" x-ref="otp">
-                        <flux:otp
-                            wire:model="code"
-                            length="6"
-                            name="code"
-                            label="OTP Code"
-                            label:sr-only
-                            class="mx-auto"
-                         />
-                    </div>
+        <x-ui.button type="submit" target="login">{{ __('Continuar') }}</x-ui.button>
 
-                    @error('code')
-                        <flux:text color="red" size="sm">
-                            {{ $message }}
-                        </flux:text>
-                    @enderror
-                </div>
-
-                <div x-show="showRecoveryInput">
-                    <div class="my-5">
-                        <flux:input
-                            wire:model="recovery_code"
-                            type="text"
-                            name="recovery_code"
-                            x-ref="recovery_code"
-                            autocomplete="one-time-code"
-                        />
-                    </div>
-
-                    @error('recovery_code')
-                        <flux:text color="red" size="sm">
-                            {{ $message }}
-                        </flux:text>
-                    @enderror
-                </div>
-
-                <flux:button
-                    variant="primary"
-                    type="submit"
-                    class="w-full"
-                >
-                    {{ __('Continue') }}
-                </flux:button>
-            </div>
-
-            <div class="mt-5 space-x-0.5 text-sm leading-5 text-center">
-                <span class="opacity-50">{{ __('or you can') }}</span>
-                <div class="inline font-medium underline cursor-pointer opacity-80">
-                    <span x-show="!showRecoveryInput" @click="toggleInput()">{{ __('login using a recovery code') }}</span>
-                    <span x-show="showRecoveryInput" @click="toggleInput()">{{ __('login using an authentication code') }}</span>
-                </div>
-            </div>
-        </form>
-    </div>
+        <x-ui.button variant="ghost" x-on:click="toggleInput()">
+            <span x-show="! showRecoveryInput">{{ __('Usar um código de recuperação') }}</span>
+            <span x-show="showRecoveryInput">{{ __('Usar o código do aplicativo') }}</span>
+        </x-ui.button>
+    </form>
 </div>
