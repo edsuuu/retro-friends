@@ -14,7 +14,7 @@
             <x-theme-toggle />
         @else
             <div class="hidden items-center lg:flex">
-                <a href="{{ url('/#exemplos') }}" class="nav-item" wire:navigate>Exemplos</a>
+                <a href="{{ route('templates.index') }}" class="nav-item" wire:navigate>Modelos</a>
                 <a href="{{ url('/#planos') }}" class="nav-item" wire:navigate>Planos</a>
                 <a href="{{ url('/#faq') }}" class="nav-item" wire:navigate>Perguntas</a>
             </div>

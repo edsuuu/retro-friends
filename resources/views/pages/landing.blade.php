@@ -1,3 +1,3 @@
-<x-layout title="Retro Friends" layout="navbar">
+<x-layout :description="App\Models\SiteContent::value('landing.hero.text')">
     <livewire:landing />
 </x-layout>
