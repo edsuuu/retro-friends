@@ -131,6 +131,13 @@ h1 { padding: 8px var(--edge) 0; font-size: 1rem; }
 
 .stage img { aspect-ratio: 390 / 676; object-fit: cover; object-position: top; }
 
+/* No celular o corte come a base da imagem: nestes modelos o título fica lá embaixo. */
+@media (max-width: 47.99rem) {
+    [data-shot='couple-classico'] img, [data-shot='couple-editorial'] img, [data-shot='friendship-classico'] img { object-position: 50% 40%; }
+
+    [data-shot='retrospective-capsula'] img { object-position: bottom; }
+}
+
 .stage figcaption { position: absolute; top: 0; right: var(--edge); padding: 4px 10px 6px; border-radius: 0 0 var(--round-photo) var(--round-photo); background: var(--date); font: 500 var(--size-small) / 1.4 var(--mono); transform-origin: top right; }
 
 .about { display: grid; gap: 8px; padding: 24px var(--edge) 40px; }

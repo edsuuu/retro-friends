@@ -51,7 +51,7 @@ o trecho Blade para copiar. Fora da produção fica aberto; em produção, só p
 
 ```bash
 php artisan test       # Pest, com SQLite em memória
-composer phpstan       # análise estática, nível 9
+composer phpstan       # análise estática, nível máximo (10)
 composer lint:check    # estilo e Rector, sem alterar arquivo
 composer check         # os três; aqui o lint corrige os arquivos
 ```

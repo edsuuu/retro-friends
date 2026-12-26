@@ -36,7 +36,7 @@ const moving = (page: Page): Promise<number> =>
             && Number(animation.effect?.getComputedTiming().duration) > 1).length,
     );
 
-for (const [width, height] of [[320, 568], [375, 667], [768, 1024], [1440, 900]]) {
+for (const [width, height] of [[320, 568], [375, 667], [768, 1024], [1024, 768], [1440, 900]]) {
     test.describe(`${width}`, () => {
         test.use({ viewport: { width, height } });
 
@@ -109,21 +109,24 @@ for (const [width, height] of [[375, 667], [1440, 900]]) {
     });
 }
 
-test('cada modelo mostra uma figura só, a dele', async ({ page, browserName }) => {
-    await page.goto('./', { waitUntil: 'networkidle' });
+for (const [width, height] of [[375, 667], [1440, 900]]) {
+    test(`cada modelo mostra uma figura só, a dele, em ${width}`, async ({ page, browserName }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto('./', { waitUntil: 'networkidle' });
 
-    for (const model of models) {
-        await page.locator('.word', { has: page.locator(`#${model.split('-')[0]}`) }).click();
-        await page.locator('.chip', { has: page.locator(`#${model}`) }).click();
+        for (const model of models) {
+            await page.locator('.word', { has: page.locator(`#${model.split('-')[0]}`) }).click();
+            await page.locator('.chip', { has: page.locator(`#${model}`) }).click();
 
-        const figure = page.locator('.stage figure:visible');
-        await expect(figure).toHaveCount(1);
-        await expect(figure).toHaveAttribute('data-shot', model);
-        await expect.poll(() => figure.locator('img').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
-        await page.waitForTimeout(500);
-        await page.screenshot({ path: `shots/page/${browserName}-modelo-${model}.jpg`, quality: 80 });
-    }
-});
+            const figure = page.locator('.stage figure:visible');
+            await expect(figure).toHaveCount(1);
+            await expect(figure).toHaveAttribute('data-shot', model);
+            await expect.poll(() => figure.locator('img').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+            await page.waitForTimeout(500);
+            await figure.screenshot({ path: `shots/page/${browserName}-${width}-modelo-${model}.jpg`, quality: 80 });
+        }
+    });
+}
 
 test('o plano escolhido muda a data de saída', async ({ page }) => {
     await page.goto('./');

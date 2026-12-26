@@ -495,8 +495,12 @@ Sem foto: criar a senha nova pelo link do e-mail, páginas 419 e 500, e os e-mai
 ### 81. Imagens da página
 - `tests/screens/page-shots.spec.ts` roda depois das outras fotos, troca os degradês semeados pelas ilustrações do
   produto e grava em `shots/pagina`. As imagens de `page/media` saem dali, convertidas para WebP com `cwebp`.
+- No celular cada modelo é cortado onde o título dele aparece; o teste fotografa os 12 em 375 e em 1440 px.
+- `editor-partes-390.webp` é a coluna do formulário recortada da foto de `editor-momentos` em 1440 px.
 - O mosaico usa recortes das fotos da execução 51976300102, a mesma dos números da página.
 
 ### 82. O que a página não diz
 - Não aponta para endereço no ar: o nome citado em `DEPLOY.md` não resolvia em 26/12/2026.
-- Os limites trazem link para este arquivo, e não para `pendencias.md`, que lista assunto interno.
+- Os limites trazem link para este arquivo.
+- A página conta o que o código faz hoje: o prazo vencido fecha o link, mas não grava o estado Expirado, e mudar o
+  preço no painel não muda o produto na AbacatePay. Quando isso for corrigido no produto, o texto muda junto.
