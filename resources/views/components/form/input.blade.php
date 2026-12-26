@@ -9,7 +9,6 @@
     'error'      => null,
     'live'       => false,
     'value'      => null,
-    'datepicker' => false,
 ])
 
 <div @if($type === 'password') x-data="{ visible: false }" @endif>
@@ -30,8 +29,7 @@
                 x-bind:type="visible ? 'text' : 'password'"
             @endif
             @if ($wire) wire:model{{ $live ? '.live.debounce.400ms' : '' }}="{{ $wire }}" @endif
-            @if($datepicker) x-datepicker @endif
-            @if($required && !$datepicker) required @endif
+            @if($required) required @endif
             @if(filled($placeholder)) placeholder="{{ $placeholder }}" @endif
             value="{{ $value ?? (isset(${$wire}) ? ${$wire} : '') }}"
             @if ($attributes->get('readonly') || $attributes->get('disabled')) tabindex="-1" @endif
