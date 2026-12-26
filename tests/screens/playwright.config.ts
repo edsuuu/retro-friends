@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-// Roda no GitHub Actions (.github/workflows/screens.yml). O relatório guarda, em cada teste, as
-// anotações de rolagem lateral, console, contraste e alvo de toque.
+// Roda no GitHub Actions (.github/workflows/screens.yml). Rolagem lateral, erro de console, contraste,
+// alvo de toque e letra miúda reprovam; a lista do que falhou fica em shots/relatorio.json.
 export default defineConfig({
     testDir: '.',
     fullyParallel: true,

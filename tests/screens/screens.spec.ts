@@ -49,12 +49,8 @@ const screens: Screen[] = [
     })),
 ];
 
-// Nesta etapa os achados só ficam anotados no relatório; viram falha na etapa 5 do plano.
-const note = (type: string, found: string[]): void => {
-    if (found.length > 0) {
-        test.info().annotations.push({ type, description: found.join('\n') });
-    }
-};
+// "soft": uma tela com três defeitos mostra os três na mesma execução.
+const expectNone = (type: string, found: string[]): void => expect.soft(found, type).toEqual([]);
 
 // Passa pela página inteira para carregar imagem preguiçosa e disparar o que depende da rolagem.
 const settle = async (page: Page): Promise<void> => {
@@ -98,7 +94,8 @@ const smallTargets = (page: Page): Promise<string[]> =>
             .filter((element) => getComputedStyle(element).display !== 'inline')
             // Rádio e caixa dentro do cartão: quem recebe o toque é o cartão inteiro.
             .map((element) => ({ element, box: (element.closest('.choice, .type-card') ?? element).getBoundingClientRect() }))
-            .filter(({ box }) => box.width > 0 && (box.width < 43.5 || box.height < 43.5))
+            // 1x1 é o link que só aparece no foco.
+            .filter(({ box }) => box.width > 1 && (box.width < 43.5 || box.height < 43.5))
             .map(({ element, box }) => {
                 const label = element.getAttribute('aria-label') ?? element.getAttribute('title') ?? element.id;
 
@@ -122,6 +119,99 @@ const smallTexts = (page: Page): Promise<string[]> =>
         return [...found].map(([size, count]) => `${size}: ${count} textos`);
     });
 
+// Animação que ainda anda. O tokens.css corta tudo para 0,01 ms com movimento reduzido.
+const moving = (page: Page): Promise<string[]> =>
+    page.evaluate(() =>
+        document
+            .getAnimations()
+            .filter((animation) => animation.playState === 'running' && Number(animation.effect?.getComputedTiming().duration) > 1)
+            .map((animation) => {
+                const target = (animation.effect as KeyframeEffect).target;
+
+                return `${target?.tagName.toLowerCase()}.${target?.getAttribute('class') ?? ''}`;
+            }),
+    );
+
+// Percorre a tela só com Tab e devolve o que ele não alcançou, o que não mostrou o foco e o que ficou coberto.
+const tabThrough = async (page: Page): Promise<{ unreached: string[]; unmarked: string[]; covered: string[] }> => {
+    const controls = await page.evaluate(() => {
+        const keys = new Map<Element, string>();
+        const labels: Record<string, string> = {};
+        const selector = 'a[href], button, input, select, textarea, summary, [contenteditable="plaintext-only"], [tabindex]';
+
+        for (const element of document.querySelectorAll<HTMLElement>(selector)) {
+            if (element.tabIndex < 0 || element.matches(':disabled, [type="hidden"]') || element.closest('[inert]') || ! element.checkVisibility({ visibilityProperty: true })) {
+                continue;
+            }
+
+            // Num grupo de rádio o Tab para uma vez só; dentro dele andam as setas.
+            const key = element.matches('[type="radio"]') ? `radio ${element.getAttribute('name')}` : `${keys.size}`;
+            const label = element.getAttribute('aria-label') || element.textContent?.trim().replace(/\s+/g, ' ') || element.id;
+
+            keys.set(element, key);
+            labels[key] = `${element.tagName.toLowerCase()} ${label}`.slice(0, 80);
+        }
+
+        Object.assign(window, { tabKeys: keys });
+
+        return labels;
+    });
+
+    const reached = new Set<string>();
+    const unmarked: string[] = [];
+    const covered: string[] = [];
+
+    for (let press = 0; press < Object.keys(controls).length + 20; press++) {
+        await page.keyboard.press('Tab');
+
+        const focus = await page.evaluate(async () => {
+            // Dois quadros: a rolagem até o foco e a primeira pintura dele.
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+            const element = document.activeElement;
+
+            if (! element || element === document.body) {
+                return null;
+            }
+
+            // Quem mostra o foco do campo escondido é o cartão em volta.
+            const shown = element.closest('.type-card, .field-drop') ?? element;
+            const style = getComputedStyle(shown);
+            const box = shown.getClientRects()[0] ?? shown.getBoundingClientRect();
+            const top = Math.max(box.top, 0);
+            const bottom = Math.min(box.bottom, window.innerHeight);
+            const front = document.elementFromPoint((Math.max(box.left, 0) + Math.min(box.right, window.innerWidth)) / 2, (top + bottom) / 2);
+
+            return {
+                key: (window as unknown as { tabKeys: Map<Element, string> }).tabKeys.get(element) ?? '',
+                name: `${element.tagName.toLowerCase()} ${element.getAttribute('aria-label') || element.textContent?.trim().replace(/\s+/g, ' ') || element.id}`.slice(0, 80),
+                marked: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2 && ! /^transparent$|^rgba\(.+, 0\)$/.test(style.outlineColor),
+                covered: bottom <= top || ! front || ! (shown.contains(front) || front.contains(shown)),
+            };
+        });
+
+        if (! focus) {
+            continue;
+        }
+
+        if (focus.key !== '' && reached.has(focus.key)) {
+            break;
+        }
+
+        reached.add(focus.key);
+
+        if (! focus.marked) {
+            unmarked.push(focus.name);
+        }
+
+        if (focus.covered) {
+            covered.push(focus.name);
+        }
+    }
+
+    return { unreached: Object.keys(controls).filter((key) => ! reached.has(key)).map((key) => controls[key]), unmarked, covered };
+};
+
 for (const screen of screens) {
     for (const { width, height } of sizes) {
         for (const theme of ['light', 'dark']) {
@@ -143,7 +233,10 @@ for (const screen of screens) {
                     const errors: string[] = [];
                     page.on('pageerror', (error) => errors.push(error.message));
                     page.on('console', (message) => {
-                        if (message.type() === 'error') {
+                        // O navegador anota o próprio 404 da tela de erro, que é o esperado.
+                        const expected = screen.status !== undefined && message.location().url.endsWith(screen.path);
+
+                        if (message.type() === 'error' && ! expected) {
                             errors.push(`${message.text()} ${message.location().url}`);
                         }
                     });
@@ -167,10 +260,10 @@ for (const screen of screens) {
                         animations: 'disabled',
                     });
 
-                    note('rolagem lateral', await sideScroll(page));
-                    note('console', errors);
-                    note('menor que 44 px', await smallTargets(page));
-                    note('texto menor que 14 px', await smallTexts(page));
+                    expectNone('rolagem lateral', await sideScroll(page));
+                    expectNone('console', errors);
+                    expectNone('menor que 44 px', await smallTargets(page));
+                    expectNone('texto menor que 14 px', await smallTexts(page));
 
                     if (browserName !== 'chromium') {
                         return;
@@ -184,7 +277,7 @@ for (const screen of screens) {
                         .analyze();
 
                     for (const violation of violations) {
-                        note(violation.id, violation.nodes.map((node) => `${node.target.join(' ')}: ${node.any[0]?.message ?? ''}`));
+                        expectNone(violation.id, violation.nodes.map((node) => `${node.target.join(' ')}: ${node.any[0]?.message ?? ''}`));
                     }
                 });
             });
@@ -255,6 +348,63 @@ for (const { width, height } of [sizes[0], sizes[4]]) {
             await page.keyboard.press('Escape');
             await expect(dialog).toBeHidden();
             await expect(button).toBeFocused();
+        });
+    });
+}
+
+for (const { width, height } of [sizes[1], sizes[4]]) {
+    for (const { name, path, account } of screens.filter(({ name }) => name === 'landing' || name.startsWith('editor-'))) {
+        test.describe(() => {
+            test.use({ viewport: { width, height }, storageState: account ? session(account) : undefined });
+
+            test(`${name} ${width} só com o teclado`, async ({ page }) => {
+                await page.goto(path);
+                await settle(page);
+
+                const saves: string[] = [];
+                page.on('request', (request) => {
+                    if (request.method() === 'POST') {
+                        saves.push(request.postData()?.slice(0, 300) ?? request.url());
+                    }
+                });
+
+                const { unreached, unmarked, covered } = await tabThrough(page);
+
+                expectNone('o Tab não alcança', unreached);
+                expectNone('foco sem contorno', unmarked);
+                expectNone('foco coberto por outra coisa', covered);
+                expectNone('passar pelo campo grava sem ninguém escrever', saves);
+            });
+        });
+    }
+
+    test.describe(() => {
+        test.use({ viewport: { width, height }, contextOptions: { reducedMotion: 'reduce' } });
+
+        for (const { name, path } of [
+            { name: 'landing', path: '/' },
+            { name: 'entrar', path: '/entrar' },
+            { name: 'publica-couple', path: seed.screens['publica-couple'] },
+        ]) {
+            test(`${name} ${width} sem movimento`, async ({ page, browserName }) => {
+                await page.goto(path);
+                expectNone('anima ao abrir', await moving(page));
+                await settle(page);
+                expectNone('anima ao rolar', await moving(page));
+                await expect(page.locator('[data-parallax]')).toHaveCount(0);
+                await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+                await page.screenshot({ path: `shots/${browserName}/${width}/${name}-sem-movimento.jpg`, quality: 80, fullPage: true });
+            });
+        }
+
+        test(`galeria ${width} troca a foto sem movimento`, async ({ page }) => {
+            await page.goto('/modelos/couple/polaroid');
+            await settle(page);
+            await page.getByRole('button', { name: 'Ampliar foto 1:' }).click();
+            expectNone('anima ao abrir a janela', await moving(page));
+            await page.keyboard.press('ArrowRight');
+            expectNone('anima ao trocar a foto', await moving(page));
+            await expect(page.getByRole('dialog', { name: 'Fotos' }).getByText('2 de 8')).toBeVisible();
         });
     });
 }
