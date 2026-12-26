@@ -54,7 +54,7 @@
 
                 <div class="flex items-center gap-2">
                     <x-ui.button variant="secondary" wire:click="pickPhoto('timeline', {{ $index }})" class="flex-1">
-                        <span class="material-symbols-outlined" aria-hidden="true">image</span>
+                        <x-ui.icon name="image" />
                         Escolher a foto
                     </x-ui.button>
 
@@ -73,7 +73,7 @@
 
         @if ($this->previewSite->canAddTimelineItem())
             <x-ui.button variant="secondary" wire:click="addTimelineItem" target="addTimelineItem" class="w-full">
-                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                <x-ui.icon name="add" />
                 Adicionar capítulo
                 @unless (is_null($this->photoLimit))
                     <span class="font-mono text-small font-normal">{{ count($this->previewSite->timelineItems()) }} de {{ $this->photoLimit }}</span>

@@ -22,9 +22,6 @@ export default defineConfig({
                 bunny('DM Mono', {
                     weights: [400, 500],
                 }),
-                bunny('Material Symbols Outlined', {
-                    weights: [400],
-                }),
             ],
         }),
         tailwindcss(),

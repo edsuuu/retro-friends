@@ -85,7 +85,7 @@
             <div class="space-y-6">
                 <div class="flex flex-col items-center space-y-4 text-center">
                     <div class="text-stamp">
-                        <span class="material-symbols-outlined !text-4xl" aria-hidden="true">qr_code_2</span>
+                        <x-ui.icon name="qr_code_2" class="!text-4xl" />
                     </div>
 
                     <div class="space-y-2">
@@ -126,7 +126,7 @@
                         <div class="relative w-64 p-4 bg-white rounded-photo border aspect-square flex items-center justify-center">
                             @empty($qrCodeSvg)
                                 <div class="animate-pulse">
-                                    <span class="material-symbols-outlined !text-4xl text-ink-2" aria-hidden="true">hourglass_empty</span>
+                                    <x-ui.icon name="hourglass_empty" class="!text-4xl text-ink-2" />
                                 </div>
                             @else
                                 {!! $qrCodeSvg !!}

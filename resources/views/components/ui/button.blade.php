@@ -20,7 +20,7 @@
         'btn-primary' => ! in_array($variant, ['secondary', 'ghost', 'danger'], true),
     ]) }} wire:navigate>
         @if ($icon)
-            <span class="material-symbols-outlined" aria-hidden="true">{{ $icon }}</span>
+            <x-ui.icon :name="$icon" />
         @endif
 
         {{ $slot }}
@@ -50,7 +50,7 @@
         @endif
 
         @if ($icon)
-            <span class="material-symbols-outlined" aria-hidden="true">{{ $icon }}</span>
+            <x-ui.icon :name="$icon" />
         @endif
 
         {{ $slot }}

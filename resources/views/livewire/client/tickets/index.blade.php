@@ -7,7 +7,7 @@
 
         @unless ($creating)
             <x-ui.button wire:click="startTicket" target="startTicket" class="w-full shrink-0 md:w-auto">
-                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                <x-ui.icon name="add" />
                 Abrir chamado
             </x-ui.button>
         @endunless

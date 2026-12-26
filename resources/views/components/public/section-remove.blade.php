@@ -6,7 +6,7 @@
         wire:click="askConfirm('toggleSection', '{{ $section }}', '{{ $label }}?', 'Dá para restaurar depois, no mesmo lugar.')"
         class="btn btn-secondary shrink-0"
     >
-        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+        <x-ui.icon name="delete" />
         {{ $label }}
     </button>
 @endif

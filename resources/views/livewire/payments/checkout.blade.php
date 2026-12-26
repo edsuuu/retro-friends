@@ -1,7 +1,7 @@
 <main class="page-width py-6 md:py-10">
     <header class="mb-8">
         <button type="button" x-data x-on:click="history.length > 1 ? history.back() : window.location.assign(@js(route('dashboard')))" class="btn btn-ghost !px-0">
-            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            <x-ui.icon name="arrow_back" />
             Voltar
         </button>
 
@@ -123,7 +123,7 @@
                 <ul class="mt-5 space-y-2 border-t pt-5">
                     @foreach ($plan->displayFeatures() as $feature)
                         <li class="flex items-start gap-3">
-                            <span class="material-symbols-outlined mt-0.5 !text-xl text-film" aria-hidden="true">check</span>
+                            <x-ui.icon name="check" class="mt-0.5 !text-xl text-film" />
                             {{ $feature }}
                         </li>
                     @endforeach

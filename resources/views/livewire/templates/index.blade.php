@@ -21,7 +21,7 @@
                             {{-- O link cobre o cartão inteiro. --}}
                             <a href="{{ $template['url'] }}" class="flex min-h-tap items-center justify-between gap-3 px-1 pt-2 text-lg font-semibold after:absolute after:inset-0" wire:navigate>
                                 <span>{{ $template['name'] }}<span class="sr-only">, {{ $group['label'] }}</span></span>
-                                <span class="material-symbols-outlined !text-2xl text-stamp" aria-hidden="true">arrow_forward</span>
+                                <x-ui.icon name="arrow_forward" class="!text-2xl text-stamp" />
                             </a>
                         </li>
                     @endforeach

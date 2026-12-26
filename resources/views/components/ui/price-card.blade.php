@@ -16,7 +16,7 @@
     <ul class="my-6 space-y-3 border-t pt-6">
         @foreach ($plan->displayFeatures() as $feature)
             <li class="flex items-start gap-3">
-                <span class="material-symbols-outlined mt-0.5 !text-xl text-film" aria-hidden="true">check</span>
+                <x-ui.icon name="check" class="mt-0.5 !text-xl text-film" />
                 {{ $feature }}
             </li>
         @endforeach

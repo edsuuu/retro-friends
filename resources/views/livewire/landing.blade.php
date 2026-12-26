@@ -35,7 +35,7 @@
                             <img src="{{ $type['image'] }}" alt="" class="aspect-square">
                             <a href="{{ $type['url'] }}" class="flex min-h-tap items-center justify-between gap-1 px-1 pt-2 font-semibold text-ink after:absolute after:inset-0" wire:navigate>
                                 {{ $type['label'] }}
-                                <span class="material-symbols-outlined text-stamp max-sm:!hidden" aria-hidden="true">arrow_forward</span>
+                                <x-ui.icon name="arrow_forward" class="text-stamp max-sm:!hidden" />
                             </a>
                         </li>
                     @endforeach

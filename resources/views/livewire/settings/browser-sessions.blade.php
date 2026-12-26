@@ -5,7 +5,7 @@
     <ul class="divide-y border-y">
         @forelse ($this->browserSessions as $session)
             <li class="flex gap-4 py-4">
-                <span class="material-symbols-outlined mt-0.5 !text-2xl text-stamp" aria-hidden="true">{{ $session['device_icon'] }}</span>
+                <x-ui.icon :name="$session['device_icon']" class="mt-0.5 !text-2xl text-stamp" />
 
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">

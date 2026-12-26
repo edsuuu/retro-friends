@@ -4,7 +4,7 @@
 <div {{ $attributes->class(['photo-tile', 'photo-slot' => $editable]) }}>
     @if ($photo['url'] === '')
         <button type="button" class="photo-empty" wire:click="pickPhoto('gallery', {{ $photo['slot'] }})">
-            <span class="material-symbols-outlined !text-3xl" aria-hidden="true">add</span>
+            <x-ui.icon name="add" class="!text-3xl" />
             Adicionar foto
         </button>
     @elseif ($editable)
@@ -12,13 +12,13 @@
 
         <div class="absolute inset-x-4 bottom-4 flex flex-wrap justify-end gap-2">
             <button type="button" class="photo-action" wire:click="pickPhoto('gallery', {{ $photo['slot'] }})">
-                <span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>
+                <x-ui.icon name="swap_horiz" />
                 Trocar
             </button>
 
             {{-- Tira só desta posição: a foto continua no acervo para usar em outro lugar. --}}
             <button type="button" class="photo-action" wire:click="clearSlot('gallery', {{ $photo['slot'] }})" aria-label="Tirar a foto desta posição" title="Tirar a foto desta posição">
-                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                <x-ui.icon name="close" />
             </button>
         </div>
     @else
