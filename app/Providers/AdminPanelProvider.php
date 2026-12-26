@@ -33,7 +33,7 @@ final class AdminPanelProvider extends PanelProvider
             ->login()
             ->brandName('Retro Friends Admin')
             ->colors([
-                'primary' => '#795649',
+                'primary' => '#b3361a',
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
