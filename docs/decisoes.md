@@ -276,3 +276,19 @@ existente. Tabela vazia quer dizer "use o padrão de `config/site_content.php`".
 - `LandingTest`: "Nossa história de amor" era título de um exemplo inventado da vitrine; agora confere o link do
   modelo e o selo "Recomendado".
 - `PublicPagesTest`: o menu diz "Modelos" no lugar de "Exemplos".
+
+### 48. Largura
+- Escolha: as colunas dos 12 modelos seguem a largura da página (`@container`), não a da janela. No monitor largo
+  o conteúdo vai de 80 para 92 rem.
+- Motivo: no editor a página divide a tela com o menu e o formulário, e em 1440 o título quebrava no meio da
+  palavra. Em 1920 o conteúdo sobrava estreito no meio da tela.
+
+### 49. O que as fotos mostraram na etapa 3
+- Rodada 1: as miniaturas de `/modelos` esticavam a grade (2074 px em 320) e, no Safari, a galeria passava 8 px da
+  tela. Corrigido: miniatura e foto não ditam mais o tamanho da grade.
+- Rodada 2: nenhuma rolagem lateral, alvo menor que 44 px, texto menor que 14 px ou falha de contraste na página
+  inicial, em `/modelos`, nas 12 demonstrações e nas 4 páginas públicas. No Safari a foto ainda vazava da borda, e
+  no editor o título quebrava. Corrigido e fotografado de novo.
+- `/paginas/criar` respondeu 500 em visitas ao mesmo tempo: dois rascunhos disputaram o mesmo endereço
+  (`couple_sites.user_id, slug`). É o rascunho criado ao abrir a tela, que sai na etapa 4 (item 5). Até lá, o teste
+  dessa tela tenta de novo e o resultado aparece como "flaky".
