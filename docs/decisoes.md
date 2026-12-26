@@ -502,10 +502,21 @@ Sem foto: criar a senha nova pelo link do e-mail, páginas 419 e 500, e os e-mai
 ### 82. O que a página não diz
 - Não aponta para endereço no ar: o nome citado em `DEPLOY.md` não resolvia em 26/12/2026.
 - Os limites trazem link para este arquivo.
-- A página conta o que o código faz hoje: o prazo vencido fecha o link, mas não grava o estado Expirado, e mudar o
-  preço no painel não muda o produto na AbacatePay. Quando isso for corrigido no produto, o texto muda junto.
+- A página conta o que o código faz hoje: o prazo vencido fecha o link, mas não grava o estado Expirado. Quando isso
+  for corrigido no produto, o texto muda junto. O limite do preço mudou com o item 84.
 
 ### 83. Segredo do webhook de pagamento
 - Escolha: `ABACATEPAY_WEBHOOK_SECRET` é obrigatória em todo ambiente. A rota responde sempre o mesmo 401, e a falta da
   variável aparece só no log `payments`.
 - Motivo: quem opera o site descobre a causa no log, e a resposta não fala da configuração do servidor.
+
+### 84. Preço alterado no painel
+- Opções: devolver o `PlanObserver`, que valia para qualquer gravação; sincronizar só na edição do painel.
+- Escolha: editar nome ou preço no painel marca o plano como pendente na mesma gravação e chama a sincronização do botão
+  Re-sincronizar. Os outros campos não vão para a AbacatePay e não disparam nada.
+- A documentação da AbacatePay diz que o preço não muda depois que o produto é criado, e a referência da API não traz
+  rota de edição. Por isso a sincronização cria outro produto e o plano passa a apontar para ele.
+- Motivo: o seeder grava planos com id de produto que já existe, e gravar por ele não pode criar produto novo.
+- Se a AbacatePay recusar, o plano fica como Falhou, o botão aparece e o checkout continua cobrando pelo produto
+  anterior, enquanto a tela mostra o preço novo. Recusar a venda nesse estado é regra de negócio, a decidir pelo dono.
+- Plano criado no painel continua nascendo pendente, sem produto, até alguém clicar em Re-sincronizar.
