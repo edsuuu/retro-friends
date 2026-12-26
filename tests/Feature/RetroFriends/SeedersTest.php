@@ -71,7 +71,7 @@ test('seeder das telas cria uma página pública de cada tipo e o mapa das rotas
 
     $this->actingAs(User::query()->where('email', 'cliente@example.com')->sole());
 
-    foreach (['editor-modelo', 'editor-capa', 'editor-fotos', 'editor-momentos', 'editor-publicar', 'previa', 'compartilhar', 'checkout', 'chamado'] as $name) {
+    foreach (['editor-modelo', 'editor-capa', 'editor-fotos', 'editor-momentos', 'editor-publicar', 'previa', 'compartilhar', 'checkout', 'checkout-fora-de-venda', 'checkout-preco-alterado', 'chamado'] as $name) {
         $this->get($routes[$name])->assertOk();
     }
 });

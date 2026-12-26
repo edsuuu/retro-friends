@@ -67,7 +67,8 @@ final class PlanResource extends Resource
         return $table
             ->defaultSort('price_cents')
             ->columns([
-                TextColumn::make('name')->label('Nome')->searchable()->sortable(),
+                TextColumn::make('name')->label('Nome')->searchable()->sortable()
+                    ->description(fn (Plan $record): ?string => $record->isOffSale() ? 'Fora de venda' : null),
                 TextColumn::make('price_cents')->label('Preço')->formatStateUsing(fn (int $state): string => 'R$ '.number_format($state / 100, 2, ',', '.'))->sortable(),
                 TextColumn::make('duration_days')->label('Duração')->formatStateUsing(fn (?int $state): string => $state ? $state.' dias' : 'Sem expiração'),
                 TextColumn::make('photo_limit')->label('Fotos')->numeric(),
@@ -77,12 +78,13 @@ final class PlanResource extends Resource
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         Plan::SYNC_STATUS_SYNCED => 'Sincronizado',
                         Plan::SYNC_STATUS_PENDING => 'Pendente',
+                        Plan::SYNC_STATUS_SYNCING => 'Sincronizando',
                         Plan::SYNC_STATUS_FAILED => 'Falhou',
                         default => $state,
                     })
                     ->color(fn (string $state): string => match ($state) {
                         Plan::SYNC_STATUS_SYNCED => 'success',
-                        Plan::SYNC_STATUS_PENDING => 'warning',
+                        Plan::SYNC_STATUS_PENDING, Plan::SYNC_STATUS_SYNCING => 'warning',
                         Plan::SYNC_STATUS_FAILED => 'danger',
                         default => 'gray',
                     })
@@ -116,8 +118,9 @@ final class PlanResource extends Resource
     }
 
     /**
-     * Nome e preço vão para o produto no gateway. O plano sai de sincronizado na mesma gravação: se a
-     * sincronização morrer no meio, o botão de re-sincronizar já está na tela.
+     * Nome e preço vão para o produto no gateway. O plano sai de venda na mesma gravação: se a
+     * sincronização morrer no meio, ele continua fora de venda e o botão de re-sincronizar já está na tela.
+     * O estado vai sempre no UPDATE: save() o deixaria de fora se o plano já tivesse sido lido como Sincronizando.
      *
      * @param  array<string, mixed>  $data
      */
@@ -131,8 +134,7 @@ final class PlanResource extends Resource
             return;
         }
 
-        $record->sync_status = Plan::SYNC_STATUS_PENDING;
-        $record->save();
+        Plan::query()->whereKey($record->id)->update([...$record->getDirty(), 'sync_status' => Plan::SYNC_STATUS_SYNCING]);
 
         self::sync($record, $service);
     }
@@ -153,7 +155,7 @@ final class PlanResource extends Resource
 
             Notification::make()
                 ->title('Falha ao sincronizar')
-                ->body($throwable->getMessage())
+                ->body($throwable->getMessage().' O plano fica fora de venda até sincronizar.')
                 ->danger()
                 ->send();
         }

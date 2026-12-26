@@ -31,4 +31,12 @@ final class AbacatePayException extends RuntimeException
     {
         return new self('Configuração ausente para AbacatePay: '.$key);
     }
+
+    /**
+     * Cria uma exception para o plano que mudou enquanto era sincronizado.
+     */
+    public static function outdatedPlan(): self
+    {
+        return new self('O nome ou o preço mudou durante a sincronização. Sincronize de novo.');
+    }
 }

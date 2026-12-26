@@ -74,6 +74,10 @@ final class ScreensSeeder extends Seeder
         $pending->update(['status' => CoupleSiteStatus::PendingPayment, 'plan_id' => $plan->id]);
         $this->payment($pending, $plan, PaymentStatus::Pending);
 
+        // Inativos para não entrarem na página inicial nem no editor. O preço do segundo muda no meio do teste.
+        $offSale = Plan::query()->create(['name' => 'Preço recusado', 'price_cents' => 3490, 'photo_limit' => 5, 'features' => ['No ar por 1 ano'], 'is_active' => false, 'external_product_id' => 'exemplo_recusado', 'sync_status' => Plan::SYNC_STATUS_FAILED, 'sync_error' => 'Preço recusado']);
+        $repriced = Plan::query()->create(['name' => 'Preço alterado', 'price_cents' => 2490, 'photo_limit' => 5, 'features' => ['No ar por 1 ano'], 'is_active' => false, 'external_product_id' => 'exemplo_alterado', 'sync_status' => Plan::SYNC_STATUS_SYNCED]);
+
         $ticket = Ticket::query()->create(['user_id' => $client->id, 'subject' => 'Dúvida de exemplo', 'status' => TicketStatus::Open]);
         $ticket->messages()->create(['user_id' => $client->id, 'from_admin' => false, 'body' => 'Como eu troco a foto da capa?']);
         $reply = $ticket->messages()->create(['user_id' => $admin->id, 'from_admin' => true, 'body' => "Abra a página no editor e vá até a etapa Capa.\nLá aparece o botão de enviar outra imagem."]);
@@ -88,6 +92,8 @@ final class ScreensSeeder extends Seeder
             'previa' => route('pages.preview', $pending),
             'compartilhar' => route('pages.share', CoupleSite::query()->where('slug', 'publica-couple')->sole()),
             'checkout' => route('checkout', [$pending, $plan]),
+            'checkout-fora-de-venda' => route('checkout', [$pending, $offSale]),
+            'checkout-preco-alterado' => route('checkout', [$pending, $repriced]),
             'chamado' => route('tickets.show', $ticket),
         ];
 

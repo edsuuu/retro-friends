@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
 import { seed, session, type Account } from './seed';
 
 type Screen = { name: string; path: string; account?: Account; darkEverywhere?: boolean; status?: number };
@@ -608,3 +609,44 @@ test.describe(() => {
         await expect(page.getByRole('img', { name: 'Foto 1', exact: true })).toBeVisible();
     });
 });
+
+// O primeiro envio é recusado antes de chegar ao gateway; o teste não dá o segundo, que cobraria.
+test.describe(() => {
+    test.use({ storageState: session('cliente') });
+
+    test('checkout: preço que muda com a tela aberta pede confirmação', async ({ page, browserName }) => {
+        test.skip(browserName !== 'chromium', 'os navegadores dividem o mesmo plano');
+
+        const setPrice = (cents: number) => execFileSync('php', [
+            '../../artisan', 'tinker', `--execute=App\\Models\\Plan::query()->where('name', 'Preço alterado')->update(['price_cents' => ${cents}]);`,
+        ]);
+
+        for (const { width, height } of [sizes[1], sizes[2], sizes[4]]) {
+            await page.setViewportSize({ width, height });
+            setPrice(2490);
+            await page.goto(seed.screens['checkout-preco-alterado']);
+            await settle(page);
+            setPrice(3490);
+            await page.getByRole('button', { name: 'Ir para o pagamento' }).click();
+
+            await expect(page.getByRole('alert').filter({ hasText: 'mudou de R$ 24,90 para R$ 34,90' })).toBeInViewport();
+            await expect(page.getByRole('button', { name: 'Confirmar e pagar R$ 34,90' })).toBeEnabled();
+            await page.screenshot({ path: `shots/${browserName}/${width}/checkout-preco-alterado-aviso.jpg`, quality: 80, fullPage: true, animations: 'disabled' });
+            await expectReadable(page, browserName, 'main');
+        }
+    });
+});
+
+for (const { width, height } of [sizes[1], sizes[2], sizes[4]]) {
+    test.describe(() => {
+        test.use({ viewport: { width, height }, storageState: session('administrador') });
+
+        test(`painel planos ${width}: mostra o que está fora de venda`, async ({ page, browserName }) => {
+            await page.goto('/admin/plans', { waitUntil: 'networkidle' });
+            await expect(page.getByText('Fora de venda')).toHaveCount(1);
+            await expect(page.getByText('Fora de venda')).toBeInViewport({ ratio: 1 });
+            await page.screenshot({ path: `shots/${browserName}/${width}/admin-planos.jpg`, quality: 80, fullPage: true, animations: 'disabled' });
+            expectNone('rolagem lateral', await sideScroll(page));
+        });
+    });
+}

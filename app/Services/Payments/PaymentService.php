@@ -8,6 +8,7 @@ use App\Enums\PaymentStatus;
 use App\Models\Payment;
 use App\Services\Payments\Contracts\GatewayClientInterface;
 use App\Services\Payments\DTO\CreatePaymentData;
+use App\Services\Payments\Exceptions\PlanSaleException;
 
 final readonly class PaymentService
 {
@@ -15,8 +16,23 @@ final readonly class PaymentService
         private GatewayClientInterface $gateway,
     ) {}
 
+    /**
+     * O plano é relido aqui: preço, estado e produto saem da mesma leitura, e é esse produto que o gateway cobra.
+     *
+     * @throws PlanSaleException
+     */
     public function createPayment(CreatePaymentData $data): Payment
     {
+        $data->plan->refresh();
+
+        if ($data->plan->isOffSale()) {
+            throw PlanSaleException::offSale();
+        }
+
+        if ($data->plan->price_cents !== $data->shownPriceCents) {
+            throw PlanSaleException::priceChanged();
+        }
+
         $response = $this->gateway->createCheckout($data);
 
         return Payment::query()->create([
