@@ -409,7 +409,7 @@ Prova:
 - Workflow `screens` verde nos dois trabalhos. Baixar o artefato e olhar **todas** as telas em 320, 768 e 1920
   (claro) e 375 e 1440 (escuro), comparando com as fotos do "antes" da etapa 1. Cada tela ganha uma linha em
   `docs/decisoes.md`: o que foi visto e o que não deu para ver.
-- `git grep -nE 'unsplash|/Users/|@gmail|@hotmail'` nos arquivos tocados: vazio. `git log origin/main..HEAD`
+- Busca por `unsplash`, caminho da pasta pessoal e endereço de e-mail nos arquivos tocados: vazia. `git log origin/main..HEAD`
   sem coautor e sem menção a IA. `git status` limpo, só a branch enviada, nenhum PR aberto
   (`gh pr list -R edsuuu/retro-friends --head work/redesign` vazio).
 
