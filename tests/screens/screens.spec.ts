@@ -2,7 +2,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { seed, session, type Account } from './seed';
 
-type Screen = { name: string; path: string; account?: Account; open?: RegExp };
+type Screen = { name: string; path: string; account?: Account; open?: RegExp; darkEverywhere?: boolean };
 
 const sizes = [
     { width: 320, height: 568 },
@@ -17,8 +17,9 @@ const darkWidths = [375, 1440];
 
 const screens: Screen[] = [
     { name: 'landing', path: '/' },
-    { name: 'entrar', path: '/entrar' },
-    { name: 'cadastro', path: '/cadastro' },
+    { name: 'design-system', path: '/design-system', darkEverywhere: true },
+    { name: 'entrar', path: '/entrar', darkEverywhere: true },
+    { name: 'cadastro', path: '/cadastro', darkEverywhere: true },
     { name: 'esqueci-minha-senha', path: '/esqueci-minha-senha' },
     { name: 'conta-bloqueada', path: '/conta-bloqueada' },
     { name: 'painel', path: '/painel', account: 'cliente' },
@@ -113,7 +114,7 @@ for (const screen of screens) {
         for (const theme of ['light', 'dark']) {
             const dark = theme === 'dark';
 
-            if (dark && ! darkWidths.includes(width)) {
+            if (dark && ! screen.darkEverywhere && ! darkWidths.includes(width)) {
                 continue;
             }
 
@@ -124,7 +125,7 @@ for (const screen of screens) {
                 });
 
                 test(`${screen.name} ${width}${dark ? ' escuro' : ''}`, async ({ page, browserName }) => {
-                    test.skip(dark && browserName !== 'chromium', 'tema escuro só no chromium');
+                    test.skip(dark && ! screen.darkEverywhere && browserName !== 'chromium', 'tema escuro só no chromium');
 
                     const errors: string[] = [];
                     page.on('pageerror', (error) => errors.push(error.message));
@@ -171,6 +172,9 @@ for (const screen of screens) {
                         return;
                     }
 
+                    // Com imagem de fundo o axe não calcula o contraste; o grão do papel sai só para a medição.
+                    await page.addStyleTag({ content: 'body, .album-sheet { background-image: none !important; }' });
+
                     const { violations } = await new AxeBuilder({ page })
                         .options({ runOnly: ['color-contrast', 'target-size'] })
                         .analyze();
@@ -182,4 +186,47 @@ for (const screen of screens) {
             });
         }
     }
+}
+
+for (const { width, height } of [sizes[0], sizes[4]]) {
+    test.describe(() => {
+        test.use({ viewport: { width, height } });
+
+        for (const { name, path, field } of [
+            { name: 'entrar', path: '/entrar', field: '#email' },
+            { name: 'cadastro', path: '/cadastro', field: '#name' },
+        ]) {
+            test(`${name} ${width} foco no primeiro campo`, async ({ page, browserName }) => {
+                await page.goto(path);
+                await settle(page);
+
+                const input = page.locator(field);
+
+                for (let press = 0; press < 10 && ! (await input.evaluate((element) => element === document.activeElement)); press++) {
+                    await page.keyboard.press('Tab');
+                }
+
+                await expect(input).toBeFocused();
+                await expect(input).toHaveCSS('outline-style', 'solid');
+                await page.screenshot({ path: `shots/${browserName}/${width}/${name}-foco.png`, animations: 'disabled' });
+            });
+        }
+
+        test(`janela ${width} abre, fecha no Esc e devolve o foco`, async ({ page, browserName }) => {
+            await page.goto('/design-system');
+            await settle(page);
+
+            const button = page.getByRole('button', { name: 'Excluir página', exact: true }).last();
+            const dialog = page.getByRole('dialog', { name: 'Excluir esta página?' });
+
+            await button.focus();
+            await page.keyboard.press('Enter');
+            await expect(dialog).toBeVisible();
+            await page.screenshot({ path: `shots/${browserName}/${width}/janela.png`, animations: 'disabled' });
+
+            await page.keyboard.press('Escape');
+            await expect(dialog).toBeHidden();
+            await expect(button).toBeFocused();
+        });
+    });
 }
