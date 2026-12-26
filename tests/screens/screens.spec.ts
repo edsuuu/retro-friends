@@ -160,7 +160,9 @@ const tabThrough = async (page: Page): Promise<{ unreached: string[]; unmarked: 
     const reached = new Set<string>();
     const unmarked: string[] = [];
     const covered: string[] = [];
+    let previous = '';
 
+    // O campo de data tem até quatro paradas do Tab: dia, mês, ano e calendário.
     for (let press = 0; press < Object.keys(controls).length + 20; press++) {
         await page.keyboard.press('Tab');
 
@@ -194,10 +196,15 @@ const tabThrough = async (page: Page): Promise<{ unreached: string[]; unmarked: 
             continue;
         }
 
+        if (focus.key !== '' && focus.key === previous) {
+            continue;
+        }
+
         if (focus.key !== '' && reached.has(focus.key)) {
             break;
         }
 
+        previous = focus.key;
         reached.add(focus.key);
 
         if (! focus.marked) {
