@@ -476,3 +476,8 @@ Sem foto: criar a senha nova pelo link do e-mail, páginas 419 e 500, e os e-mai
 
 ### 78. Arquivos dos agentes
 - Escolha: `CLAUDE.md` e `.claude/` continuam como estavam, pelo motivo do item 65.
+
+### 79. Segredo do webhook de pagamento
+- Escolha: `ABACATEPAY_WEBHOOK_SECRET` é obrigatória em todo ambiente. A rota responde sempre o mesmo 401, e a falta da
+  variável aparece só no log `payments`.
+- Motivo: quem opera o site descobre a causa no log, e a resposta não fala da configuração do servidor.

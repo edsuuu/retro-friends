@@ -30,6 +30,10 @@ ninguém vê: o primeiro acesso sai por "Esqueceu sua senha?".
 As outras variáveis estão em `.env.example`. Sem `ABACATEPAY_*` não há cobrança, e sem `GOOGLE_*` não há entrada
 com o Google.
 
+`ABACATEPAY_WEBHOOK_SECRET` é obrigatória para receber pagamentos. Use o mesmo segredo cadastrado no webhook da
+AbacatePay. Sem ela, o aviso de pagamento é recusado, a página não vai ao ar e o motivo fica em
+`storage/logs/payments-<data>.log`.
+
 ## Mudar os textos do site
 
 Em `/admin`, menu **Conteúdo do site**: textos da página inicial, rodapé, endereço do suporte e os textos prontos de
