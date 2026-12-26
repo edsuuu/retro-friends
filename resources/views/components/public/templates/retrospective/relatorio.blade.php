@@ -11,11 +11,11 @@
                 @endif
             </div>
 
-            <x-public.stats :items="array_filter([
+            <x-public.stats :items="[
                 [$site->daysSinceMainDate(), 'dia registrado|dias registrados'],
                 $site->photos->isEmpty() ? null : [$site->photos->count(), 'foto|fotos'],
-                [max($site->peopleCount(), 1), 'pessoa|pessoas'],
-            ])" class="!border-t-0" />
+                $site->peopleCount() > 1 ? [$site->peopleCount(), 'pessoa|pessoas'] : null,
+            ]" class="!border-t-0" />
         </div>
     </section>
 

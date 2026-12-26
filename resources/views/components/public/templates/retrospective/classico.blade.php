@@ -10,11 +10,11 @@
                 <x-public.cover :site="$site" :editable="$editable" class="h-[clamp(16rem,62svh,40rem)] rounded-photo" />
             </div>
 
-            <x-public.stats :items="array_filter([
+            <x-public.stats :items="[
                 [$site->daysSinceMainDate(), 'dia|dias'],
                 $site->photos->isEmpty() ? null : [$site->photos->count(), 'foto|fotos'],
-                [max($site->peopleCount(), 1), 'pessoa|pessoas'],
-            ])" class="mt-8 @3xl:mt-12" />
+                $site->peopleCount() > 1 ? [$site->peopleCount(), 'pessoa|pessoas'] : null,
+            ]" class="mt-8 @3xl:mt-12" />
         </div>
     </section>
 

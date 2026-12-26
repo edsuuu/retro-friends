@@ -17,7 +17,7 @@
             </div>
 
             <x-public.stats :items="$variant === 'faixa'
-                ? [[$site->daysSinceMainDate(), 'dia|dias'], [$site->monthsSinceMainDate(), 'mês|meses'], [max($site->peopleCount(), 1), 'pessoa|pessoas']]
+                ? [[$site->daysSinceMainDate(), 'dia|dias'], [$site->monthsSinceMainDate(), 'mês|meses'], $site->peopleCount() > 1 ? [$site->peopleCount(), 'pessoa|pessoas'] : null]
                 : [[$site->daysSinceMainDate(), 'dia|dias'], [$site->daysSinceMainDate() * 24, 'hora|horas']]" />
         </div>
     </section>
