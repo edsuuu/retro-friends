@@ -145,7 +145,7 @@ test('o sexto código de dois fatores espera um minuto, mesmo certo', function (
     $component = Livewire::test(TwoFactorChallenge::class)->set('recovery_code', 'errado');
 
     foreach (range(1, 5) as $attempt) {
-        $component->call('login')->assertHasErrors('recovery_code');
+        $component->call('login')->assertSee('Código de recuperação inválido.');
     }
 
     $component->set('recovery_code', 'recovery-code-1')->call('login')->assertHasErrors('recovery_code');

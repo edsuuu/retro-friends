@@ -250,6 +250,20 @@ select:focus[data-flux-control] {
         @apply border-solid border-stamp bg-paper-2;
     }
 
+    /* Código de dois fatores: o Flux desenha casas de 32 x 40 px, com "w-8!". O !important daqui vence
+       o dele porque esta camada vem antes. */
+    [data-flux-otp] {
+        @apply grid! w-full! max-w-88 grid-cols-6 gap-1! sm:gap-2!;
+    }
+
+    [data-flux-otp] [data-flux-input] {
+        @apply w-full!;
+    }
+
+    [data-flux-otp] input {
+        @apply h-12! border-line! bg-card! text-lg! font-semibold text-ink!;
+    }
+
     /* Rádio e caixa de seleção em cartão: a área inteira responde ao toque. */
     .choice {
         @apply flex min-h-12 cursor-pointer items-start gap-3 rounded-control border border-line bg-card px-3.5 py-3 text-base leading-snug text-ink hover:border-ink;
