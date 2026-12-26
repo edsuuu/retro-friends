@@ -33,10 +33,10 @@ final class AbacatePayException extends RuntimeException
     }
 
     /**
-     * Cria uma exception para o preço que mudou enquanto era sincronizado.
+     * Cria uma exception para o plano que mudou enquanto era sincronizado.
      */
-    public static function outdatedPrice(): self
+    public static function outdatedPlan(): self
     {
-        return new self('O preço mudou durante a sincronização. Sincronize de novo.');
+        return new self('O nome ou o preço mudou durante a sincronização. Sincronize de novo.');
     }
 }

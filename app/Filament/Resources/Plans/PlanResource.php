@@ -120,6 +120,7 @@ final class PlanResource extends Resource
     /**
      * Nome e preço vão para o produto no gateway. O plano sai de venda na mesma gravação: se a
      * sincronização morrer no meio, ele continua fora de venda e o botão de re-sincronizar já está na tela.
+     * O estado vai sempre no UPDATE: save() o deixaria de fora se o plano já tivesse sido lido como Sincronizando.
      *
      * @param  array<string, mixed>  $data
      */
@@ -133,8 +134,7 @@ final class PlanResource extends Resource
             return;
         }
 
-        $record->sync_status = Plan::SYNC_STATUS_SYNCING;
-        $record->save();
+        Plan::query()->whereKey($record->id)->update([...$record->getDirty(), 'sync_status' => Plan::SYNC_STATUS_SYNCING]);
 
         self::sync($record, $service);
     }
