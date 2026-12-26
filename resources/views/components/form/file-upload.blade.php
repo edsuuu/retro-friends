@@ -1,6 +1,6 @@
 @props([
     'label' => 'Upload de arquivo',
-    'description' => 'Máximo: 5MB',
+    'description' => null,
     'wire' => null,
     'multiple' => false,
     'accept' => 'image/*',

@@ -235,7 +235,6 @@
 <x-form.file-upload
     id="demo-photos"
     label="Fotos"
-    :description="null"
     multiple
 />
                         @endverbatim</x-design.demo>
