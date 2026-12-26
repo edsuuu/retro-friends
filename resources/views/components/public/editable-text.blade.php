@@ -10,9 +10,7 @@
 ])
 
 <{{ $tag }}
-    {{ $attributes->class([
-        'cursor-text rounded outline-dashed outline-2 outline-offset-4 outline-transparent hover:outline-primary-container focus:outline-primary-container' => $editable,
-    ]) }}
+    {{ $attributes->class(['editable' => $editable]) }}
     @if ($editable)
         contenteditable="plaintext-only"
         x-on:focus="$dispatch('abrir-secao', { secao: '{{ $section ?? match (true) {

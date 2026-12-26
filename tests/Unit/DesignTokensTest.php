@@ -64,6 +64,8 @@ test('os pares de texto passam de 4,5 para 1', function (string $theme): void {
         expect(contrast($tokens['on-stamp'], $tokens[$button]))->toBeGreaterThanOrEqual(4.5, sprintf('on-stamp sobre %s no tema %s', $button, $theme));
     }
 
+    expect(contrast($tokens['on-album'], $tokens['album']))->toBeGreaterThanOrEqual(4.5, 'on-album no tema '.$theme);
+
     foreach (['ink-2', 'ok', 'warn', 'danger'] as $tone) {
         expect(contrast($tokens[$tone], tint($tokens[$tone], $tokens['card'], 0.12)))->toBeGreaterThanOrEqual(4.5, sprintf('selo %s no tema %s', $tone, $theme));
     }

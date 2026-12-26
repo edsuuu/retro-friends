@@ -9,7 +9,7 @@ export class Parallax {
             return;
         }
 
-        document.querySelectorAll('.retro-parallax:not([data-parallax])').forEach((element) => {
+        document.querySelectorAll('.retro-parallax:not([data-parallax], [inert] *)').forEach((element) => {
             element.dataset.parallax = 'on';
 
             gsap.fromTo(

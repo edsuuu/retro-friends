@@ -1,34 +1,31 @@
 @props(['site', 'editable' => false])
 
 <div>
-    <section class="border-b border-outline-variant/30 py-section-gap">
+    <section class="page-section">
         <div class="retro-container">
-            <span class="mb-4 block font-label-md text-label-md uppercase tracking-[0.35em] text-primary">Retrospectiva</span>
-            <x-public.editable-text tag="h1" :site="$site" :editable="$editable" column="title" :value="$site->title" default="O ano em revisão" class="mb-10 block max-w-4xl font-display-lg text-display-lg-mobile text-on-surface md:text-display-lg" />
+            <div class="flex flex-wrap items-start justify-between gap-4 border-b-4 border-ink pb-6">
+                <x-public.editable-text tag="h1" :site="$site" :editable="$editable" column="title" :value="$site->title" default="O ano em revisão" class="block max-w-4xl font-title text-hero" />
 
-            <div class="grid gap-px overflow-hidden rounded-xl border border-outline-variant/30 bg-outline-variant/30 sm:grid-cols-3">
-                <div class="bg-background p-8">
-                    <div class="font-display-lg text-display-lg-mobile text-primary">{{ number_format($site->daysSinceMainDate(), 0, ',', '.') }}</div>
-                    <div class="font-label-md text-label-md uppercase text-on-surface-variant">dias registrados</div>
-                </div>
-                <div class="bg-background p-8">
-                    <div class="font-display-lg text-display-lg-mobile text-primary">{{ number_format($site->photos->count(), 0, ',', '.') }}</div>
-                    <div class="font-label-md text-label-md uppercase text-on-surface-variant">fotos</div>
-                </div>
-                <div class="bg-background p-8">
-                    <div class="font-display-lg text-display-lg-mobile text-primary">{{ max($site->peopleCount(), 1) }}</div>
-                    <div class="font-label-md text-label-md uppercase text-on-surface-variant">pessoas</div>
-                </div>
+                @if ($site->main_date)
+                    <p class="date-stamp mt-2">desde {{ $site->main_date->format('d/m/Y') }}</p>
+                @endif
             </div>
+
+            <x-public.stats :items="array_filter([
+                [$site->daysSinceMainDate(), 'dia registrado|dias registrados'],
+                $site->photos->isEmpty() ? null : [$site->photos->count(), 'foto|fotos'],
+                [max($site->peopleCount(), 1), 'pessoa|pessoas'],
+            ])" class="!border-t-0" />
         </div>
     </section>
 
-    <section class="retro-container grid gap-12 py-section-gap md:grid-cols-[1fr_1.4fr]">
-        <h2 class="font-headline-md text-headline-md text-on-surface">O resumo</h2>
-        <x-public.editable-text tag="p" :site="$site" :editable="$editable" column="message" :value="$site->message" :default="$site->typeCopy('message')" class="block whitespace-pre-wrap break-words font-body-lg text-body-lg leading-relaxed text-on-surface-variant" />
+    <section class="page-section !pt-0">
+        <div class="retro-container grid gap-6 lg:grid-cols-12 lg:gap-12">
+            <h2 class="font-title text-title lg:col-span-4">O resumo</h2>
+            <x-public.editable-text tag="p" :site="$site" :editable="$editable" column="message" :value="$site->message" :default="$site->typeCopy('message')" class="block text-subtitle font-normal whitespace-pre-wrap lg:col-span-8" />
+        </div>
     </section>
 
     <x-public.timeline :site="$site" :editable="$editable" variant="lista" />
     <x-public.gallery :site="$site" :editable="$editable" variant="grade" />
-    <x-public.share-actions :site="$site" />
 </div>

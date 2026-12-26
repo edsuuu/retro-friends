@@ -554,6 +554,159 @@ select:focus[data-flux-control] {
         @apply text-stamp;
     }
 
+    /* Página do cliente (os 12 modelos). O nome e a mensagem são texto livre: palavra comprida
+       quebra em vez de empurrar a tela. */
+    .public-page {
+        @apply text-ink;
+        overflow-wrap: anywhere;
+    }
+
+    .page-section {
+        padding-block: clamp(3rem, 2rem + 4vw, 6rem);
+    }
+
+    /* Foto da capa atrás da página inteira: a seção sem cor própria vira papel para o texto se ler. */
+    .page-over-photo .page-section {
+        background-color: color-mix(in srgb, var(--paper) 92%, transparent);
+    }
+
+    /* Texto sobre a foto da capa: o escuro cobre a altura do texto, não a foto toda. */
+    .cover-scrim {
+        @apply text-on-album;
+        background-image: linear-gradient(to top, rgb(21 18 16 / 0.92), rgb(21 18 16 / 0.72) 60%, transparent);
+    }
+
+    /* Carta pautada: a linha do papel e a linha do texto têm o mesmo passo. */
+    .letter {
+        --rule: 2.25rem;
+
+        @apply rounded-photo border bg-card pr-5 pl-9 text-subtitle font-normal shadow-lift md:pr-10 md:pl-20;
+        padding-block: var(--rule);
+        line-height: var(--rule);
+        background-image:
+            linear-gradient(to right, transparent 1.25rem, color-mix(in srgb, var(--stamp) 45%, transparent) 1.25rem calc(1.25rem + 1px), transparent calc(1.25rem + 1px)),
+            repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px), color-mix(in srgb, var(--line) 35%, transparent) calc(var(--rule) - 1px) var(--rule));
+    }
+
+    @media (min-width: 48rem) {
+        .letter {
+            background-position:
+                2.5rem 0,
+                0 0;
+        }
+    }
+
+    /* Bilhete colado no mural. */
+    .sticky-note {
+        @apply rounded-photo p-6 text-subtitle font-normal text-ink shadow-lift md:p-8;
+        background-color: color-mix(in srgb, var(--date) 28%, var(--card));
+        rotate: calc(var(--tilt) * var(--turn, 0));
+    }
+
+    /* Tira de filme: a perfuração é o fundo, a foto corre para o lado. */
+    .film-strip {
+        --hole: 1.75rem;
+
+        @apply overflow-x-auto overscroll-x-contain;
+        padding-block: calc(var(--hole) + 0.5rem);
+        background:
+            repeating-linear-gradient(to right, transparent 0 0.5rem, #f1e9dc 0.5rem 1.25rem, transparent 1.25rem var(--hole)) 0 0.5rem / auto 0.75rem repeat-x,
+            repeating-linear-gradient(to right, transparent 0 0.5rem, #f1e9dc 0.5rem 1.25rem, transparent 1.25rem var(--hole)) 0 calc(100% - 0.5rem) / auto 0.75rem repeat-x,
+            #000;
+    }
+
+    .confetti {
+        height: 5.5rem;
+        background: url('/images/confetti.svg') center top / 480px auto repeat-x;
+    }
+
+    /* Número com rótulo: em lista no celular, em colunas a partir de 640 px. */
+    .stats {
+        @apply grid divide-y border-y sm:auto-cols-fr sm:grid-flow-col sm:divide-x sm:divide-y-0;
+    }
+
+    .stats,
+    .stats > * {
+        border-color: color-mix(in srgb, currentColor 28%, transparent);
+    }
+
+    .stats > div {
+        @apply flex items-baseline justify-between gap-4 py-3 sm:flex-col-reverse sm:justify-end sm:gap-1 sm:px-6 sm:py-6 sm:first:pl-0;
+    }
+
+    .stats dd {
+        @apply font-mono leading-none font-medium whitespace-nowrap;
+        font-size: clamp(1.75rem, 1rem + 2.6vw, 3.5rem);
+    }
+
+    /* Foto da galeria na borda de papel. */
+    .photo-tile {
+        @apply relative rounded-photo border bg-card p-2 shadow-short;
+        border-color: color-mix(in srgb, var(--line) 40%, transparent);
+    }
+
+    .photo-tile img {
+        @apply size-full rounded-photo object-cover;
+    }
+
+    .photo-empty {
+        @apply flex size-full min-h-32 flex-col items-center justify-center gap-2 rounded-photo border-2 border-dashed border-line p-2 text-base font-medium text-ink hover:border-stamp hover:text-stamp;
+    }
+
+    /* Botão em cima da foto, só no editor. Com mouse aparece ao passar por cima; no toque fica
+       sempre visível, porque lá não existe passar por cima. */
+    .photo-action {
+        @apply inline-flex min-h-tap min-w-tap items-center justify-center gap-2 rounded-control px-3 text-base leading-tight font-semibold text-on-album;
+        background-color: rgb(21 18 16 / 0.86);
+        transition: opacity var(--fast) var(--curve);
+    }
+
+    .photo-action:hover {
+        background-color: rgb(21 18 16);
+    }
+
+    @media (hover: hover) {
+        .photo-slot:not(:hover, :focus-within) .photo-action {
+            opacity: 0;
+        }
+    }
+
+    /* Texto que se edita na própria página. */
+    .editable {
+        @apply cursor-text rounded-photo;
+        outline: 2px dashed transparent;
+        outline-offset: 4px;
+    }
+
+    .editable:hover,
+    .editable:focus {
+        outline-color: currentColor;
+    }
+
+    /* Modelo de verdade em miniatura: a página inteira, desenhada maior que a moldura e reduzida. */
+    .template-thumb {
+        --zoom: 0.75;
+
+        @apply pointer-events-none rounded-photo bg-paper;
+        overflow: clip;
+    }
+
+    .template-thumb > div {
+        width: calc(100% / var(--zoom));
+        transform: scale(var(--zoom));
+        transform-origin: 0 0;
+    }
+
+    @media (min-width: 48rem) {
+        .template-thumb {
+            --zoom: 0.36;
+        }
+
+        .template-thumb-lg {
+            --zoom: 0.6;
+        }
+    }
+
     /* Entrada: as fotos da folha do álbum se revelam uma depois da outra. */
     .album-sheet {
         @apply bg-album;

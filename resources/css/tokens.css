@@ -19,8 +19,9 @@
     --ok: #1d6b3a;
     --warn: #8a5300;
 
-    /* Folha do álbum: sempre escura, nos dois temas. Só recebe foto e enfeite. */
+    /* Folha do álbum: sempre escura, nos dois temas. Recebe foto e, em cima dela, só --on-album. */
     --album: #1f5c4a;
+    --on-album: #fffdf8;
 
     --shadow-1: 0 1px 2px rgb(31 26 23 / 0.08), 0 2px 6px rgb(31 26 23 / 0.06);
     --shadow-2: 0 2px 4px rgb(31 26 23 / 0.1), 0 16px 36px rgb(31 26 23 / 0.18);
@@ -45,6 +46,7 @@
     --ok: #7ed39a;
     --warn: #f0b65a;
     --album: #17382e;
+    --on-album: #fffdf8;
 
     --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 2px 6px rgb(0 0 0 / 0.3);
     --shadow-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 16px 36px rgb(0 0 0 / 0.5);
@@ -146,6 +148,7 @@
     --color-ok: var(--ok);
     --color-warn: var(--warn);
     --color-album: var(--album);
+    --color-on-album: var(--on-album);
 
     /* text-xs do Tailwind tem 12 px; aqui o piso é 14. */
     --text-xs: var(--size-small);
