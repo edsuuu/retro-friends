@@ -94,9 +94,10 @@ Registro das escolhas feitas sem pedir aprovação. Uma por bloco: opções, esc
 
 ### 16. Ambiente do trabalho `screens`
 - Opções: `.env.example` com `APP_ENV=local`; `APP_ENV=testing` com o `.env.testing`.
-- Escolha: `testing`, com sqlite em arquivo e sessão e cache em arquivo.
+- Escolha: `testing`, com sqlite em arquivo, sessão no banco e cache em arquivo.
 - Motivo: fora de `testing` o login consulta o DNS do domínio do e-mail, e `example.com` não recebe e-mail. A
-  barra de depuração, ligada no `.env.example`, também sairia nas fotos.
+  barra de depuração, ligada no `.env.example`, também sairia nas fotos. Sessão no banco, como
+  em produção: sem ela o cartão "Sessões ativas" do perfil mostra só um aviso.
 
 ### 17. Quem abre `/paginas/criar`
 - Escolha: a conta de administrador de teste.
@@ -122,3 +123,34 @@ Registro das escolhas feitas sem pedir aprovação. Uma por bloco: opções, esc
 ### 22. Estilo no trabalho `check`
 - Escolha: `git diff --exit-code` depois do `composer check`.
 - Motivo: o `composer lint` corrige o arquivo em vez de reprovar; sem isso, erro de estilo passaria calado.
+
+### 23. Toque e tamanho de texto medidos à parte
+- Escolha: além do axe, o teste anota controle menor que 44 px e texto menor que 14 px.
+- Motivo: o `target-size` do axe só cobra 24 px; a regra do projeto é 44, e o axe não olha tamanho de letra.
+
+### 24. O que as fotos do "antes" mostram
+Execução 51874869809 do `screens.yml`: 440 fotos, nos três navegadores e seis larguras. Olhadas uma a uma:
+landing, cadastro e editor em 320 e 1440, mais entrada, painel, pagamentos e retrospectiva em 320, segurança em
+375 e checkout e painel escuro em 1440. As outras foram só medidas pelo teste, não vistas.
+
+| Defeito | Resultado |
+| --- | --- |
+| T1 | Confirmado. Em 320x568 o título "Criar conta" fica cortado atrás da barra do topo, sem rolagem; na entrada some o título inteiro. |
+| T2 | Confirmado. Há texto de 12 ou 13 px nas 22 telas, em todas as larguras. A landing em 320 tem 27. |
+| T3 | Confirmado por conta, não pelo axe, que não acusou os campos: texto digitado em 4,43:1 e texto de exemplo em 1,69:1 (o plano dizia perto de 2:1). |
+| T4 | Confirmado, com ajuste nos números: botão 40 a 42 px, filtros 31 px (o plano dizia 29), ícones do painel 40 px, modelos do editor 35 px, "Remover capítulo" 18 px. |
+| T5 | Confirmado em parte. Nas fotos do editor não aparece botão de trocar foto; o código só o mostra no hover. Aparelho de toque de verdade não foi testado. |
+| T6 | Confirmado, com ajuste: no celular o editor abre fechado, com um botão "Editar". Aberta, a gaveta cobre a página inteira e a área de campos fica com cerca de 250 dos 568 px. |
+| T19 | Confirmado. Em 320 a tabela de pagamentos só mostra Página e Plano; o resto fica escondido na rolagem lateral. |
+
+Achados que não estavam no plano, para as etapas 2 a 4:
+
+- `publica-retrospective` em 320 passa da largura: 372 px no Chromium e 368 no WebKit. O endereço da música não
+  quebra de linha. No Firefox quebra. É a única tela com rolagem lateral.
+- "Nossa música", fixa no canto, cobre o botão "Editar" do editor no celular e o "Sair" da lateral no desktop.
+  No tema escuro o texto dela fica em 1,04:1 (reforça o T12).
+- `scrollbar-gutter: stable` (`resources/css/app.css:173`) reserva 15 px à direita: em 320 sobram 305 px e as
+  faixas coloridas não chegam à borda.
+- No painel em 320 o rótulo "PENDENTES" sai do cartão, e o título da página é cortado com reticências.
+- Botão de excluir conta em `/configuracoes/perfil`: branco sobre vermelho em 3,8:1.
+- Nenhum erro de console em nenhuma tela.
