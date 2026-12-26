@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+<rect width="480" height="360" fill="#ecd3a4"/>
+  <path d="M0 0h480v210H0z" fill="#a9d0c4"/>
+  <path d="M40 0v210M100 0v210M160 0v210M220 0v210M280 0v210M340 0v210M400 0v210M460 0v210" stroke="#97c3b5" stroke-width="10"/>
+  <path d="M0 206h480v10H0z" fill="#fffdf8"/>
+  <ellipse cx="240" cy="322" rx="176" ry="18" fill="#d3b27c"/>
+  <!-- o que sai da caixa -->
+  <g transform="rotate(-14 160 130)"><path d="M112 60h96v116h-96z" fill="#fffdf8"/><path d="M121 69h78v74h-78z" fill="#f3b27a"/><circle cx="176" cy="96" r="14" fill="#ffe1a6"/><path d="M121 143v-18c26-14 50-14 78 0v18z" fill="#1f5c4a"/></g>
+  <g transform="rotate(3 246 110)"><path d="M194 34h108v130H194z" fill="#fffdf8"/><path d="M204 44h88v84h-88z" fill="#2f6f8a"/><path d="M204 128l30-44 22 26 12-14 24 32z" fill="#fffdf8"/><circle cx="274" cy="64" r="10" fill="#f2a516"/></g>
+  <g transform="rotate(15 330 130)"><path d="M288 70h90v110h-90z" fill="#fffdf8"/><path d="M296 78h74v70h-74z" fill="#f2a516"/><path d="M333 134c-28-18-30-38-14-40 8-1 12 4 14 9 2-5 6-10 14-9 16 2 14 22-14 40z" fill="#b3361a"/></g>
+  <path d="M118 188l-34-60" stroke="#1f1a17" stroke-width="5"/><path d="M84 128l-24-8 6-20 34 14z" fill="#b3361a"/>
+  <!-- caixa -->
+  <path d="M84 188h312l-22 134H106z" fill="#8d4a3f"/><path d="M72 172h336v34H72z" fill="#a85d4d"/>
+  <path d="M178 226h124v54H178z" fill="#fffdf8"/><path d="M194 243h92M194 261h60" stroke="#8a7d70" stroke-width="5" stroke-linecap="round"/>
+  <path d="M100 206l18 116M380 206l-18 116" stroke="#74392f" stroke-width="5"/>
+  <!-- câmera -->
+  <path d="M36 268h96v56H36z" fill="#1f1a17"/><path d="M36 282h96v28H36z" fill="#b3361a"/><path d="M66 256h32v13H66z" fill="#1f1a17"/><circle cx="84" cy="296" r="22" fill="#fffdf8"/><circle cx="84" cy="296" r="15" fill="#24495a"/><circle cx="79" cy="290" r="5" fill="#a9d0c4"/><path d="M112 272h12v7h-12z" fill="#ffe1a6"/>
+  <!-- rolo de filme -->
+  <path d="M392 288h52v36h-52z" fill="#f2a516"/><path d="M388 282h60v9h-60zM388 320h60v9h-60zM408 272h20v10h-20z" fill="#1f1a17"/><path d="M392 298h-42c-14 0-14 24 0 24" fill="none" stroke="#1f1a17" stroke-width="9"/>
+</svg>

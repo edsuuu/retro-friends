@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+<rect width="480" height="360" fill="#f3b27a"/>
+  <path d="M0 0h480v80H0z" fill="#e58a5c"/>
+  <circle cx="116" cy="112" r="40" fill="#ffe1a6"/>
+  <path d="M0 230l90-90 60 56 60-80 80 90 70-60 120 104v110H0z" fill="#c8705a"/>
+  <!-- montanha -->
+  <path d="M120 300L286 62l176 238z" fill="#24495a"/>
+  <path d="M286 62l176 238h-96l-60-110-26-30z" fill="#1b3644"/>
+  <path d="M286 62l-46 66 24-8 14 22 18-18 22 16 12-10z" fill="#fffdf8"/>
+  <path d="M286 62V22" stroke="#1f1a17" stroke-width="5"/><path d="M288 22l40 12-40 13z" fill="#b3361a"/>
+  <!-- colinas e trilha -->
+  <path d="M0 260c80-34 160-24 240 6s160 20 240-10v104H0z" fill="#4e8f79"/>
+  <path d="M0 312c100-28 220-26 300-6s120 12 180 0v54H0z" fill="#1f5c4a"/>
+  <path d="M176 360c-10-30 66-32 58-54-8-20-62-16-52-38 8-18 66-14 86-34 14-16-10-28 6-48 8-12 16-18 12-36" fill="none" stroke="#ffe1a6" stroke-width="8" stroke-linecap="round" stroke-dasharray="16 13"/>
+  <!-- árvores e placa -->
+  <path d="M46 286l-24 50h48zM46 262l-18 40h36zM86 300l-20 40h40zM86 282l-15 32h30zM402 288l-24 50h48zM402 264l-18 40h36zM444 300l-20 40h40z" fill="#12332a"/>
+  <path d="M318 344v-60" stroke="#8d4a3f" stroke-width="9"/><path d="M292 272h54l14 14-14 14h-54z" fill="#fffdf8"/><path d="M304 286h34" stroke="#b3361a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M170 84c8-10 16-10 20 0 5-10 13-9 20 0M210 54c6-8 12-8 15 0 4-8 10-7 15 0" fill="none" stroke="#5b2a20" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
