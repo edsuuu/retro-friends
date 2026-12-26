@@ -1,41 +1,84 @@
-# Laravel Template Architecture
+# Retro Friends
 
-Especificação técnica das dependências e ferramentas integradas ao projeto.
+Site em que a pessoa monta uma página com fotos, datas e textos de um casal, uma amizade, um aniversário ou uma
+retrospectiva, paga uma vez e compartilha o link ou o QR Code.
 
-## Stack Tecnológico
+- **Modelos:** 12, três por tipo de página, abertos em `/modelos`.
+- **Editor:** cinco telas (modelo, capa, fotos, momentos e publicar), com a página de verdade ao lado.
+- **Pagamento:** AbacatePay. A página vai ao ar quando o aviso de pagamento chega.
+- **Painel:** `/admin`, para quem tem o papel "Administrador".
 
-- **Runtime**: PHP 8.4+
-- **Framework**: Laravel 13.x
-- **Frontend Engine**: Livewire 4.x
-- **UI Architecture**: Flux UI
-- **CSS Engine**: Tailwind CSS 4.x
-- **Build Tool**: Vite 8.x
+PHP 8.4, Laravel 13, Livewire 4, Filament 5, Tailwind CSS 4 e Vite 8.
 
-## Dependências de Desenvolvimento e QA
+## Instalar e rodar
 
-- **Análise Estática**: Larastan / PHPStan (Nível 9)
-- **Code Style Fixer**: Laravel Pint
-- **Refatoração Automática**: Rector
-- **Testing Framework**: Pest PHP
-- **Log Management**: `opcodesio/log-viewer`, `laravel/pail`
-
-## Scripts de Automação (Composer)
-
-| Comando | Descrição Técnica |
-| :--- | :--- |
-| `composer setup` | Orquestração de instalação: Dependências, Env, Keys, Migrations e Frontend Build. |
-| `composer dev` | Execução paralela de processos: Server, Queue, Pail e Vite. |
-| `composer lint` | Execução sequencial de Pint (format) e Rector (refactor). |
-| `composer phpstan` | Análise estática de tipos via PHPStan. |
-| `composer check` | Pipeline de validação: Static Analysis -> Lint Check -> Tests. |
-| `composer test` | Execução de suíte de testes unitários e funcionais via Pest. |
-
-## Instalação Rápida
-
-Para iniciar um novo projeto utilizando este template, execute o comando abaixo:
+Precisa de PHP 8.4 com `gd`, Composer, Node 22, pnpm e MySQL (ou SQLite).
 
 ```bash
-curl -s https://raw.githubusercontent.com/edsuuu/template-laravel/main/create-project.sh | bash
+composer setup               # dependências, .env, chave e build
+php artisan migrate --seed   # tabelas, papéis, planos, administradores e páginas de demonstração
+composer dev                 # servidor, fila, logs e Vite
 ```
 
-> **Nota**: O instalador irá solicitar o nome do projeto e validar as dependências locais (PHP, Composer, PNPM/NPM).
+Antes do `migrate`, ajuste o banco no `.env`. Para SQLite, use `DB_CONNECTION=sqlite` e
+`DB_DATABASE` com o caminho completo do arquivo.
+
+`ADMIN_SEED_PASSWORD` é a senha dos administradores criados pelo seeder. Preenchida, ela é gravada a cada
+execução. Vazia, quem já existe continua com a senha que tem, e quem falta nasce com uma senha aleatória que
+ninguém vê: o primeiro acesso sai por "Esqueceu sua senha?".
+
+As outras variáveis estão em `.env.example`. Sem `ABACATEPAY_*` não há cobrança, e sem `GOOGLE_*` não há entrada
+com o Google.
+
+## Mudar os textos do site
+
+Em `/admin`, menu **Conteúdo do site**: textos da página inicial, rodapé, endereço do suporte e os textos prontos de
+cada tipo de página. O que for salvo aparece na hora, e campo em branco volta ao padrão de
+`config/site_content.php`. Nome, preço e benefícios dos planos ficam no menu **Planos**.
+
+## Design system
+
+`/design-system` mostra as cores com o contraste medido, a tipografia, os espaços, o movimento e cada componente com
+o trecho Blade para copiar. Fora da produção fica aberto; em produção, só para Administrador.
+
+- `resources/css/tokens.css`: os valores, no tema claro e no escuro.
+- `resources/css/app.css`: as classes dos componentes.
+- `resources/views/components/ui` e `components/form`: os componentes Blade.
+
+## Testes
+
+```bash
+php artisan test       # Pest, com SQLite em memória
+composer phpstan       # análise estática, nível 9
+composer lint:check    # estilo e Rector, sem alterar arquivo
+composer check         # os três; aqui o lint corrige os arquivos
+```
+
+### Testes de tela
+
+O Playwright roda no GitHub Actions, em `.github/workflows/screens.yml`: Chromium, Firefox e WebKit, de 320 a
+1920 px, nos temas claro e escuro. Reprovam a tela:
+
+- rolagem lateral e erro no console;
+- contraste abaixo do AA, controle menor que 44 px e texto menor que 14 px;
+- controle que o Tab não alcança, foco sem contorno ou coberto, na página inicial e no editor;
+- animação com movimento reduzido ligado.
+
+O workflow roda a cada push na branch `work/redesign`, menos quando só `docs/` mudou. Para acompanhar e baixar as
+fotos:
+
+```bash
+gh run list --workflow screens.yml
+gh run watch <id>
+gh run download <id> --name telas --dir telas
+```
+
+As fotos vêm em `telas/<navegador>/<largura>/<tela>.jpg`, e `telas/relatorio.json` lista o que falhou. Os testes
+ficam em `tests/screens`, e o banco deles vem do `ScreensSeeder`.
+
+## Documentação
+
+- [docs/pendencias.md](docs/pendencias.md): o que falta e o que depende de decisão.
+- [docs/decisoes.md](docs/decisoes.md): cada escolha e o motivo.
+- [docs/plano.md](docs/plano.md): o plano do redesenho.
+- [DEPLOY.md](DEPLOY.md): o servidor e o deploy. Todo push na `main` vai para produção.
