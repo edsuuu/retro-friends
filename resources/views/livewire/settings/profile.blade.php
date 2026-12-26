@@ -1,6 +1,6 @@
 <x-settings.shell>
     <x-ui.card>
-        <h2 class="font-title text-subtitle">{{ __('Informações do Perfil') }}</h2>
+        <h2 class="font-title text-subtitle">{{ __('Informações do perfil') }}</h2>
         <p class="mt-1 mb-6 text-ink-2">{{ __('É o nome que aparece no painel e no pagamento.') }}</p>
 
         <form wire:submit="updateProfileInformation" class="space-y-6">
@@ -14,7 +14,7 @@
             />
 
             <div>
-                <x-form.input id="email" label="{{ __('Email') }}" type="email" :value="$email" readonly help_text="{{ __('O e-mail da conta não muda por aqui.') }}" />
+                <x-form.input id="email" label="{{ __('E-mail') }}" type="email" :value="$email" readonly help_text="{{ __('O e-mail da conta não muda por aqui.') }}" />
 
                 @if ($this->hasUnverifiedEmail)
                     <x-ui.notice tone="warning" class="mt-4">

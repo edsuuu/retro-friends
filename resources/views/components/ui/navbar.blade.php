@@ -7,7 +7,7 @@
         @if ($context === 'checkout')
             <div class="flex items-center gap-2 font-medium text-ink-2">
                 <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-                Checkout seguro
+                <span class="max-sm:sr-only">Checkout seguro</span>
                 <x-theme-toggle />
             </div>
         @elseif ($context === 'auth')

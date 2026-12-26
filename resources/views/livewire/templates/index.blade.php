@@ -13,7 +13,7 @@
             <section id="{{ $group['type'] }}" class="mt-12 scroll-mt-20 md:mt-20">
                 <h2 class="mb-5 font-title text-title md:mb-8">{{ $group['label'] }}</h2>
 
-                <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+                <ul class="grid gap-6 md:grid-cols-3 lg:gap-8">
                     @foreach ($group['templates'] as $template)
                         <li class="photo-frame relative">
                             <x-public.template-thumb :site="$template['site']" class="aspect-[4/5]" />

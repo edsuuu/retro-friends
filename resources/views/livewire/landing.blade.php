@@ -5,7 +5,7 @@
 
             <div class="mt-6 grid gap-8 md:mt-10 lg:grid-cols-12 lg:gap-12">
                 <figure class="photo-frame lg:order-2 lg:col-span-7" style="--turn: 1">
-                    <x-public.template-thumb :site="$example" class="template-thumb-lg aspect-[4/5] sm:aspect-auto sm:h-96 lg:h-[28rem]" />
+                    <x-public.template-thumb :site="$example" class="template-thumb-lg aspect-[4/5] sm:aspect-auto sm:h-[32rem] lg:h-[28rem]" />
 
                     <figcaption>
                         <span>Exemplo: modelo Polaroid</span>
