@@ -1,139 +1,114 @@
-<main class="min-h-screen p-margin-mobile md:p-margin-desktop">
-    <header class="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <div>
-            <h1 class="mb-2 break-words font-display-lg text-display-lg-mobile text-ink md:text-display-lg">Bem-vindo, {{ auth()->user()?->shortName() }}</h1>
-            <p class="max-w-xl font-body-lg text-body-lg text-on-surface-variant">Aqui estão suas páginas criadas, rascunhos e links prontos para compartilhar.</p>
+<main class="retro-container py-8 md:py-12">
+    <header class="mb-6 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div class="min-w-0">
+            <h1 class="font-title text-title break-words">Bem-vindo, {{ auth()->user()?->shortName() }}</h1>
+            <p class="mt-2 max-w-prose text-ink-2">Suas páginas, os rascunhos e os links prontos para compartilhar.</p>
         </div>
+
         <x-ui.button href="{{ route('pages.create') }}" class="w-full shrink-0 md:w-auto">
-            <span class="material-symbols-outlined">add</span>
+            <span class="material-symbols-outlined" aria-hidden="true">add</span>
             Criar nova página
         </x-ui.button>
     </header>
 
-    <section class="mb-12 grid grid-cols-3 gap-3 md:gap-gutter">
-        <div class="keepsake-card rounded-xl p-4 md:p-gutter">
-            <p class="text-small text-ink-2 md:text-base">Total de páginas</p>
-            <p class="font-display-lg text-headline-sm text-primary md:text-headline-md">{{ $total }}</p>
-        </div>
-        <div class="keepsake-card rounded-xl p-4 md:p-gutter">
-            <p class="text-small text-ink-2 md:text-base">Ativas</p>
-            <p class="font-display-lg text-headline-sm text-primary md:text-headline-md">{{ $active }}</p>
-        </div>
-        <div class="keepsake-card rounded-xl p-4 md:p-gutter">
-            <p class="text-small text-ink-2 md:text-base">Pendentes</p>
-            <p class="font-display-lg text-headline-sm text-primary md:text-headline-md">{{ $pending }}</p>
-        </div>
-    </section>
+    <dl class="mb-6 grid grid-cols-3 divide-x border-y md:mb-8">
+        @foreach (['Páginas' => $total, 'Ativas' => $active, 'Pendentes' => $pending] as $label => $count)
+            <div class="flex flex-col-reverse px-3 py-3 first:pl-0 md:flex-row-reverse md:items-baseline md:justify-end md:gap-3 md:px-6 md:py-4">
+                <dt class="text-small text-ink-2 md:text-base">{{ $label }}</dt>
+                <dd class="font-mono text-subtitle font-medium text-ink">{{ $count }}</dd>
+            </div>
+        @endforeach
+    </dl>
 
     @if (session('status'))
-        <div class="mb-4 rounded-lg bg-primary-container/30 p-3 text-center font-body-md text-body-md text-on-primary-container">{{ session('status') }}</div>
+        <x-ui.notice tone="success" class="mb-6">{{ session('status') }}</x-ui.notice>
     @endif
 
     @error('delete')
-        <div class="mb-4 rounded-lg bg-error-container p-3 text-center font-body-md text-body-md text-error">{{ $message }}</div>
+        <x-ui.notice tone="danger" class="mb-6">{{ $message }}</x-ui.notice>
     @enderror
 
-    <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div class="retro-field max-w-sm flex-1">
+    @if ($total > 0)
+        <div class="mb-6 grid gap-3 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-center lg:gap-6">
             <input
                 type="search"
                 wire:model.live.debounce.400ms="search"
                 placeholder="Procurar pelo título"
-                class="retro-input"
+                class="field-control"
                 aria-label="Procurar página pelo título"
             >
-        </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-            @foreach (['todas' => 'Todas', 'rascunho' => 'Rascunhos', 'pendente' => 'Pendentes', 'ativa' => 'Ativas', 'paga' => 'Pagas'] as $chave => $rotulo)
-                <button
-                    type="button"
-                    wire:click="setFilter('{{ $chave }}')"
-                    title="Mostrar apenas: {{ $rotulo }}"
-                    @class([
-                        'cursor-pointer rounded-full border px-3 py-1.5 font-caption text-caption transition-colors',
-                        'border-primary bg-primary-container/25 text-primary' => $filter === $chave,
-                        'border-outline-variant/40 text-on-surface-variant hover:border-primary-container' => $filter !== $chave,
-                    ])
-                >{{ $rotulo }}</button>
-            @endforeach
+            <div class="chips lg:mx-0 lg:px-1" role="group" aria-label="Filtrar e ordenar">
+                @foreach (['todas' => 'Todas', 'rascunho' => 'Rascunhos', 'pendente' => 'Pendentes', 'ativa' => 'Ativas', 'paga' => 'Pagas'] as $key => $label)
+                    <button type="button" wire:click="setFilter('{{ $key }}')" class="chip" aria-pressed="{{ $filter === $key ? 'true' : 'false' }}">{{ $label }}</button>
+                @endforeach
 
-            <button
-                type="button"
-                wire:click="toggleSort"
-                title="{{ $sort === 'desc' ? 'Ordenando das mais novas para as mais antigas' : 'Ordenando das mais antigas para as mais novas' }}"
-                class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-outline-variant/40 px-3 py-1.5 font-caption text-caption text-on-surface-variant hover:border-primary-container"
-            >
-                <span class="material-symbols-outlined !text-[14px]">{{ $sort === 'desc' ? 'arrow_downward' : 'arrow_upward' }}</span>
-                {{ $sort === 'desc' ? 'Mais recentes' : 'Mais antigas' }}
-            </button>
-
-        </div>
-    </div>
-
-    <section class="flex flex-col gap-4">
-        @forelse($sites as $site)
-            <x-client.page-card :site="$site" wire:key="site-{{ $site->id }}" />
-        @empty
-            <div class="keepsake-card col-span-full rounded-2xl border-dashed p-8 text-center md:p-16">
-                <span class="material-symbols-outlined mb-4 text-5xl text-primary">auto_stories</span>
-                <h2 class="mb-3 font-headline-sm text-headline-sm text-ink md:font-headline-md md:text-headline-md">Sua primeira história começa aqui</h2>
-                <p class="mx-auto mb-8 max-w-xl font-body-md text-body-md text-on-surface-variant">Crie uma página para uma data especial, uma amizade, um casal ou uma retrospectiva completa.</p>
-                <x-ui.button href="{{ route('pages.create') }}">Criar página</x-ui.button>
+                <button type="button" wire:click="toggleSort" class="chip lg:ml-auto" title="Inverter a ordem">
+                    <span class="material-symbols-outlined" aria-hidden="true">swap_vert</span>
+                    {{ $sort === 'desc' ? 'Mais recentes' : 'Mais antigas' }}
+                </button>
             </div>
-        @endforelse
-    </section>
+        </div>
+    @endif
+
+    @if ($sites->isNotEmpty())
+        <section aria-label="Suas páginas" class="grid gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
+            @foreach ($sites as $site)
+                <x-client.page-card :site="$site" wire:key="site-{{ $site->id }}" />
+            @endforeach
+        </section>
+    @elseif ($total > 0)
+        <x-ui.empty title="Nenhuma página com esse filtro" icon="search_off">
+            Tente outro título ou outra situação.
+
+            <x-slot:action>
+                <x-ui.button variant="secondary" wire:click="setFilter('todas')" x-on:click="$wire.search = ''">Ver todas</x-ui.button>
+            </x-slot:action>
+        </x-ui.empty>
+    @else
+        <x-ui.empty title="Sua primeira história começa aqui" icon="auto_stories">
+            Crie uma página para uma data especial, uma amizade, um casal ou uma retrospectiva completa.
+
+            <x-slot:action>
+                <x-ui.button href="{{ route('pages.create') }}">Criar página</x-ui.button>
+            </x-slot:action>
+        </x-ui.empty>
+    @endif
 
     <div class="mt-8">
         {{ $this->sites->links() }}
     </div>
 
-    {{-- Excluir: modal central em vez do confirm do navegador --}}
-    @if ($confirmingDelete)
-        <div class="fixed inset-0 z-50 flex items-center justify-center px-margin-mobile" wire:key="modal-excluir" x-data="{ init() { document.body.style.overflow = 'hidden' }, destroy() { document.body.style.overflow = '' } }">
-            <div class="absolute inset-0 bg-black/50" wire:click="$set('confirmingDelete', null)"></div>
+    <x-ui.modal id="delete-site" wire="confirmingDelete" title="Excluir esta página?">
+        <p class="text-ink-2">Não dá para desfazer. Fotos e textos vão junto.</p>
 
-            <div class="relative w-full max-w-md rounded-xl bg-surface-container-lowest p-8 text-center shadow-2xl">
-                <span class="material-symbols-outlined mb-4 text-5xl text-error">delete</span>
-                <h2 class="mb-2 font-headline-sm text-headline-sm text-on-surface">Excluir esta página?</h2>
-                <p class="mb-8 font-body-md text-body-md text-on-surface-variant">Não dá para desfazer. Fotos e textos vão junto.</p>
+        <x-slot:actions>
+            <x-ui.button variant="secondary" onclick="this.closest('dialog').close()">Cancelar</x-ui.button>
+            <x-ui.button variant="danger" wire:click="deleteSite({{ (int) $confirmingDelete }})" target="deleteSite">Excluir</x-ui.button>
+        </x-slot:actions>
+    </x-ui.modal>
 
-                <div class="flex flex-col-reverse gap-3 sm:flex-row">
-                    <x-ui.button variant="secondary" type="button" wire:click="$set('confirmingDelete', null)" class="flex-1 justify-center">Cancelar</x-ui.button>
-                    <x-ui.button variant="danger" type="button" wire:click="deleteSite({{ $confirmingDelete }})" class="flex-1 justify-center">Excluir</x-ui.button>
-                </div>
-            </div>
-        </div>
-    @endif
+    <x-ui.modal id="choose-plan" wire="choosingPlanFor" title="Escolha um plano para publicar">
+        <p class="mb-4 text-ink-2">A página vai para o ar assim que o pagamento é confirmado.</p>
 
-    {{-- Cadeado: escolher plano e seguir para o pagamento --}}
-    @if ($choosingPlanFor)
-        <div class="fixed inset-0 z-50 flex items-center justify-center px-margin-mobile" wire:key="modal-plano" x-data="{ init() { document.body.style.overflow = 'hidden' }, destroy() { document.body.style.overflow = '' } }">
-            <div class="absolute inset-0 bg-black/50" wire:click="$set('choosingPlanFor', null)"></div>
-
-            <div class="relative w-full max-w-lg rounded-xl bg-surface-container-lowest p-8 shadow-2xl">
-                <h2 class="mb-2 font-headline-sm text-headline-sm text-on-surface">Escolha um plano para publicar</h2>
-                <p class="mb-6 font-body-md text-body-md text-on-surface-variant">A página fica no ar assim que o pagamento é confirmado.</p>
-
-                <div class="space-y-3">
-                    @foreach ($this->plans as $plan)
+        @if ($choosingPlanFor)
+            <ul class="space-y-2">
+                @foreach ($this->plans as $plan)
+                    <li>
                         <a
                             href="{{ route('checkout', [$this->sites->firstWhere('id', $choosingPlanFor) ?? $choosingPlanFor, $plan]) }}"
                             wire:navigate
-                            title="Continuar com o plano {{ $plan->name }}"
-                            class="flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-outline-variant/30 p-4 transition-colors hover:border-primary"
+                            class="flex min-h-14 items-center justify-between gap-4 rounded-control border border-line bg-card px-4 py-3 hover:border-ink"
                         >
                             <span>
-                                <span class="block font-label-md text-label-md text-on-surface">{{ $plan->name }}</span>
-                                <span class="block font-caption text-caption text-on-surface-variant">{{ $plan->photoLabel() }}</span>
+                                <span class="block font-semibold">{{ $plan->name }}</span>
+                                <span class="block text-small text-ink-2">{{ $plan->photoLabel() }}</span>
                             </span>
-                            <span class="font-headline-sm text-headline-sm text-primary">{{ $plan->formattedPrice() }}</span>
+                            <span class="font-mono font-medium whitespace-nowrap">{{ $plan->formattedPrice() }}</span>
                         </a>
-                    @endforeach
-                </div>
-
-                <button type="button" wire:click="$set('choosingPlanFor', null)" class="mt-6 w-full cursor-pointer font-label-md text-label-md text-secondary hover:text-primary">Agora não</button>
-            </div>
-        </div>
-    @endif
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </x-ui.modal>
 </main>

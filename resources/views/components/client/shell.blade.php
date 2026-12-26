@@ -6,7 +6,7 @@
     ['route' => 'profile.edit', 'match' => ['profile.edit', 'security.edit', 'appearance.edit'], 'icon' => 'account_circle', 'label' => 'Conta'],
 ]])
 
-<header class="flex items-center justify-between gap-2 border-b bg-paper py-2 pr-2 pl-edge lg:hidden">
+<header class="client-header flex items-center justify-between gap-2 border-b bg-paper py-2 pr-2 pl-edge lg:hidden">
     <a href="{{ route('dashboard') }}" class="brand" wire:navigate>Retro Friends</a>
 
     <div class="flex items-center">
