@@ -1,0 +1,85 @@
+# Decisões
+
+Registro das escolhas feitas sem pedir aprovação. Uma por bloco: opções, escolha e motivo. O plano está em
+`docs/plano.md`.
+
+## Planejamento
+
+### 1. Onde roda a prova de tela
+- Opções: Playwright neste computador; Playwright no GitHub Actions.
+- Escolha: Actions, em `.github/workflows/screens.yml`, com gatilho de `push` na `work/redesign`.
+- Motivo: navegador neste computador já travou a máquina. O repositório é público, então os minutos não pesam.
+
+### 2. Segredos no workflow de telas
+- Opções: usar os segredos do `tests.yml` (environment Testing); não usar segredo.
+- Escolha: não usar.
+- Motivo: `composer install` rodou aqui sem credencial; o `composer.lock` só tem o `livewire/flux` gratuito.
+  Workflow sem segredo em repositório público não tem o que vazar.
+
+### 3. Qualidade na branch sem PR
+- Opções: abrir PR para rodar `tests.yml` e `lint.yml`; rodar `composer check` no workflow novo.
+- Escolha: trabalho `check` dentro do `screens.yml`.
+- Motivo: PR neste repositório é juntado sozinho e a `main` vai para produção.
+
+### 4. Como dividir o editor
+- Opções: (a) um componente Livewire por etapa, com trait em comum; (b) o mesmo componente, com a etapa vindo
+  da rota e um blade por etapa.
+- Escolha: (b).
+- Motivo: menor mudança. As ações públicas mantêm o nome, e os 39 testes de `ClientPagesTest` que as chamam
+  continuam valendo. Cara de desfazer só a URL, que é acréscimo (`/paginas/editar/{site}/{etapa?}`).
+
+### 5. Criar página
+- Opções: manter o rascunho criado ao abrir `/paginas/criar`; tela "Nova página" que cria no envio.
+- Escolha: tela que cria no envio.
+- Motivo: GET não deve gravar; cada visita deixava um rascunho vazio. A intenção original (trabalho salvo desde
+  o começo) continua: o rascunho nasce no primeiro envio, com tipo e título.
+
+### 6. Onde guardar o conteúdo editável
+- Opções: arquivo JSON em `storage`; tabela nova; colunas em tabela existente.
+- Escolha: tabela nova `site_contents` (chave única, valor JSON), com padrão no `config`.
+- Motivo: é a única migration, é aditiva, e tabela vazia mantém a produção como está. Arquivo em `storage`
+  depende de como o script de deploy trata a pasta, que não dá para ver daqui.
+
+### 7. Onde fica a área de edição
+- Opções: tela nova no site com papel próprio; página dentro do Filament.
+- Escolha: página do Filament.
+- Motivo: o painel já exige o papel "Administrador" (`User::canAccessPanel`). Nenhuma permissão nova.
+
+### 8. Cupom do checkout
+- Opções: cobrar o desconto no gateway agora; tirar o campo da tela; deixar como está.
+- Escolha: tirar o campo e a linha de desconto da tela; manter o método e o `config/coupons.php`.
+- Motivo: hoje a tela promete um total e o gateway cobra outro. Cobrar o desconto de verdade mexe na integração
+  de pagamento e é regra de negócio: fica nas pendências.
+
+### 9. Senha de administrador no seeder
+- Opções: trocar por outra senha no código; ler de variável de ambiente.
+- Escolha: variável de ambiente, sem padrão; sem ela, o seeder não regrava a senha de quem já existe.
+- Motivo: repositório público. O histórico não é reescrito (sem force); a troca da senha em produção é do dono.
+
+### 10. `APP_KEY` do `.env.testing`
+- Opções: gerar chave real e versionar; chave zerada; gerar no `setUp` dos testes.
+- Escolha: chave de 32 bytes zerados.
+- Motivo: a atual é inválida e derruba 96 dos 123 testes em máquina limpa. Chave zerada não protege nada e não
+  é segredo; o arquivo já é versionado e só vale em teste.
+
+### 11. Fotos de apoio
+- Opções: manter os endereços do Unsplash; ilustrações próprias no repositório.
+- Escolha: ilustrações próprias em `public/images/placeholders`.
+- Motivo: a página pública não deve depender de terceiro (as fontes já saíram do Google por isso) e as fotos
+  do Actions não podem depender de rede. A regra de quando o apoio aparece não muda.
+
+### 12. Vitrine da landing
+- Opções: manter fotos de banco com títulos e números de exemplo; renderizar os modelos reais.
+- Escolha: modelos reais, em `/modelos` e na dobra da landing, marcados como exemplo.
+- Motivo: "864 dias" e "48 fotos" são números inventados. O que o produto tem de verdade para mostrar são os
+  12 modelos.
+
+### 13. Flux
+- Opções: tirar o Flux; manter.
+- Escolha: manter a dependência; trocar pelos componentes do design system só onde é troca direta.
+- Motivo: o campo de código de dois fatores e os modais de conta funcionam. Tirar a dependência não foi pedido.
+
+### 14. Tipografia e ícones
+- Escolha: Bricolage Grotesque (título), Instrument Sans (texto, já no build), DM Mono (datas e números),
+  baixadas no build pelo mesmo `bunny()` de hoje. Material Symbols fica nesta entrega.
+- Motivo: nenhuma dependência nova; a troca dos ícones por SVG toca todas as telas e vai para as pendências.
