@@ -37,7 +37,7 @@ o `tests.yml` passa nos PRs com a chave inválida do `.env.testing`.
 
 | # | Onde | Defeito |
 | --- | --- | --- |
-| D1 | `database/seeders/Seeder002AdminUser.php:17` | Senha dos administradores escrita no código de um repositório público, e o seeder a regrava a cada execução. Também está no histórico (commits `7d8ee05` e `b380f6d`). |
+| D1 | `database/seeders/Seeder002AdminUser.php:17` | Senha dos administradores escrita no código de um repositório público, e o seeder a regrava a cada execução. A senha antiga não deve ser usada em nenhum servidor. |
 | D2 | `app/Livewire/Payments/Checkout.php:132` e `:203` | Cupom é só visual. A tela mostra desconto e total menor, mas `createPayment` manda só o produto do plano: o gateway cobra o preço cheio. |
 | D3 | `app/Livewire/Payments/Checkout.php:213` | Todo envio do checkout põe a página em "pagamento pendente", inclusive uma já publicada: abrir o checkout de uma página ativa e enviar tira a página do ar. |
 | D4 | `app/Livewire/CoupleSites/CoupleSite.php:124-126` | `normalizeTemplate()` grava no site antes da checagem de dono. Quem abre o editor da página de outro leva 404, mas a escrita já aconteceu. |
