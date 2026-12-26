@@ -347,3 +347,6 @@ existente. Tabela vazia quer dizer "use o padrão de `config/site_content.php`".
 - Rodada 1: roteiro de 375 px verde nos três navegadores. As três telas de configurações passavam até 34 px da largura
   em 320, "Retrospectiva" vazava do cartão em 320, os nomes das etapas se encostavam no formulário de 420 px, o campo de
   cor vazio aparecia preto e, em 1440, a galeria do editor caía para uma coluna por 4 px. Corrigidos.
+- Rodada 2: nenhuma rolagem lateral, alvo menor que 44 px, texto miúdo ou falha de contraste nas telas do cliente. O
+  passo novo de envio de foto falhou por causa do ambiente `testing`, em que o Livewire troca o disco do envio. O teste
+  de tela passou a usar as fotos semeadas; o envio continua coberto em `ClientPagesTest`.
