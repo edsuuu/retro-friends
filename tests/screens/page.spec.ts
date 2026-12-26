@@ -81,6 +81,10 @@ for (const [width, height] of [[320, 568], [375, 667], [768, 1024], [1440, 900]]
                     .map(({ text, box }) => `${text} ${Math.round(box.width)}x${Math.round(box.height)}`),
             }));
             expect(small).toEqual({ texts: [], targets: [] });
+
+            // Primeiro quadro da batida, parado: a palavra entra 1,4 vez maior.
+            await page.addStyleTag({ content: '.scene h3 { transform: scale(1.4) rotate(-3deg) !important; }' });
+            expect(await sideScroll(page), 'rolagem lateral durante a batida').toBeLessThanOrEqual(0);
             expect(errors).toEqual([]);
             expect(requests).toEqual([]);
         });
