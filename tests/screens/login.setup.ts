@@ -18,6 +18,8 @@ for (const { account, start, target } of [
         await expect(page).toHaveURL(/\/entrar$/);
         await login(page, account);
         await expect(page).toHaveURL(target);
+        // O painel do administrador ainda pede os cartões; sair antes disso deixa a resposta atrasada regravar a sessão.
+        await page.waitForLoadState('networkidle');
 
         // A tela de segurança pede a senha de novo; confirmada aqui, vale para as fotos.
         await page.goto('/configuracoes/seguranca', { waitUntil: 'networkidle' });
