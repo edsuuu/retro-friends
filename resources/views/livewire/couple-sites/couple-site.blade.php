@@ -142,7 +142,7 @@
                     <x-form.file-upload
                         id="photos-modal"
                         wire="photos"
-                        label="Enviar outra foto"
+                        :label="$site->photos->isEmpty() ? 'Enviar fotos' : 'Enviar outra foto'"
                         :error="$errors->first('photos') ?: $errors->first('photos.*')"
                         multiple
                         loading_message="Enviando..."

@@ -305,7 +305,7 @@
 
                 <x-design.section id="navegacao" title="Navegação">
                     <div class="space-y-10">
-                        <x-design.demo title="Etapas" note="Uma faixa. Em tela estreita só a etapa atual mostra o nome. Com action, o clique grava antes de trocar.">@verbatim
+                        <x-design.demo title="Etapas" note="Uma faixa. Em tela estreita ficam só os números: o nome da etapa é o título da tela. Com action, o clique grava antes de trocar.">@verbatim
 <x-ui.steps
     :current="2"
     :steps="[

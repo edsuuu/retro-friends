@@ -1,7 +1,7 @@
 <x-settings.shell>
     <x-ui.card>
         <h2 class="font-title text-subtitle">{{ __('Informações do Perfil') }}</h2>
-        <p class="mt-1 mb-6 text-ink-2">{{ __('Atualize seu nome e endereço de e-mail.') }}</p>
+        <p class="mt-1 mb-6 text-ink-2">{{ __('É o nome que aparece no painel e no pagamento.') }}</p>
 
         <form wire:submit="updateProfileInformation" class="space-y-6">
             <x-form.input

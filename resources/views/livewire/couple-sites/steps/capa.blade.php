@@ -35,7 +35,15 @@
     <label for="background_color" class="field-label">Cor de fundo da página <span class="font-normal text-ink-2">(opcional)</span></label>
 
     <div class="flex flex-wrap items-center gap-3">
-        <input id="background_color" type="color" wire:model.live="content.background_color" class="h-12 w-20 cursor-pointer rounded-control border border-line bg-card p-1">
+        {{-- Sem cor escolhida o navegador mostraria preto; a chave refaz o campo quando a cor muda por fora. --}}
+        <input
+            id="background_color"
+            type="color"
+            wire:key="cor-{{ $this->previewSite->backgroundColor() }}"
+            wire:change="setText('background_color', $event.target.value)"
+            value="{{ $this->previewSite->backgroundColor() ?: '#f5efe4' }}"
+            class="h-12 w-20 cursor-pointer rounded-control border border-line bg-card p-1"
+        >
 
         @if ($this->previewSite->backgroundColor() !== '')
             <x-ui.button variant="ghost" wire:click="setText('background_color', '')">Voltar à cor do modelo</x-ui.button>

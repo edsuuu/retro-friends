@@ -33,7 +33,7 @@
                             'Plano' => $payment->plan->name,
                             'Método' => $payment->payment_method ?: '-',
                             'No ar desde' => $payment->paid_at?->format('d/m/Y') ?: '-',
-                            'Fica até' => $payment->coupleSite->expires_at?->format('d/m/Y') ?: 'Sem expiração',
+                            'Fica até' => $payment->coupleSite->expires_at?->format('d/m/Y') ?: ($payment->paid_at ? 'Sem expiração' : '-'),
                         ] as $label => $value)
                             <div>
                                 <dt class="text-small text-ink-2">{{ $label }}</dt>

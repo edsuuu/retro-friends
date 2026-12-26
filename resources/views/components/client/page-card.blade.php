@@ -17,9 +17,7 @@
     </p>
 
     <div class="mt-auto flex items-center gap-1 border-t pt-4">
-        <x-ui.button variant="secondary" href="{{ route('pages.edit', $site) }}" class="flex-1 px-3">
-            Editar<span class="sr-only"> {{ $site->title }}</span>
-        </x-ui.button>
+        <x-ui.button variant="secondary" href="{{ route('pages.edit', $site) }}" class="flex-1 px-3" aria-label="Editar {{ $site->title }}">Editar</x-ui.button>
 
         <x-ui.button variant="ghost" icon="visibility" label="Ver prévia" href="{{ route('pages.preview', $site) }}" />
 

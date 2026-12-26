@@ -244,7 +244,7 @@ select:focus[data-flux-control] {
         @apply bg-transparent text-stamp underline decoration-1 underline-offset-4 hover:bg-paper-2 hover:decoration-2;
     }
 
-    .btn-ghost.btn-icon {
+    .btn-ghost:has(.material-symbols-outlined) {
         @apply no-underline;
     }
 
@@ -259,6 +259,11 @@ select:focus[data-flux-control] {
     .btn:disabled {
         @apply border-line bg-paper-2 text-ink-2 shadow-none no-underline;
         transform: none;
+    }
+
+    .btn-ghost:disabled {
+        @apply border-transparent bg-transparent;
+        opacity: 0.45;
     }
 
     .spinner {
@@ -425,8 +430,8 @@ select:focus[data-flux-control] {
         animation: rise var(--mid) var(--curve);
     }
 
-    /* Passos: uma faixa. A etapa atual fica com a largura do nome; em tela estreita as outras
-       mostram só o número. */
+    /* Passos: uma faixa. Em tela estreita, cinco partes iguais só com o número: o nome da etapa
+       atual é o título da tela. */
     .steps {
         @apply flex gap-2;
     }
@@ -435,8 +440,10 @@ select:focus[data-flux-control] {
         @apply min-w-0 flex-1;
     }
 
-    .steps > li:has([aria-current]) {
-        @apply flex-none;
+    @media (min-width: 40rem) {
+        .steps > li {
+            @apply flex-auto;
+        }
     }
 
     .step {
@@ -531,7 +538,7 @@ select:focus[data-flux-control] {
     }
 
     .editor-bar .btn {
-        @apply px-1 whitespace-nowrap;
+        @apply px-1 whitespace-nowrap max-[22.4rem]:text-[0.9375rem];
     }
 
     @media (max-width: 63.99rem) {

@@ -1,7 +1,7 @@
 <fieldset>
     <legend class="field-label">Tipo da página</legend>
 
-    <div class="grid grid-cols-2 gap-2">
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-2">
         @foreach ($types as $typeOption)
             <x-form.choice type="radio" name="type" value="{{ $typeOption->value }}" wire:model.live="type" :label="$typeOption->label()" />
         @endforeach
@@ -15,7 +15,7 @@
     <fieldset wire:key="modelos-{{ $group['type'] }}">
         <legend class="field-label">Modelos de {{ mb_strtolower($group['label']) }}</legend>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-2">
             @foreach ($group['templates'] as $template => $name)
                 <x-form.choice
                     type="radio"

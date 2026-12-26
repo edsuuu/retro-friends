@@ -14,8 +14,7 @@
                     @if ($action) wire:click.prevent="{{ $action }}('{{ $step['key'] }}')" @else wire:navigate @endif
                 >
                     <span class="step-number">{{ $loop->iteration }}</span>
-                    {{-- Em tela estreita só cabe o nome da etapa atual; o leitor de tela recebe todos. --}}
-                    <span @class(['max-sm:sr-only' => $loop->iteration !== $current])>{{ $step['label'] }}</span>
+                    <span class="max-sm:sr-only">{{ $step['label'] }}</span>
                 </a>
             </li>
         @endforeach

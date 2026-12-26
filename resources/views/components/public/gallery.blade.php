@@ -15,17 +15,17 @@
             </div>
 
             <div @class([
-                'grid gap-4 @3xl:grid-cols-12 @3xl:gap-6' => $variant === 'mosaico',
-                'grid grid-cols-2 gap-3 @3xl:grid-cols-4 @3xl:gap-6' => $variant === 'grade',
+                'grid gap-4 @2xl:grid-cols-12 @2xl:gap-6' => $variant === 'mosaico',
+                'grid grid-cols-2 gap-3 @2xl:grid-cols-4 @2xl:gap-6' => $variant === 'grade',
             ])>
                 @foreach ($site->galleryTiles($variant === 'mosaico' ? 4 : 8, $editable) as $index => $photo)
                     {{-- Mosaico em pares que alternam 8+4 / 4+8: fecha as 12 colunas em qualquer quantidade
                          de fotos. Sobrando uma no fim, ela ocupa a faixa inteira em vez de deixar buraco. --}}
                     <x-public.photo-tile :site="$site" :photo="$photo" :index="$index" :editable="$editable" @class([
-                        'aspect-[4/3] @3xl:aspect-auto @3xl:h-80 @5xl:h-96' => $variant === 'mosaico',
+                        'aspect-[4/3] @2xl:aspect-auto @2xl:h-80 @5xl:h-96' => $variant === 'mosaico',
                         ($loop->remaining === 0 && $loop->count % 2 === 1
-                            ? '@3xl:col-span-12'
-                            : (intdiv($loop->index, 2) % 2 === $loop->index % 2 ? '@3xl:col-span-8' : '@3xl:col-span-4')) => $variant === 'mosaico',
+                            ? '@2xl:col-span-12'
+                            : (intdiv($loop->index, 2) % 2 === $loop->index % 2 ? '@2xl:col-span-8' : '@2xl:col-span-4')) => $variant === 'mosaico',
                         'aspect-square' => $variant === 'grade',
                     ]) />
                 @endforeach

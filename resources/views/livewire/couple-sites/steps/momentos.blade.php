@@ -48,7 +48,7 @@
             <fieldset class="space-y-4 rounded-control border border-line p-4" wire:key="capitulo-{{ $index }}">
                 <legend class="px-1 font-semibold">Capítulo {{ $index + 1 }}</legend>
 
-                <x-form.input id="timeline-{{ $index }}-date" label="Quando" maxlength="500" :value="$item['date']" wire:change="setText('timeline.{{ $index }}.date', $event.target.value)" />
+                <x-form.input id="timeline-{{ $index }}-date" label="Quando" maxlength="500" placeholder="Em branco, usa a data principal" :value="$item['date']" wire:change="setText('timeline.{{ $index }}.date', $event.target.value)" />
                 <x-form.input id="timeline-{{ $index }}-title" label="Título" maxlength="500" :value="$item['title']" wire:change="setText('timeline.{{ $index }}.title', $event.target.value)" />
                 <x-form.textarea id="timeline-{{ $index }}-body" label="O que aconteceu" rows="3" maxlength="500" :value="$item['body']" wire:change="setText('timeline.{{ $index }}.body', $event.target.value)" />
 

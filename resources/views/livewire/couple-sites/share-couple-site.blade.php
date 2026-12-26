@@ -47,9 +47,7 @@
                             Compartilhar
                         </x-ui.button>
 
-                        <a href="https://wa.me/?text={{ urlencode($site->publicLink()) }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-                            Enviar no WhatsApp<span class="sr-only">, abre em outra aba</span>
-                        </a>
+                        <a href="https://wa.me/?text={{ urlencode($site->publicLink()) }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" aria-label="Enviar no WhatsApp, abre em outra aba">Enviar no WhatsApp</a>
                     </div>
                 </div>
 
