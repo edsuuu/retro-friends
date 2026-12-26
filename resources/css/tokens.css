@@ -1,0 +1,182 @@
+/* Tokens do design system "papel e carimbo". A página viva é /design-system e o contraste dos
+   pares é conferido em tests/Unit/DesignTokensTest.php. */
+
+:root,
+[data-theme='light'] {
+    color-scheme: light;
+
+    --paper: #f6f1e7;
+    --paper-2: #ece4d4;
+    --card: #fffdf8;
+    --ink: #1f1a17;
+    --ink-2: #5a4f47;
+    --line: #8a7d70;
+    --stamp: #b3361a;
+    --on-stamp: #fffdf8;
+    --film: #1f5c4a;
+    --date: #f2a516;
+    --danger: #a3161c;
+    --ok: #1d6b3a;
+    --warn: #8a5300;
+
+    /* Folha do álbum: sempre escura, nos dois temas. Só recebe foto e enfeite. */
+    --album: #1f5c4a;
+
+    --shadow-1: 0 1px 2px rgb(31 26 23 / 0.08), 0 2px 6px rgb(31 26 23 / 0.06);
+    --shadow-2: 0 2px 4px rgb(31 26 23 / 0.1), 0 16px 36px rgb(31 26 23 / 0.18);
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 .5 0 0 0 -.19'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+.dark,
+[data-theme='dark'] {
+    color-scheme: dark;
+
+    --paper: #151210;
+    --paper-2: #1e1a17;
+    --card: #241f1b;
+    --ink: #f1e9dc;
+    --ink-2: #b9ab9b;
+    --line: #8d8072;
+    --stamp: #ff8a65;
+    --on-stamp: #2a0f06;
+    --film: #7fd1b5;
+    --date: #f2a516;
+    --danger: #ff9a8f;
+    --ok: #7ed39a;
+    --warn: #f0b65a;
+    --album: #17382e;
+
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 2px 6px rgb(0 0 0 / 0.3);
+    --shadow-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 16px 36px rgb(0 0 0 / 0.5);
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .9 0 0 0 0 .84 .3 0 0 0 -.12'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+:root {
+    /* Letra: cresce de 320 a 1280 px de tela. 14 px é o piso; nada fica abaixo. */
+    --size-small: 0.875rem;
+    --size-body: clamp(1rem, 0.958rem + 0.21vw, 1.125rem);
+    --size-subtitle: clamp(1.25rem, 1.125rem + 0.625vw, 1.625rem);
+    --size-title: clamp(1.75rem, 1.417rem + 1.667vw, 2.75rem);
+    --size-hero: clamp(2.25rem, 1.5rem + 3.75vw, 4.5rem);
+
+    /* Espaço: o mesmo passo das classes p-1, 2, 3, 4, 6, 8, 12, 16 e 24 do Tailwind. */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --space-8: 64px;
+    --space-9: 96px;
+    --edge: var(--space-4);
+
+    --round-photo: 4px;
+    --round-control: 10px;
+    --round-card: 16px;
+
+    --fast: 120ms;
+    --mid: 240ms;
+    --slow: 480ms;
+    --curve: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    --tap: 44px;
+
+    /* Giro das fotos e do carimbo: só onde há espaço. */
+    --tilt: 0deg;
+}
+
+@media (min-width: 48rem) {
+    :root {
+        --edge: var(--space-5);
+        --tilt: 1deg;
+    }
+}
+
+@media (min-width: 80rem) {
+    :root {
+        --edge: var(--space-7);
+    }
+}
+
+:focus-visible {
+    outline: 2px solid var(--stamp);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --fast: 0ms;
+        --mid: 0ms;
+        --slow: 0ms;
+        --tilt: 0deg;
+    }
+
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+        animation-delay: 0ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Ponte para o Tailwind: bg-paper, text-ink-2, border-line, rounded-card, shadow-1, text-title...
+   "inline" faz a classe apontar para a variável, então ela acompanha o tema do elemento. */
+@theme inline {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-title: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+    --color-paper: var(--paper);
+    --color-paper-2: var(--paper-2);
+    --color-card: var(--card);
+    --color-ink: var(--ink);
+    --color-ink-2: var(--ink-2);
+    --color-line: var(--line);
+    --color-stamp: var(--stamp);
+    --color-on-stamp: var(--on-stamp);
+    --color-film: var(--film);
+    --color-date: var(--date);
+    --color-danger: var(--danger);
+    --color-ok: var(--ok);
+    --color-warn: var(--warn);
+    --color-album: var(--album);
+
+    /* text-xs do Tailwind tem 12 px; aqui o piso é 14. */
+    --text-xs: var(--size-small);
+    --text-xs--line-height: 1.45;
+    --text-small: var(--size-small);
+    --text-small--line-height: 1.45;
+    --text-body: var(--size-body);
+    --text-body--line-height: 1.5;
+    --text-subtitle: var(--size-subtitle);
+    --text-subtitle--line-height: 1.2;
+    --text-subtitle--font-weight: 600;
+    --text-title: var(--size-title);
+    --text-title--line-height: 1.1;
+    --text-title--letter-spacing: -0.02em;
+    --text-title--font-weight: 800;
+    --text-hero: var(--size-hero);
+    --text-hero--line-height: 1.05;
+    --text-hero--letter-spacing: -0.03em;
+    --text-hero--font-weight: 800;
+
+    --radius-photo: var(--round-photo);
+    --radius-control: var(--round-control);
+    --radius-card: var(--round-card);
+
+    --shadow-short: var(--shadow-1);
+    --shadow-lift: var(--shadow-2);
+
+    --ease-stamp: var(--curve);
+    --default-transition-duration: var(--fast);
+    --default-transition-timing-function: var(--curve);
+
+    --spacing-edge: var(--edge);
+    --spacing-tap: var(--tap);
+}

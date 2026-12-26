@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './tokens.css';
 @import '../../vendor/livewire/flux/dist/flux.css';
 @import 'flatpickr/dist/flatpickr.min.css';
 
@@ -11,130 +12,103 @@
 
 [x-cloak] { display: none !important; }
 
-@theme {
-    --font-sans: 'Inter', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-display-lg: 'Playfair Display', ui-serif, Georgia, serif;
-    --font-display-lg-mobile: 'Playfair Display', ui-serif, Georgia, serif;
-    --font-headline-md: 'Playfair Display', ui-serif, Georgia, serif;
-    --font-headline-sm: 'Playfair Display', ui-serif, Georgia, serif;
-    --font-body-lg: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-body-md: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-label-md: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-caption: 'Inter', ui-sans-serif, system-ui, sans-serif;
+/* Apelidos dos tokens antigos: as telas das etapas 3 e 4 ainda usam estes nomes. Tela nova usa os
+   de tokens.css; estes são apagados na etapa 5 do docs/plano.md. */
+@theme inline {
+    --font-display-lg: var(--font-title);
+    --font-display-md: var(--font-title);
+    --font-headline-md: var(--font-title);
+    --font-headline-sm: var(--font-title);
+    --font-body-lg: var(--font-sans);
+    --font-body-md: var(--font-sans);
+    --font-label-lg: var(--font-sans);
+    --font-label-md: var(--font-sans);
+    --font-caption: var(--font-sans);
 
-    /* Escala reduzida: os títulos caem mais que o texto corrido, que tem piso de leitura. */
-    --text-display-lg: 38px;
-    --text-display-lg--line-height: 1.15;
-    --text-display-lg--font-weight: 700;
-    --text-display-lg-mobile: 28px;
-    --text-display-lg-mobile--line-height: 1.25;
-    --text-display-lg-mobile--font-weight: 700;
-    --text-headline-md: 25px;
-    --text-headline-md--line-height: 1.3;
-    --text-headline-md--font-weight: 600;
-    --text-headline-sm: 20px;
-    --text-headline-sm--line-height: 1.4;
+    --text-display-lg: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
+    --text-display-lg--line-height: 1.1;
+    --text-display-lg--letter-spacing: -0.02em;
+    --text-display-lg--font-weight: 800;
+    --text-display-lg-mobile: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
+    --text-display-lg-mobile--line-height: 1.1;
+    --text-display-lg-mobile--letter-spacing: -0.02em;
+    --text-display-lg-mobile--font-weight: 800;
+    --text-display-md: var(--size-title);
+    --text-display-md--line-height: 1.1;
+    --text-display-md--font-weight: 800;
+    --text-headline-md: var(--size-title);
+    --text-headline-md--line-height: 1.15;
+    --text-headline-md--font-weight: 800;
+    --text-headline-sm: var(--size-subtitle);
+    --text-headline-sm--line-height: 1.2;
     --text-headline-sm--font-weight: 600;
-    --text-body-lg: 16px;
-    --text-body-lg--line-height: 1.6;
-    --text-body-md: 14px;
-    --text-body-md--line-height: 1.6;
-    --text-label-md: 13px;
-    --text-label-md--line-height: 1.2;
+    --text-body-lg: var(--size-body);
+    --text-body-lg--line-height: 1.5;
+    --text-body-md: 1rem;
+    --text-body-md--line-height: 1.5;
+    --text-label-lg: 1rem;
+    --text-label-lg--font-weight: 600;
+    --text-label-md: 1rem;
+    --text-label-md--line-height: 1.25;
     --text-label-md--font-weight: 600;
-    --text-caption: 12px;
-    --text-caption--line-height: 1.4;
+    --text-caption: var(--size-small);
+    --text-caption--line-height: 1.45;
 
-    --spacing-section-gap: 120px;
-    --spacing-margin-desktop: 64px;
-    --spacing-margin-mobile: 20px;
-    --spacing-gutter: 24px;
-    --spacing-container-max: 1200px;
-    --spacing-base: 8px;
+    --spacing-section-gap: clamp(4rem, 2.667rem + 4.17vw, 6rem);
+    --spacing-margin-desktop: var(--space-7);
+    --spacing-margin-mobile: var(--edge);
+    --spacing-gutter: var(--space-5);
+    --spacing-container-max: 80rem;
+    --spacing-base: var(--space-2);
 
-    --color-background: #fbf9f8;
-    --color-on-background: #1b1c1b;
-    --color-surface: #fbf9f8;
-    --color-surface-dim: #dbdad9;
-    --color-surface-bright: #fbf9f8;
-    --color-surface-container-lowest: #ffffff;
-    --color-surface-container-low: #f5f3f2;
-    --color-surface-container: #efedec;
-    --color-surface-container-high: #e9e8e7;
-    --color-surface-container-highest: #e4e2e1;
-    --color-on-surface: #1b1c1b;
-    --color-on-surface-variant: #504440;
-    --color-outline: #82746f;
-    --color-outline-variant: #d4c3bd;
-    --color-primary: #795649;
-    --color-on-primary: #ffffff;
-    --color-primary-container: #e5b8a8;
-    --color-on-primary-container: #69483b;
-    --color-primary-fixed: #ffdbce;
-    --color-primary-fixed-dim: #eabdac;
-    --color-on-primary-fixed: #2d150b;
-    --color-on-primary-fixed-variant: #5f3f33;
-    --color-secondary: #5f5e5e;
-    --color-secondary-container: #e4e2e1;
-    --color-tertiary: #72594f;
-    --color-tertiary-container: #dcbbb0;
-    --color-error: #ba1a1a;
-    --color-error-container: #ffdad6;
-    --color-on-error-container: #93000a;
+    --radius-lg: var(--round-control);
+    --radius-xl: var(--round-card);
+    --radius-2xl: var(--round-card);
 
-    --color-zinc-50: #fafafa;
-    --color-zinc-100: #f5f5f5;
-    --color-zinc-200: #e5e5e5;
-    --color-zinc-300: #d4d4d4;
-    --color-zinc-400: #a3a3a3;
-    --color-zinc-500: #737373;
-    --color-zinc-600: #525252;
-    --color-zinc-700: #404040;
-    --color-zinc-800: #262626;
-    --color-zinc-900: #171717;
-    --color-zinc-950: #0a0a0a;
+    --shadow-sm: var(--shadow-1);
+    --shadow-md: var(--shadow-2);
+    --shadow-lg: var(--shadow-2);
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
-    --color-accent-foreground: var(--color-white);
-}
+    --color-background: var(--paper);
+    --color-on-background: var(--ink);
+    --color-surface-bright: var(--paper);
+    --color-surface-container-lowest: var(--card);
+    --color-surface-container-low: var(--paper-2);
+    --color-surface-container: var(--paper-2);
+    --color-surface-container-high: var(--paper-2);
+    --color-surface-container-highest: var(--paper-2);
+    --color-on-surface: var(--ink);
+    --color-on-surface-variant: var(--ink-2);
+    --color-outline: var(--line);
+    --color-outline-variant: var(--line);
+    --color-primary: var(--stamp);
+    --color-on-primary: var(--on-stamp);
+    --color-primary-container: color-mix(in srgb, var(--stamp) 16%, var(--card));
+    --color-on-primary-container: var(--ink);
+    --color-primary-fixed: color-mix(in srgb, var(--stamp) 16%, var(--card));
+    --color-on-primary-fixed-variant: var(--ink);
+    --color-secondary: var(--ink-2);
+    --color-tertiary: var(--film);
+    --color-error: var(--danger);
+    --color-on-error: var(--on-stamp);
+    --color-error-container: color-mix(in srgb, var(--danger) 12%, var(--card));
+    --color-on-error-container: var(--danger);
 
-@layer theme {
-    .dark {
-        --color-background: #14110f;
-        --color-on-background: #ebe0db;
-        --color-surface: #14110f;
-        --color-surface-dim: #14110f;
-        --color-surface-bright: #3a3431;
-        --color-surface-container-lowest: #0e0c0a;
-        --color-surface-container-low: #1d1a17;
-        --color-surface-container: #221e1b;
-        --color-surface-container-high: #2c2825;
-        --color-surface-container-highest: #37322f;
-        --color-on-surface: #ebe0db;
-        --color-on-surface-variant: #d4c3bd;
-        --color-outline: #9c8b85;
-        --color-outline-variant: #504440;
-        --color-primary: #ffb59a;
-        --color-on-primary: #4d2615;
-        --color-primary-container: #5f3f33;
-        --color-on-primary-container: #ffdbce;
-        --color-primary-fixed: #ffdbce;
-        --color-primary-fixed-dim: #eabdac;
-        --color-on-primary-fixed: #2d150b;
-        --color-on-primary-fixed-variant: #5f3f33;
-        --color-secondary: #d4c3bd;
-        --color-secondary-container: #4d4543;
-        --color-tertiary: #e7bdaf;
-        --color-tertiary-container: #58423a;
-        --color-error: #ffb4ab;
-        --color-error-container: #93000a;
-        --color-on-error-container: #ffdad6;
-
-        --color-accent: var(--color-zinc-50);
-        --color-accent-content: var(--color-zinc-50);
-        --color-accent-foreground: var(--color-zinc-900);
-    }
+    /* O Flux pinta com zinc e accent. */
+    --color-zinc-50: #fffdf8;
+    --color-zinc-100: #f6f1e7;
+    --color-zinc-200: #ece4d4;
+    --color-zinc-300: #d8cdbb;
+    --color-zinc-400: #a99c8c;
+    --color-zinc-500: #6f6358;
+    --color-zinc-600: #5a4f47;
+    --color-zinc-700: #40372f;
+    --color-zinc-800: #2b2520;
+    --color-zinc-900: #1e1a17;
+    --color-zinc-950: #151210;
+    --color-accent: var(--stamp);
+    --color-accent-content: var(--stamp);
+    --color-accent-foreground: var(--on-stamp);
 }
 
 @layer base {
@@ -144,7 +118,7 @@
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: color-mix(in srgb, var(--line) 40%, transparent);
     }
 }
 
@@ -168,20 +142,33 @@ select:focus[data-flux-control] {
 
 @layer base {
     /* Reserva a calha da barra de rolagem: sem isso, abrir um modal tira a barra e a
-       página inteira dá um pulo para o lado. */
-    html {
-        scrollbar-gutter: stable;
+       página inteira dá um pulo para o lado. No celular a barra flutua e não ocupa lugar. */
+    @media (min-width: 64rem) {
+        html {
+            scrollbar-gutter: stable;
+        }
+    }
+
+    html:has(dialog[open]) {
+        overflow: hidden;
     }
 
     body {
-        @apply bg-background text-on-background antialiased;
+        background: var(--grain) var(--paper);
+        @apply font-sans text-body text-ink antialiased;
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
     }
 
     a,
     button,
     summary,
     [role='button'] {
-        @apply cursor-pointer transition-colors duration-300;
+        @apply cursor-pointer transition-colors;
     }
 
     button:disabled {
@@ -208,127 +195,376 @@ select:focus[data-flux-control] {
 
 @layer components {
     .retro-container {
-        @apply mx-auto w-full max-w-container-max px-margin-mobile md:px-margin-desktop;
+        @apply mx-auto w-full max-w-[80rem] px-edge;
     }
 
-    .keepsake-card {
-        @apply border border-primary-container/20 bg-surface-container-lowest shadow-[0px_12px_32px_rgba(45,45,45,0.04)];
-    }
-
-    .retro-input {
-        @apply block w-full bg-transparent px-0 py-3 text-body-md text-on-surface placeholder:text-caption placeholder:text-outline/70 outline-hidden focus:ring-0 transition-all duration-300;
-        border-top: none !important;
-        border-left: none !important;
-        border-right: none !important;
-        border-bottom: 1px solid var(--color-primary) !important;
-        box-shadow: none !important;
-        opacity: 0.6;
-    }
-
-    /* Campo travado: caixa fechada nos quatro lados, sem foco e sem clique.
-       Só via .retro-locked: o Livewire marca readonly/disabled em todo input do form
-       enquanto o wire:submit está em voo, e [readonly] aqui fazia o campo piscar
-       "travado" a cada envio. */
-    .retro-locked {
-        @apply block w-full rounded-lg px-3 py-2.5 font-body-md text-body-md text-on-surface;
-        border: 1px solid var(--color-outline-variant) !important;
-        cursor: not-allowed;
-        opacity: 0.75;
-        pointer-events: none;
-        box-shadow: none !important;
-    }
-
-    /* Erro pinta a linha de baixo de vermelho, inclusive no foco. */
-    .retro-input[aria-invalid='true'],
-    .retro-input[aria-invalid='true']:focus {
-        border-bottom-color: var(--color-error) !important;
-    }
-
-    .retro-field:has(.retro-input[aria-invalid='true'])::after {
-        @apply bg-error;
-    }
-
-    .retro-input:focus {
-        border-bottom-color: var(--color-primary) !important;
-        box-shadow: none !important;
-        outline: none !important;
-        opacity: 1;
-    }
-
-    /* Input não aceita pseudo-elemento, então a linha de foco mora no wrapper e cresce
-       do centro para os dois lados por cima da borda de 1px. */
-    .retro-field {
-        @apply relative;
-    }
-
-    .retro-field::after {
-        content: '';
-        @apply pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-center scale-x-0 bg-primary transition-transform duration-300 ease-out;
-    }
-
-    .retro-field:focus-within::after {
-        @apply scale-x-100;
-    }
-
-    .retro-label {
-        @apply mb-2 block font-label-md text-label-md text-on-surface-variant;
-    }
-
-    .retro-section-title {
-        @apply font-headline-md text-headline-md text-on-surface;
-    }
-
+    /* Botão. O primário tem o filete interno de um carimbo e afunda ao ser apertado. */
+    .btn,
     .retro-btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 font-label-md text-label-md transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-60;
+        @apply inline-flex min-h-12 min-w-tap items-center justify-center gap-2 rounded-control border border-transparent px-5 py-2.5 text-center text-base leading-tight font-semibold;
+        transition:
+            background-color var(--fast) var(--curve),
+            border-color var(--fast) var(--curve),
+            box-shadow var(--fast) var(--curve),
+            transform var(--fast) var(--curve);
     }
 
+    .btn:active:not(:disabled) {
+        transform: translateY(1px) scale(0.985);
+    }
+
+    .btn-icon {
+        @apply w-12 shrink-0 p-0;
+    }
+
+    .btn-primary,
     .retro-btn-primary {
-        @apply bg-primary-container text-on-primary-container shadow-sm hover:bg-primary hover:text-on-primary;
+        @apply bg-stamp text-on-stamp;
+        box-shadow:
+            inset 0 0 0 3px var(--stamp),
+            inset 0 0 0 4px color-mix(in srgb, var(--on-stamp) 45%, transparent);
     }
 
+    .btn-primary:hover,
+    .retro-btn-primary:hover {
+        --stamp-hover: color-mix(in srgb, var(--stamp) 86%, var(--ink));
+        background-color: var(--stamp-hover);
+        box-shadow:
+            inset 0 0 0 3px var(--stamp-hover),
+            inset 0 0 0 4px color-mix(in srgb, var(--on-stamp) 70%, transparent);
+    }
+
+    .btn-secondary,
     .retro-btn-secondary {
-        @apply border border-outline text-on-surface hover:bg-surface-container-high;
+        @apply border-line bg-card text-ink hover:border-ink hover:bg-paper-2;
     }
 
-    .retro-btn-ghost {
-        @apply text-primary hover:bg-primary-container/20;
+    .btn-ghost {
+        @apply bg-transparent text-stamp underline decoration-1 underline-offset-4 hover:bg-paper-2 hover:decoration-2;
     }
 
-    .retro-btn-danger {
-        @apply bg-error text-on-primary hover:opacity-90;
+    .btn-danger {
+        @apply bg-danger text-on-stamp;
+    }
+
+    .btn-danger:hover {
+        background-color: color-mix(in srgb, var(--danger) 86%, var(--ink));
+    }
+
+    .btn:disabled {
+        @apply border-line bg-paper-2 text-ink-2 shadow-none no-underline;
+        transform: none;
+    }
+
+    .spinner {
+        @apply size-4 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent;
+    }
+
+    /* Campo: caixa fechada de 48 px. Letra de 16 px ou mais, para o iPhone não dar zoom no toque. */
+    .field-label,
+    .retro-label {
+        @apply mb-2 block text-base leading-tight font-medium text-ink;
+    }
+
+    .field-control,
+    .retro-input {
+        @apply block min-h-12 w-full rounded-control border border-line bg-card px-3.5 py-2.5 text-base text-ink placeholder:text-ink-2 placeholder:opacity-100 hover:border-ink;
+        transition: border-color var(--fast) var(--curve);
+    }
+
+    .field-control:focus,
+    .retro-input:focus {
+        @apply border-stamp;
+        outline-offset: 0;
+    }
+
+    .field-control[aria-invalid='true'],
+    .retro-input[aria-invalid='true'] {
+        @apply border-danger;
+        box-shadow: inset 0 0 0 1px var(--danger);
+    }
+
+    /* Campo travado. Só via classe: o Livewire marca readonly e disabled em todo campo enquanto o
+       envio está no ar, e [readonly] aqui faria o campo piscar "travado" a cada envio. */
+    .field-locked,
+    .retro-locked {
+        @apply block min-h-12 w-full cursor-not-allowed rounded-control border border-dashed border-line bg-paper-2 px-3.5 py-2.5 text-base text-ink-2 hover:border-line;
+        overflow-wrap: anywhere;
+    }
+
+    .field-help {
+        @apply mt-2 text-small text-ink-2;
+    }
+
+    .field-error {
+        @apply mt-2 flex items-start gap-1.5 text-small font-medium text-danger;
+    }
+
+    .field-drop {
+        @apply flex cursor-pointer flex-col items-center justify-center gap-2 rounded-control border border-dashed border-line bg-card px-6 py-8 text-center hover:border-stamp hover:bg-paper-2;
+    }
+
+    .field-drop:focus-within {
+        outline: 2px solid var(--stamp);
+        outline-offset: 2px;
+    }
+
+    .field-drop-over {
+        @apply border-solid border-stamp bg-paper-2;
+    }
+
+    /* Rádio e caixa de seleção em cartão: a área inteira responde ao toque. */
+    .choice {
+        @apply flex min-h-12 cursor-pointer items-start gap-3 rounded-control border border-line bg-card px-3.5 py-3 text-base leading-snug text-ink hover:border-ink;
+        transition: border-color var(--fast) var(--curve);
+    }
+
+    .choice input {
+        @apply mt-px size-5 shrink-0 cursor-pointer;
+        accent-color: var(--stamp);
+    }
+
+    .choice:has(:checked) {
+        @apply border-stamp;
+        background-color: color-mix(in srgb, var(--stamp) 8%, var(--card));
+        box-shadow: inset 0 0 0 1px var(--stamp);
+    }
+
+    .choice:has(:disabled) {
+        @apply cursor-not-allowed border-dashed border-line bg-paper-2 text-ink-2;
+    }
+
+    /* Papel */
+    .card,
+    .keepsake-card {
+        @apply border bg-card shadow-short;
+        border-color: color-mix(in srgb, var(--line) 40%, transparent);
+    }
+
+    .card {
+        @apply rounded-card p-5 md:p-8;
+    }
+
+    /* Foto na moldura, com legenda e data carimbada na borda de papel. */
+    .photo-frame {
+        @apply rounded-photo border bg-card p-2.5 shadow-lift;
+        border-color: color-mix(in srgb, var(--line) 40%, transparent);
+        rotate: calc(var(--tilt) * var(--turn, 0));
+    }
+
+    .photo-frame img {
+        @apply block w-full rounded-photo object-cover;
+    }
+
+    .photo-frame figcaption {
+        @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 pt-2.5 pb-1 text-base leading-snug text-ink;
+    }
+
+    .date-stamp {
+        @apply inline-block rounded-photo border-[1.5px] border-current px-1.5 font-mono text-small font-medium whitespace-nowrap text-stamp;
+        rotate: calc(var(--tilt) * -2);
+    }
+
+    /* Tom: uma cor por aviso ou selo. O fundo é opaco para o contraste não depender de onde ele cai. */
+    [data-tone] {
+        --tone: var(--ink-2);
+    }
+
+    [data-tone='success'] {
+        --tone: var(--ok);
+    }
+
+    [data-tone='warning'] {
+        --tone: var(--warn);
+    }
+
+    [data-tone='danger'] {
+        --tone: var(--danger);
+    }
+
+    .badge {
+        @apply inline-flex items-center rounded-photo border px-2 py-0.5 text-small font-medium whitespace-nowrap;
+        border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+        background-color: color-mix(in srgb, var(--tone) 12%, var(--card));
+        color: var(--tone);
+    }
+
+    .notice {
+        @apply flex items-start gap-3 rounded-control border p-4 text-left text-base leading-normal text-ink;
+        border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+        background-color: color-mix(in srgb, var(--tone) 12%, var(--card));
+        overflow-wrap: anywhere;
+    }
+
+    .notice > .material-symbols-outlined {
+        color: var(--tone);
+        font-size: 1.5rem;
+    }
+
+    /* Janela nativa: no celular sobe do rodapé, no resto fica no centro. */
+    .modal {
+        @apply mx-auto mt-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-card border bg-card p-0 text-ink shadow-lift sm:my-auto sm:max-w-lg sm:rounded-card;
+        border-color: color-mix(in srgb, var(--line) 40%, transparent);
+    }
+
+    .modal::backdrop {
+        background-color: rgb(21 18 16 / 0.6);
+    }
+
+    .modal[open] {
+        animation: rise var(--mid) var(--curve);
+    }
+
+    /* Passos: faixa no celular, lista no desktop. */
+    .steps {
+        @apply grid gap-2 lg:gap-1;
+        grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+    }
+
+    .step {
+        @apply flex min-h-tap flex-col gap-2 border-t-4 pt-2 text-base leading-tight text-ink-2;
+        border-color: color-mix(in srgb, var(--line) 45%, transparent);
+    }
+
+    .step-number {
+        @apply font-mono text-small;
+    }
+
+    .step[data-state='done'] {
+        @apply border-film text-ink;
+    }
+
+    .step[data-state='current'] {
+        @apply border-stamp font-semibold text-ink;
+    }
+
+    @media (min-width: 64rem) {
+        .steps {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .step {
+            @apply flex-row items-center gap-3 border-t-0 border-l-4 px-4 py-2;
+        }
+    }
+
+    .accordion {
+        @apply border-b;
+    }
+
+    .accordion > summary {
+        @apply flex min-h-14 list-none items-center justify-between gap-4 py-4 text-lg leading-snug font-semibold text-ink hover:text-stamp;
+    }
+
+    .accordion > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .accordion > summary > .material-symbols-outlined {
+        transition: rotate var(--mid) var(--curve);
+    }
+
+    .accordion[open] > summary > .material-symbols-outlined {
+        rotate: 180deg;
+    }
+
+    .brand {
+        @apply inline-flex min-h-tap items-center font-title text-xl font-extrabold tracking-tight whitespace-nowrap text-ink;
+    }
+
+    /* Link fora de parágrafo, com altura de toque. */
+    .text-link {
+        @apply inline-flex min-h-tap items-center font-medium text-stamp underline decoration-1 underline-offset-4 hover:decoration-2;
+    }
+
+    .skip-link {
+        @apply fixed top-2 left-2 z-[100] -translate-y-24 rounded-control bg-ink px-4 py-3 font-semibold text-paper focus:translate-y-0;
+    }
+
+    .nav-item {
+        @apply flex min-h-12 items-center gap-3 rounded-control px-4 py-2.5 text-base font-medium text-ink-2 hover:bg-card hover:text-ink;
+    }
+
+    .nav-item[aria-current='page'] {
+        @apply bg-card font-semibold text-ink shadow-short;
+    }
+
+    .nav-item[aria-current='page'] .material-symbols-outlined {
+        @apply text-stamp;
+    }
+
+    /* Casca do cliente: barra embaixo no celular, lateral a partir de 1024 px. --rail e --tabbar
+       dizem quanto cada uma ocupa, para o que é fixo na tela desviar. O estado do menu vem da
+       classe no <html>, aplicada antes da primeira pintura. */
+    .side-nav {
+        z-index: 45;
+        transition:
+            translate var(--mid) var(--curve),
+            visibility var(--mid);
+    }
+
+    .sidebar-hidden .side-nav {
+        visibility: hidden;
+        translate: -100%;
     }
 
     .sidebar-toggle {
         position: fixed;
-        top: 1rem;
-        left: 17rem;
-        transition: left 300ms;
+        top: 1.25rem;
+        left: 12.25rem;
+        z-index: 46;
+        transition: left var(--mid) var(--curve);
     }
 
     .sidebar-hidden .sidebar-toggle {
-        left: 1rem;
+        left: 0.5rem;
     }
 
-    /* Estado do menu vem da classe no <html>, aplicada antes da primeira pintura. */
-    @media (min-width: 768px) {
-        .retro-sidebar-desktop {
-            transition: transform 300ms ease;
-        }
+    .app-content {
+        margin-left: var(--rail);
+        padding-bottom: var(--tabbar);
+        transition: margin var(--mid) var(--curve);
+    }
 
-        /* Desliza para fora pela esquerda em vez de sumir de uma vez. */
-        .sidebar-hidden .retro-sidebar-desktop {
-            transform: translateX(-100%);
-        }
+    .tabbar {
+        @apply fixed inset-x-0 bottom-0 z-40 flex justify-around border-t bg-card;
+        height: var(--tabbar);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
 
-        /* A margem mora aqui, e não no md:ml-64: utilities vence components na cascata
-           por camada, então o override nunca pegaria. */
-        .app-content {
-            margin-left: 16rem;
-        }
+    .tabbar a {
+        @apply flex min-w-14 flex-col items-center justify-center gap-0.5 border-t-3 border-transparent px-1 text-small leading-none font-medium text-ink-2;
+    }
 
-        .sidebar-hidden .app-content {
-            margin-left: 0;
-        }
+    .tabbar a[aria-current='page'] {
+        @apply border-stamp font-semibold text-ink;
+    }
+
+    .tabbar a .material-symbols-outlined {
+        font-size: 1.5rem;
+    }
+
+    .tabbar a[aria-current='page'] .material-symbols-outlined {
+        @apply text-stamp;
+    }
+
+    /* Entrada: as fotos da folha do álbum se revelam uma depois da outra. */
+    .album-sheet {
+        @apply bg-album;
+        background-image: var(--grain);
+    }
+
+    .develop img {
+        animation: develop calc(var(--slow) * 2) var(--curve) both;
+        animation-delay: calc(var(--mid) * var(--order, 0));
+    }
+
+    .slide-demo {
+        animation: slide var(--slow) var(--curve) both;
+    }
+
+    .retro-section-title {
+        @apply font-title text-title text-ink;
     }
 
     /* O movimento vem do GSAP ScrollTrigger; background-attachment: fixed quebra
@@ -367,15 +603,46 @@ select:focus[data-flux-control] {
     }
 
     .subtle-pattern {
-        background-image: radial-gradient(circle at 1px 1px, rgba(121, 86, 73, 0.12) 1px, transparent 0);
+        background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--stamp) 12%, transparent) 1px, transparent 0);
         background-size: 28px 28px;
     }
+}
 
-    .dark .subtle-pattern {
-        background-image: radial-gradient(circle at 1px 1px, rgba(255, 181, 154, 0.10) 1px, transparent 0);
+:root {
+    --rail: 0px;
+    --tabbar: 0px;
+}
+
+:root:has(.tabbar) {
+    --tabbar: calc(4rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 64rem) {
+    :root:has(.side-nav) {
+        --rail: 16rem;
+        --tabbar: 0px;
     }
 
-    .dark .keepsake-card {
-        @apply border-outline-variant/40 bg-surface-container-low shadow-[0px_12px_32px_rgba(0,0,0,0.35)];
+    :root.sidebar-hidden:has(.side-nav) {
+        --rail: 3.75rem;
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        translate: 0 1.5rem;
+    }
+}
+
+@keyframes slide {
+    from {
+        translate: calc(-100% + 2.5rem);
+    }
+}
+
+@keyframes develop {
+    from {
+        filter: brightness(1.6) contrast(0.4) saturate(0.1);
     }
 }
