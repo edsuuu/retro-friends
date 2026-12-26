@@ -289,6 +289,9 @@ existente. Tabela vazia quer dizer "use o padrão de `config/site_content.php`".
 - Rodada 2: nenhuma rolagem lateral, alvo menor que 44 px, texto menor que 14 px ou falha de contraste na página
   inicial, em `/modelos`, nas 12 demonstrações e nas 4 páginas públicas. No Safari a foto ainda vazava da borda, e
   no editor o título quebrava. Corrigido e fotografado de novo.
+- Rodada 3: verde, mas a foto mostrou código do Blade na linha do tempo: classe com `@` e parêntese dentro de
+  `@class` confunde o compilador. Corrigido, e um teste agora procura esse vazamento nos 12 modelos. No editor em
+  1024 o título ainda quebrava, porque a letra seguia a janela; agora segue a página (`cqi`).
 - `/paginas/criar` respondeu 500 em visitas ao mesmo tempo: dois rascunhos disputaram o mesmo endereço
   (`couple_sites.user_id, slug`). É o rascunho criado ao abrir a tela, que sai na etapa 4 (item 5). Até lá, o teste
   dessa tela tenta de novo e o resultado aparece como "flaky".
