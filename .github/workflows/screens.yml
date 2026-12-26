@@ -5,6 +5,7 @@ name: screens
 on:
   push:
     branches: [work/redesign]
+    paths-ignore: ['docs/**']
   workflow_dispatch:
 
 permissions:
@@ -53,7 +54,7 @@ jobs:
       APP_URL: http://127.0.0.1:8000
       DB_CONNECTION: sqlite
       DB_DATABASE: ${{ github.workspace }}/database/screens.sqlite
-      SESSION_DRIVER: file
+      SESSION_DRIVER: database
       CACHE_STORE: file
       PHP_CLI_SERVER_WORKERS: '8'
     steps:

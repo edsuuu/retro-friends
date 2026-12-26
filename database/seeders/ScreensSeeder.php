@@ -81,6 +81,7 @@ final class ScreensSeeder extends Seeder
             'email' => $email,
             'password' => $password,
             'email_verified_at' => now(),
+            'password_set_manually' => true,
         ]);
 
         return $user->assignRole($role);
