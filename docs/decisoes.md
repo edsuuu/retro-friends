@@ -350,3 +350,69 @@ existente. Tabela vazia quer dizer "use o padrão de `config/site_content.php`".
 - Rodada 2: nenhuma rolagem lateral, alvo menor que 44 px, texto miúdo ou falha de contraste nas telas do cliente. O
   passo novo de envio de foto falhou por causa do ambiente `testing`, em que o Livewire troca o disco do envio. O teste
   de tela passou a usar as fotos semeadas; o envio continua coberto em `ClientPagesTest`.
+
+## Etapa 5: fechamento
+
+### 60. Tela com defeito reprova
+- Escolha: rolagem lateral, erro de console, contraste, alvo menor que 44 px e letra menor que 14 px derrubam o teste de
+  tela, nos três navegadores. O aviso que a própria página 404 escreve no console é a única exceção.
+- Landing e as cinco etapas do editor são percorridas só com Tab em 375 e 1440: todo controle é alcançado, o foco aparece
+  e nada o cobre. Passar por um campo sem escrever não pode gravar.
+- Landing, entrar, página de casal e galeria rodam também com movimento reduzido, sem animação andando.
+
+### 61. Apelidos do CSS
+- Escolha: saíram os `retro-*` e os tokens antigos. Ficou só a ponte que o Flux e a paginação usam. `page-width`,
+  `parallax` e `page-editing` são os nomes novos. `retro-google-auth` continua: é nome de mensagem no JavaScript, não
+  classe.
+
+### 62. Painel do administrador
+- Escolha: 44 px e 14 px entram por `resources/views/filament/styles.blade.php`, no gancho `HEAD_END`.
+- Motivo: um tema próprio do Filament resolveria mais, mas pede outra compilação. Está em `pendencias.md`.
+
+### 63. O que o teclado mostrou
+- Passar por um texto da página no editor gravava sem ninguém ter mudado nada. Agora só grava se o texto mudou.
+- A barra de baixo cobria o campo com foco no celular, e o campo de data ficava sem contorno no Safari. Corrigidos.
+- O WebKit não para no campo de cor nem com `tabindex`. Entrou o botão Escolher cor, que abre a mesma paleta.
+
+### 64. Contador de pessoas
+- Escolha: o número de pessoas só aparece com dois nomes ou mais.
+- Motivo: sem nome, ou com "Ana e Bia" escrito sem vírgula, uma página de casal dizia "1 pessoa". Vale também para as
+  páginas que já estão no ar.
+
+### 65. Arquivos dos agentes
+- Escolha: `CLAUDE.md` e `.claude/` não foram alterados. As correções exatas estão em `pendencias.md`.
+- Motivo: são as instruções que orientam os próprios agentes, e quem muda é o dono.
+
+### 66. Revisão final das telas
+Fotos do Chromium em 320, 768 e 1920 no claro e 375 e 1440 no escuro, comparadas com as de antes do redesenho (execução
+51878712519) onde a tela já existia. A revisão completa foi na execução 51911405035. Na 51914535821, a final e verde, as
+fotos foram comparadas arquivo a arquivo: as iguais valem pela primeira olhada, e as que mudaram foram reabertas em parte
+das larguras. Firefox e WebKit passaram pelas mesmas verificações, mas as fotos deles não foram olhadas uma a uma.
+
+- Landing: título grande e exemplo real logo no começo. Em 768 a foto do exemplo saía cortada embaixo; corrigido.
+- Modelos: em 768 sobrava um cartão sozinho por tipo; agora são três colunas.
+- Entrar, cadastro, recuperar senha e conta bloqueada: formulário inteiro no celular e álbum ao lado na tela larga. Antes
+  a recuperação de senha era uma coluna estreita no vazio.
+- Página 404: mesma casca, com volta para o início.
+- Design system: todas as peças nos dois temas. Página longa, olhada em miniatura.
+- Modelos de casal (Clássico, Editorial, Polaroid): capas diferentes de verdade. O Polaroid dizia "1 pessoa"; corrigido.
+- Modelos de amizade (Clássico, Mural, Fita): a fita de fotos rola só dentro dela. O Mural dizia "1 pessoa"; corrigido.
+- Modelos de aniversário (Clássico, Confete, Convite): sem defeito.
+- Modelos de retrospectiva (Clássico, Relatório, Cápsula): os dois primeiros diziam "1 pessoa"; corrigido.
+- Páginas públicas dos quatro tipos: título legível sobre a foto e música em faixa própria. Antes o cartão da música
+  cobria a página e o título ficava em cima do centro da foto. As fotos são de teste, não de gente.
+- Painel: cartões com ações de 44 px. O cumprimento dizia "Cliente de"; corrigido.
+- Nova página: escolha do tipo com ilustração. Antes caía direto no editor.
+- Editor, cinco etapas: formulário no celular e prévia ao lado em tela larga. A barra no meio das fotos compridas é a
+  barra fixa, que na tela fica embaixo.
+- Prévia: aviso e botão Voltar numa linha só, e a página inteira embaixo.
+- Checkout: resumo e total visíveis. "Checkout seguro" quebrava em duas linhas no celular; agora fica só o cadeado, com o
+  texto para o leitor de tela.
+- Compartilhar: link e QR Code antes do resto. O botão Compartilhar do aparelho não aparece no navegador de teste.
+- Pagamentos, ajuda e chamado: cartões no lugar da tabela que escondia colunas no celular.
+- Perfil, segurança e aparência: em 768 o cartão deixou de ser uma tira. "Email" virou "E-mail".
+- Conteúdo do site, no painel do administrador: legível e com toque de 44 px. As outras telas do Filament não foram
+  fotografadas.
+- Janelas, galeria aberta, foco no primeiro campo e roteiro de 375 px: sem defeito.
+
+Sem foto: código de dois fatores, criar a senha nova pelo link do e-mail, páginas 419 e 500, e os e-mails.

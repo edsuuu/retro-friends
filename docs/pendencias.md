@@ -56,3 +56,5 @@ O que ficou de fora do redesenho, em ordem de urgência. Tudo aqui depende do do
 - Envio de foto pelo navegador, de ponta a ponta. O lado do servidor está coberto em `ClientPagesTest`.
 - Tela de dois fatores com a conta já ativada e o botão Compartilhar, que só aparece com `navigator.share`.
 - Aparelho de verdade. Os testes usam os navegadores do Playwright.
+- Fotos do código de dois fatores, da senha nova pelo link do e-mail, das páginas 419 e 500 e das outras telas do
+  Filament.
