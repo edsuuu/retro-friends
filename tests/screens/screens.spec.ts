@@ -301,34 +301,6 @@ test.describe(() => {
         await next.click();
 
         await expect(heading('Fotos')).toBeVisible();
-        await page.locator('#photos').setInputFiles({
-            name: 'foto.jpg',
-            mimeType: 'image/jpeg',
-            buffer: await page.screenshot({ type: 'jpeg' }),
-        });
-        await expect(page.getByRole('img', { name: 'Foto 1', exact: true })).toBeVisible();
-
-        const slot = page.getByRole('button', { name: 'Escolher a foto do lugar 1' });
-        const picker = page.getByRole('dialog', { name: 'Escolher a foto deste lugar' });
-        await slot.click();
-        await expect(picker).toBeVisible();
-        await picker.getByRole('button', { name: 'Usar a foto 1' }).click();
-        await expect(picker).toBeHidden();
-
-        await slot.click();
-        const crop = picker.getByRole('button', { name: 'Alto, no centro' });
-        await crop.click();
-        await expect(crop).toHaveAttribute('aria-pressed', 'true');
-        await shot('escolher-foto');
-        await page.keyboard.press('Escape');
-        await expect(picker).toBeHidden();
-
-        await page.getByRole('button', { name: 'Remover a foto 1' }).click();
-        const confirm = page.getByRole('dialog', { name: 'Remover esta foto?' });
-        await expect(confirm).toBeVisible();
-        await shot('remover-foto');
-        await confirm.getByRole('button', { name: 'Cancelar' }).click();
-        await expect(confirm).toBeHidden();
         await next.click();
 
         await expect(heading('Momentos')).toBeVisible();
@@ -351,5 +323,44 @@ test.describe(() => {
         await page.getByRole('button', { name: 'Voltar', exact: true }).click();
         await expect(heading('Momentos')).toBeVisible();
         await expect(page.getByLabel('Data principal')).toHaveValue('2016-03-20');
+    });
+});
+
+// Usa as fotos do rascunho semeado: em APP_ENV=testing o Livewire troca o disco do envio por um que só existe no Pest.
+// Escolhe a foto que já estava no lugar e volta o recorte ao centro, para não mudar as fotos dos outros navegadores.
+test.describe(() => {
+    test.use({ viewport: { width: 375, height: 667 }, storageState: session('cliente') });
+
+    test('fotos 375: escolhe a foto do lugar, recorta e desiste de remover', async ({ page, browserName }) => {
+        const shot = (name: string) => page.screenshot({ path: `shots/${browserName}/375/roteiro-${name}.jpg`, quality: 80, animations: 'disabled' });
+        const slot = page.getByRole('button', { name: 'Escolher a foto do lugar 1' });
+        const picker = page.getByRole('dialog', { name: 'Escolher a foto deste lugar' });
+
+        await page.goto(seed.screens['editor-fotos']);
+        await slot.click();
+        await expect(picker).toBeVisible();
+        await picker.getByRole('button', { name: 'Usar a foto 1' }).click();
+        await expect(picker).toBeHidden();
+
+        await slot.click();
+        await expect(picker.getByRole('button', { name: 'Usar a foto 1' })).toHaveAttribute('aria-pressed', 'true');
+
+        for (const name of ['Alto, no centro', 'Centro']) {
+            const crop = picker.getByRole('button', { name, exact: true });
+            await crop.click();
+            await expect(crop).toHaveAttribute('aria-pressed', 'true');
+        }
+
+        await shot('escolher-foto');
+        await page.keyboard.press('Escape');
+        await expect(picker).toBeHidden();
+
+        await page.getByRole('button', { name: 'Remover a foto 1' }).click();
+        const confirm = page.getByRole('dialog', { name: 'Remover esta foto?' });
+        await expect(confirm).toBeVisible();
+        await shot('remover-foto');
+        await confirm.getByRole('button', { name: 'Cancelar' }).click();
+        await expect(confirm).toBeHidden();
+        await expect(page.getByRole('img', { name: 'Foto 1', exact: true })).toBeVisible();
     });
 });
