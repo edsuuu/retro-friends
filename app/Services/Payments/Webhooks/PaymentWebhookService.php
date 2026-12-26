@@ -96,7 +96,9 @@ final readonly class PaymentWebhookService
                 $payment->user->notify(new PurchaseCompleted($payment->refresh()));
             }
 
-            if (in_array($status, [PaymentStatus::Expired, PaymentStatus::Cancelled, PaymentStatus::Refunded], true)) {
+            $abandoned = in_array($status, [PaymentStatus::Expired, PaymentStatus::Cancelled], true);
+
+            if ($status === PaymentStatus::Refunded || ($abandoned && ! $this->hasOtherValidPayment($payment))) {
                 $this->expirationService->expire($payment->coupleSite);
             }
 
@@ -134,6 +136,21 @@ final readonly class PaymentWebhookService
         }
 
         return $log->refresh();
+    }
+
+    /**
+     * Uma cobrança esquecida vence depois que outra já publicou a página: a que foi paga segura a
+     * página no ar até o fim do prazo do plano dela.
+     */
+    private function hasOtherValidPayment(Payment $payment): bool
+    {
+        return $payment->coupleSite->payments()
+            ->with('plan')
+            ->whereKeyNot($payment->id)
+            ->where('status', PaymentStatus::Approved)
+            ->get()
+            ->contains(fn (Payment $other): bool => ! $other->plan->duration_days
+                || $other->paid_at?->addDays($other->plan->duration_days)->isFuture() === true);
     }
 
     private function processedLogFor(string $eventId): ?PaymentWebhookLog
