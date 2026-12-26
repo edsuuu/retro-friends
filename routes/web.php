@@ -11,6 +11,11 @@ Route::view('{userId}/memorias/{slug}', 'pages.public-site')
     ->whereNumber('userId')
     ->name('public-sites.show');
 
+Route::prefix('modelos')->name('templates.')->group(function (): void {
+    Route::view('/', 'templates.index')->name('index');
+    Route::view('{tipo}/{modelo}', 'templates.show')->name('show');
+});
+
 Route::view('/conta-bloqueada', 'pages.account-blocked')->name('account.blocked');
 
 Route::view('design-system', 'design-system')->middleware('can:viewDesignSystem')->name('design-system');
