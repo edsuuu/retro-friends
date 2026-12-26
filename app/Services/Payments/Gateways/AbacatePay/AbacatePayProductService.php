@@ -19,29 +19,44 @@ final class AbacatePayProductService
      * A API não tem endpoint de UPDATE, então quando o plano já tem um
      * product_id, deletamos o antigo e criamos um novo.
      *
+     * Outro administrador pode gravar durante a chamada, por isso o estado é gravado com a condição no próprio
+     * UPDATE: o produto só vale para o nome e o preço enviados, e uma falha não derruba o que já foi aceito.
+     *
      * @throws Throwable
      */
     public function sync(Plan $plan): void
     {
         try {
+            $plan->refresh();
             $previousId = $plan->external_product_id;
 
             $newId = $this->createOnGateway($plan);
 
-            $plan->forceFill([
-                'external_product_id' => $newId,
-                'sync_status' => Plan::SYNC_STATUS_SYNCED,
-                'sync_error' => null,
-            ])->saveQuietly();
+            $updated = Plan::query()
+                ->whereKey($plan->id)
+                ->where('name', $plan->name)
+                ->where('price_cents', $plan->price_cents)
+                ->update([
+                    'external_product_id' => $newId,
+                    'sync_status' => Plan::SYNC_STATUS_SYNCED,
+                    'sync_error' => null,
+                ]);
+
+            if ($updated === 0) {
+                throw AbacatePayException::outdatedPlan();
+            }
 
             if (! is_null($previousId) && $previousId !== $newId) {
                 $this->safeDelete($previousId);
             }
         } catch (Throwable $throwable) {
-            $plan->forceFill([
-                'sync_status' => Plan::SYNC_STATUS_FAILED,
-                'sync_error' => $throwable->getMessage(),
-            ])->saveQuietly();
+            Plan::query()
+                ->whereKey($plan->id)
+                ->where('sync_status', '!=', Plan::SYNC_STATUS_SYNCED)
+                ->update([
+                    'sync_status' => Plan::SYNC_STATUS_FAILED,
+                    'sync_error' => $throwable->getMessage(),
+                ]);
 
             throw $throwable;
         }

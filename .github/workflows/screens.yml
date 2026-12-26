@@ -58,6 +58,8 @@ jobs:
       SESSION_DRIVER: database
       CACHE_STORE: file
       PHP_CLI_SERVER_WORKERS: '8'
+      # Endereço que não atende: nenhum teste de tela chega à AbacatePay.
+      ABACATEPAY_BASE_URL: http://127.0.0.1:9
     steps:
       - uses: actions/checkout@v6
 
