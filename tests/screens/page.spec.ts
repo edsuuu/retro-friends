@@ -225,6 +225,8 @@ test.describe('sem JavaScript', () => {
         await expect(page.locator('.stage figure:visible')).toHaveCount(1);
         await page.locator('#birthday').check({ force: true });
         await expect(page.locator('.stage figure:visible')).toHaveAttribute('data-shot', 'birthday-classico');
+        await expect(page.locator('.models:visible')).toHaveCSS('opacity', '1');
+        await page.waitForTimeout(600);
 
         for (const element of await page.locator('h3, .mosaic li, .stamp').all()) {
             await expect(element).toHaveCSS('opacity', '1');

@@ -113,9 +113,9 @@ h1 { padding: 8px var(--edge) 0; font-size: 1rem; }
 
 .word:has(:focus-visible), .chip:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-.model-row { display: flex; flex-wrap: wrap; gap: 8px 32px; padding: 16px var(--edge); }
+.model-row { display: flex; flex-wrap: wrap; gap: 8px 32px; padding: 16px var(--edge); animation: rise var(--slow) var(--curve) 300ms backwards; }
 
-.models { border: 0; min-width: 0; animation: rise var(--slow) var(--curve) 300ms backwards; }
+.models { border: 0; min-width: 0; }
 
 .models legend { font-weight: 600; font-size: var(--size-small); }
 
@@ -275,6 +275,8 @@ h3 { font-size: min(13.5vw, 9.5rem); line-height: 0.92; letter-spacing: -0.03em;
     .phones .shot img { border-right: 1px solid color-mix(in srgb, var(--line) 55%, transparent) !important; border-radius: var(--round-control) !important; }
 
     .plans { padding-right: var(--edge); }
+
+    td { font-size: 1rem; }
 }
 
 .js .scene:not(.in) h3 { opacity: 0; }
@@ -311,7 +313,7 @@ thead th { padding-block: 0 8px; color: var(--ink-2); font-size: var(--size-smal
 
 tbody th { font: 800 clamp(1.125rem, 0.9rem + 1vw, 1.625rem) / 1.2 var(--title); }
 
-td { font-family: var(--mono); font-size: 0.94em; }
+td { font-family: var(--mono); font-size: var(--size-small); }
 
 th:last-child, td:last-child { padding-right: 0; text-align: right; white-space: nowrap; }
 
@@ -319,7 +321,7 @@ th:last-child, td:last-child { padding-right: 0; text-align: right; white-space:
 
 .until fieldset { border: 0; }
 
-.until .chip { margin: 0 4px 4px 0; }
+.until .chip { margin: 0 0 4px; padding-inline: clamp(7px, 2.5vw, 14px); }
 
 .until legend { margin-bottom: 10px; font-weight: 600; }
 
