@@ -537,3 +537,10 @@ Sem foto: criar a senha nova pelo link do e-mail, páginas 419 e 500, e os e-mai
   entra se o nome e o preço ainda forem os enviados.
 - O plano fora de venda continua na página inicial e no editor. O aviso aparece no checkout, e "Fora de venda" aparece
   embaixo do nome do plano no painel.
+
+### 86. Exclusão do produto antigo na AbacatePay
+- A documentação pede `POST /products/delete` com o `id` na query. O código chamava `DELETE /products/{id}`, que não
+  existe na referência, e uma resposta de erro da API não deixava rastro nenhum.
+- Escolha: rota corrigida e resposta de erro registrada no log `daily`. O plano continua Sincronizado, porque já aponta
+  para o produto novo.
+- O corpo vai como `{}`, igual ao dos clientes oficiais em Ruby e MCP. A referência não pede corpo nenhum.

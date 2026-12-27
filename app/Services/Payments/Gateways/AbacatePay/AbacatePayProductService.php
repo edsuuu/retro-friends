@@ -110,7 +110,11 @@ final class AbacatePayProductService
     private function safeDelete(string $productId): void
     {
         try {
-            $this->client()->delete('/products/'.$productId);
+            $this->client()
+                ->withQueryParameters(['id' => $productId])
+                ->withBody('{}')
+                ->post('/products/delete')
+                ->throw();
         } catch (Throwable $throwable) {
             Log::channel('daily')->warning('[WARN] falha ao remover o produto antigo na AbacatePay', [
                 'exception' => $throwable,
