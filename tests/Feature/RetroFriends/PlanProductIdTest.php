@@ -13,6 +13,7 @@ use Filament\Facades\Filament;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
@@ -206,6 +207,42 @@ test('sincronização atrasada que falha não derruba o preço que já foi aceit
     expect($plan->refresh()->isSynced())->toBeTrue()
         ->and($plan->external_product_id)->toBe('prod_4490')
         ->and($plan->sync_error)->toBeNull();
+});
+
+test('depois de sincronizar, o produto antigo é excluído pela rota documentada', function (): void {
+    config(['services.abacatepay.token' => 'test-token']);
+    $plan = Plan::factory()->create(['external_product_id' => 'prod_antigo']);
+
+    Http::fake([
+        '*/products/create' => Http::response(['data' => ['id' => 'prod_novo'], 'success' => true, 'error' => null]),
+        '*' => Http::response(),
+    ]);
+
+    resolve(AbacatePayProductService::class)->sync($plan);
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'POST'
+        && $request->url() === config('services.abacatepay.base_url').'/products/delete?id=prod_antigo'
+        && $request->body() === '{}');
+    Http::assertSentCount(2);
+});
+
+test('se o gateway recusar a exclusão, o plano continua sincronizado e a recusa vai para o log', function (): void {
+    config(['services.abacatepay.token' => 'test-token']);
+    $plan = Plan::factory()->create(['external_product_id' => 'prod_antigo']);
+
+    Http::fake([
+        '*/products/create' => Http::response(['data' => ['id' => 'prod_novo'], 'success' => true, 'error' => null]),
+        '*' => Http::response(['data' => null, 'success' => false, 'error' => 'Insufficient permissions'], 401),
+    ]);
+
+    Log::shouldReceive('channel')->once()->with('daily')->andReturnSelf();
+    Log::shouldReceive('warning')->once()->withArgs(fn (string $message, array $context): bool => $context['product_id'] === 'prod_antigo'
+        && str_contains((string) $context['message'], 'Insufficient permissions'));
+
+    resolve(AbacatePayProductService::class)->sync($plan);
+
+    expect($plan->refresh()->isSynced())->toBeTrue()
+        ->and($plan->external_product_id)->toBe('prod_novo');
 });
 
 test('editar o que não vai para o gateway não sincroniza', function (): void {
